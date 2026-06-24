@@ -1,0 +1,36 @@
+# --- Secrets ---
+# Never commit real API keys. Only .env.example (the template) is tracked.
+.env
+.env.*
+!.env.example
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Virtual environments ---
+.venv/
+venv/
+env/
+ENV/
+
+# --- Local data artifacts (regenerable / large) ---
+# Vector store is rebuilt by the Phase 2 index step; don't track binaries.
+data/chroma/
+# Sentence-transformers / HF model cache, if it lands in-tree.
+.cache/
+
+# --- OS / editor noise ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

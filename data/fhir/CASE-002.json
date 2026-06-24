@@ -1,0 +1,93 @@
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "id": "p002",
+        "name": "Jane Deny",
+        "birthDate": "1975-07-22"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "code": {
+          "coding": [
+            {
+              "system": "ICD-10",
+              "code": "M43.16",
+              "display": "Spondylolisthesis, lumbar region"
+            }
+          ]
+        },
+        "onsetDateTime": "2026-01-02"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Procedure",
+        "code": {
+          "coding": [
+            {
+              "system": "CPT",
+              "code": "97110",
+              "display": "Physical therapy exercises"
+            }
+          ]
+        },
+        "performedDateTime": "2026-04-02",
+        "status": "completed"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "MRI lumbar spine"
+        },
+        "valueQuantity": {
+          "value": "spondylolisthesis correlating with symptoms"
+        },
+        "effectiveDateTime": "2026-05-02"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "Pain duration months"
+        },
+        "valueQuantity": {
+          "value": 4,
+          "unit": "months"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "Conservative therapy duration months"
+        },
+        "valueQuantity": {
+          "value": 2,
+          "unit": "months"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "Oswestry Disability Index"
+        },
+        "valueQuantity": {
+          "value": 50,
+          "unit": "percent"
+        }
+      }
+    }
+  ]
+}

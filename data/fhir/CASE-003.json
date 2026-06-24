@@ -1,0 +1,53 @@
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "id": "p003",
+        "name": "Sam Pend",
+        "birthDate": "1970-11-02"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "code": {
+          "coding": [
+            {
+              "system": "ICD-10",
+              "code": "M43.16",
+              "display": "Spondylolisthesis, lumbar region"
+            }
+          ]
+        },
+        "onsetDateTime": "2025-12-03"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "MRI lumbar spine"
+        },
+        "valueQuantity": {
+          "value": "spondylolisthesis L4-L5 correlating with symptoms"
+        },
+        "effectiveDateTime": "2026-04-02"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "Pain duration months"
+        },
+        "valueQuantity": {
+          "value": 5,
+          "unit": "months"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+LOCAL COVERAGE DETERMINATION (SYNTHETIC)
+Policy ID: LCD-PA-002
+Title: Magnetic Resonance Imaging (MRI) of the Lumbar Spine
+Applicable Procedure Codes (CPT): 72148, 72149, 72158
+
+DESCRIPTION
+MRI of the lumbar spine is a non-invasive imaging study used to evaluate the
+soft tissues, nerves, and discs of the lower spine. Prior authorization is
+required to ensure imaging is used appropriately rather than as a first-line
+test for uncomplicated low back pain.
+
+INDICATIONS AND LIMITATIONS OF COVERAGE
+Lumbar spine MRI is considered medically necessary when ALL applicable coverage
+criteria below are satisfied.
+
+COVERAGE CRITERIA
+Criterion 1: The patient must present with low back pain accompanied by
+neurological signs or symptoms, such as radiculopathy, motor weakness, or
+sensory deficit, OR exhibit red-flag features such as suspected malignancy,
+infection, or cauda equina syndrome.
+
+Criterion 2: For non-red-flag presentations, the patient must have undergone at
+least 4 weeks of conservative therapy without improvement before MRI is
+authorized.
+
+Criterion 3: The clinical record must document the specific neurological
+findings or red-flag indicators that justify advanced imaging.
+
+EXCLUSIONS
+MRI is not covered as an initial study for acute, uncomplicated low back pain of
+less than 4 weeks duration in the absence of red-flag features.
+
+DOCUMENTATION REQUIREMENTS
+The record must document the neurological examination findings and, where
+applicable, the duration and outcome of conservative therapy.

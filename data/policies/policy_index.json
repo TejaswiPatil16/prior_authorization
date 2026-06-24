@@ -1,0 +1,50 @@
+[
+  {
+    "policy_id": "LCD-PA-001",
+    "title": "Lumbar Spinal Fusion Surgery",
+    "service": "Lumbar spinal fusion",
+    "cpt_codes": [
+      "22612",
+      "22630",
+      "22633"
+    ],
+    "covered_icd10": [
+      "M48.06",
+      "M43.16",
+      "M51.16"
+    ],
+    "file": "LCD-PA-001.txt"
+  },
+  {
+    "policy_id": "LCD-PA-002",
+    "title": "Magnetic Resonance Imaging (MRI) of the Lumbar Spine",
+    "service": "Lumbar spine MRI",
+    "cpt_codes": [
+      "72148",
+      "72149",
+      "72158"
+    ],
+    "covered_icd10": [
+      "M54.16",
+      "M51.16",
+      "G55"
+    ],
+    "file": "LCD-PA-002.txt"
+  },
+  {
+    "policy_id": "NCD-PA-003",
+    "title": "Continuous Glucose Monitoring (CGM) Device",
+    "service": "Continuous glucose monitor",
+    "cpt_codes": [
+      "95249",
+      "95250",
+      "95251"
+    ],
+    "covered_icd10": [
+      "E10.9",
+      "E11.9",
+      "E11.65"
+    ],
+    "file": "NCD-PA-003.txt"
+  }
+]

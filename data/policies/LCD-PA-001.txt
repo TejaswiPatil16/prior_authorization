@@ -1,0 +1,41 @@
+LOCAL COVERAGE DETERMINATION (SYNTHETIC)
+Policy ID: LCD-PA-001
+Title: Lumbar Spinal Fusion Surgery
+Applicable Procedure Codes (CPT): 22612, 22630, 22633
+
+DESCRIPTION
+Lumbar spinal fusion is a surgical procedure in which two or more vertebrae in
+the lower spine are permanently joined. Because the procedure carries
+significant risk and cost, coverage is limited to cases where conservative
+management has failed and specific clinical indications are documented.
+
+INDICATIONS AND LIMITATIONS OF COVERAGE
+Lumbar spinal fusion is considered medically necessary only when ALL of the
+applicable coverage criteria below are met.
+
+COVERAGE CRITERIA
+Criterion 1: The patient must have a documented diagnosis of spondylolisthesis,
+spinal stenosis, or degenerative disc disease confirmed by advanced imaging
+such as MRI or CT within the preceding 12 months.
+
+Criterion 2: The patient must have completed at least 6 months of conservative
+therapy, including physical therapy and pharmacologic management, without
+adequate improvement in symptoms. The duration and nature of conservative
+therapy must be documented in the medical record.
+
+Criterion 3: The patient must report persistent and disabling back or leg pain
+of at least 3 months duration that significantly limits activities of daily
+living, as documented by a validated functional assessment.
+
+Criterion 4: Imaging findings must correlate with the patient's reported
+symptoms and clinical examination. Fusion is not covered where imaging
+abnormalities are incidental and do not correlate with symptoms.
+
+EXCLUSIONS
+Coverage is denied when the procedure is requested solely for axial back pain
+without radiographic instability, or where active infection or malignancy at
+the surgical site is present.
+
+DOCUMENTATION REQUIREMENTS
+The submitted record must contain imaging reports, a documented timeline of
+conservative therapy, and a functional assessment supporting medical necessity.

@@ -1,0 +1,79 @@
+[
+  {
+    "case_id": "CASE-001",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "APPROVE",
+    "rationale": "Has spondylolisthesis confirmed by recent MRI, 7 months PT, chronic disabling pain, imaging correlates.",
+    "file": "CASE-001.json"
+  },
+  {
+    "case_id": "CASE-002",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "rationale": "Diagnosis and pain present, but only 2 months of conservative therapy (criterion requires >= 6 months).",
+    "file": "CASE-002.json"
+  },
+  {
+    "case_id": "CASE-003",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "rationale": "Diagnosis and imaging present, but conservative therapy is not documented at all -> cannot determine criterion 2.",
+    "file": "CASE-003.json"
+  },
+  {
+    "case_id": "CASE-004",
+    "policy_id": "LCD-PA-002",
+    "requested_service": {
+      "cpt": "72148",
+      "display": "MRI lumbar spine without contrast"
+    },
+    "expected_outcome": "APPROVE",
+    "rationale": "Documented radiculopathy with motor weakness satisfies criterion 1 directly.",
+    "file": "CASE-004.json"
+  },
+  {
+    "case_id": "CASE-005",
+    "policy_id": "LCD-PA-002",
+    "requested_service": {
+      "cpt": "72148",
+      "display": "MRI lumbar spine without contrast"
+    },
+    "expected_outcome": "DENY",
+    "rationale": "Acute back pain of 2 weeks, no neurological findings or red flags -> excluded.",
+    "file": "CASE-005.json"
+  },
+  {
+    "case_id": "CASE-006",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "APPROVE",
+    "rationale": "Type 1 diabetes on insulin pump, tests 5x/day, in-person visit 2 months ago. All criteria met.",
+    "file": "CASE-006.json"
+  },
+  {
+    "case_id": "CASE-007",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "rationale": "Type 2 diabetes on insulin, but glucose-testing frequency is undocumented -> criterion 3 indeterminate.",
+    "file": "CASE-007.json"
+  }
+]

@@ -1,0 +1,53 @@
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "id": "p005",
+        "name": "Mei Deny",
+        "birthDate": "1990-05-30"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "code": {
+          "coding": [
+            {
+              "system": "ICD-10",
+              "code": "M54.5",
+              "display": "Low back pain"
+            }
+          ]
+        },
+        "onsetDateTime": "2026-06-01"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "Neurological exam"
+        },
+        "valueQuantity": {
+          "value": "no focal deficit"
+        },
+        "effectiveDateTime": "2026-06-01"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "Pain duration weeks"
+        },
+        "valueQuantity": {
+          "value": 2,
+          "unit": "weeks"
+        }
+      }
+    }
+  ]
+}

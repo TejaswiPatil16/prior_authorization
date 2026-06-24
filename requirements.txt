@@ -1,0 +1,31 @@
+# Prior Authorization Automation Agent System — dependencies
+# Pinned for reproducibility. Chosen to run comfortably on an 8GB laptop.
+#
+# Install with:  pip install -r requirements.txt
+#
+# NOTE on torch: sentence-transformers pulls in PyTorch. On an 8GB machine you
+# want the CPU-only build, which is much smaller than the CUDA build. If pip
+# tries to download a multi-GB CUDA wheel, install the CPU torch first:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+# then run this file.
+
+# --- Core RAG / embeddings (all run locally, free) ---
+sentence-transformers==3.0.1     # local embedding models, no API needed
+chromadb==0.5.3                  # local vector database
+
+# --- LLM provider (swappable) ---
+google-generativeai==0.7.2       # Gemini Flash free tier
+
+# --- Orchestration + API (used from Phase 4 onward) ---
+langgraph==0.2.14                # multi-agent stateful workflow
+langchain-core==0.2.34           # shared types used by langgraph
+fastapi==0.111.1                 # service layer
+uvicorn==0.30.3                  # ASGI server to run FastAPI
+
+# --- Config / utilities ---
+python-dotenv==1.0.1             # load API keys from a .env file
+pydantic==2.8.2                  # typed data contracts between agents
+pydantic-settings==2.4.0         # settings loaded from env
+
+# --- Testing ---
+pytest==8.3.2

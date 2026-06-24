@@ -1,0 +1,36 @@
+NATIONAL COVERAGE DETERMINATION (SYNTHETIC)
+Policy ID: NCD-PA-003
+Title: Continuous Glucose Monitoring (CGM) Device
+Applicable Procedure Codes (CPT): 95249, 95250, 95251
+
+DESCRIPTION
+A continuous glucose monitor (CGM) is a device that tracks glucose levels
+throughout the day. Coverage is provided for patients with diabetes who meet
+specific management and monitoring criteria.
+
+INDICATIONS AND LIMITATIONS OF COVERAGE
+A CGM device is considered medically necessary when ALL applicable coverage
+criteria below are satisfied.
+
+COVERAGE CRITERIA
+Criterion 1: The patient must have a confirmed diagnosis of type 1 or type 2
+diabetes mellitus documented in the medical record.
+
+Criterion 2: The patient must be on an intensive insulin regimen, defined as
+three or more insulin injections per day or use of an insulin pump.
+
+Criterion 3: The patient must require frequent blood glucose self-testing,
+documented as four or more fingerstick tests per day, OR have a history of
+problematic hypoglycemia.
+
+Criterion 4: The patient must have had an in-person evaluation by the treating
+practitioner within the 6 months prior to the request.
+
+EXCLUSIONS
+Coverage is denied for patients managed by diet and oral agents alone without an
+intensive insulin regimen, unless problematic hypoglycemia is documented.
+
+DOCUMENTATION REQUIREMENTS
+The record must document the diabetes diagnosis, the insulin regimen, the
+frequency of glucose testing, and the date of the most recent in-person
+evaluation.

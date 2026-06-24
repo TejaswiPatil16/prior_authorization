@@ -1,0 +1,53 @@
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "id": "p004",
+        "name": "Ravi Approve",
+        "birthDate": "1982-01-19"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "code": {
+          "coding": [
+            {
+              "system": "ICD-10",
+              "code": "M54.16",
+              "display": "Radiculopathy, lumbar region"
+            }
+          ]
+        },
+        "onsetDateTime": "2026-04-02"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "Neurological exam"
+        },
+        "valueQuantity": {
+          "value": "left L5 motor weakness 4/5, decreased sensation"
+        },
+        "effectiveDateTime": "2026-05-02"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "Pain duration weeks"
+        },
+        "valueQuantity": {
+          "value": 8,
+          "unit": "weeks"
+        }
+      }
+    }
+  ]
+}

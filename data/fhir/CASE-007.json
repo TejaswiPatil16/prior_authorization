@@ -1,0 +1,60 @@
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "id": "p007",
+        "name": "Priya Pend",
+        "birthDate": "1988-12-15"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "code": {
+          "coding": [
+            {
+              "system": "ICD-10",
+              "code": "E11.9",
+              "display": "Type 2 diabetes mellitus"
+            }
+          ]
+        },
+        "onsetDateTime": "2024-06-11"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "medicationCodeableConcept": {
+          "text": "Insulin glargine"
+        },
+        "status": "active"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "Insulin injections per day"
+        },
+        "valueQuantity": {
+          "value": 3,
+          "unit": "count"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Encounter",
+        "class": "in-person",
+        "period": {
+          "start": "2026-03-03"
+        },
+        "status": "finished"
+      }
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "id": "p001",
+        "name": "John Approve",
+        "birthDate": "1968-03-12"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "code": {
+          "coding": [
+            {
+              "system": "ICD-10",
+              "code": "M43.16",
+              "display": "Spondylolisthesis, lumbar region"
+            }
+          ]
+        },
+        "onsetDateTime": "2025-10-04"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Procedure",
+        "code": {
+          "coding": [
+            {
+              "system": "CPT",
+              "code": "97110",
+              "display": "Physical therapy exercises"
+            }
+          ]
+        },
+        "performedDateTime": "2025-11-03",
+        "status": "completed"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "MRI lumbar spine"
+        },
+        "valueQuantity": {
+          "value": "spondylolisthesis L4-L5 correlating with symptoms"
+        },
+        "effectiveDateTime": "2026-04-02"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "Pain duration months"
+        },
+        "valueQuantity": {
+          "value": 9,
+          "unit": "months"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "Conservative therapy duration months"
+        },
+        "valueQuantity": {
+          "value": 7,
+          "unit": "months"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "Oswestry Disability Index"
+        },
+        "valueQuantity": {
+          "value": 58,
+          "unit": "percent"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "medicationCodeableConcept": {
+          "text": "Naproxen 500mg"
+        },
+        "status": "active"
+      }
+    }
+  ]
+}
