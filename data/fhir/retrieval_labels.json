@@ -1,0 +1,51 @@
+[
+  {
+    "case_id": "CASE-001",
+    "policy_id": "LCD-PA-001",
+    "determining_section": "criterion",
+    "determining_criteria": [2],
+    "note": "Approve hinges on all criteria; criterion 2 (therapy duration) is the engineered focus."
+  },
+  {
+    "case_id": "CASE-002",
+    "policy_id": "LCD-PA-001",
+    "determining_section": "criterion",
+    "determining_criteria": [2],
+    "note": "Denied: only 2 months conservative therapy vs >= 6 required."
+  },
+  {
+    "case_id": "CASE-003",
+    "policy_id": "LCD-PA-001",
+    "determining_section": "criterion",
+    "determining_criteria": [2],
+    "note": "Pend: conservative therapy not documented -> criterion 2 indeterminate."
+  },
+  {
+    "case_id": "CASE-004",
+    "policy_id": "LCD-PA-002",
+    "determining_section": "criterion",
+    "determining_criteria": [1],
+    "note": "Approve: radiculopathy + motor weakness satisfies criterion 1."
+  },
+  {
+    "case_id": "CASE-005",
+    "policy_id": "LCD-PA-002",
+    "determining_section": "exclusion",
+    "determining_criteria": [],
+    "note": "Deny: acute <4wk uncomplicated pain hits the exclusion."
+  },
+  {
+    "case_id": "CASE-006",
+    "policy_id": "NCD-PA-003",
+    "determining_section": "criterion",
+    "determining_criteria": [3],
+    "note": "Approve: frequent testing documented (criterion 3)."
+  },
+  {
+    "case_id": "CASE-007",
+    "policy_id": "NCD-PA-003",
+    "determining_section": "criterion",
+    "determining_criteria": [3],
+    "note": "Pend: glucose-testing frequency undocumented -> criterion 3 indeterminate."
+  }
+]

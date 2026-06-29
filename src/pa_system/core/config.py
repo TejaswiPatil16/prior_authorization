@@ -52,6 +52,24 @@ class Settings(BaseSettings):
     top_k: int = 4              # how many chunks to retrieve per query
     chunk_min_chars: int = 200  # lower bound to avoid tiny, context-poor chunks
 
+    # -------- Chunking strategy (Phase 2; real-CMS-ready) --------
+    # "auto"   = try marker-based, fall back to recursive (recommended)
+    # "marker" = force the multi-pattern criterion parser
+    # "recursive" = force the structure-aware recursive splitter
+    chunk_strategy: str = "auto"
+    chunk_max_chars: int = 600  # upper bound for recursive/structural chunks
+
+    # -------- Completeness / scaling --------
+    # Real policies can have dozens of criteria. Above this count we flag the
+    # policy as oversize so a later phase can do hierarchical / human-in-the-loop
+    # handling instead of dumping a huge criteria list downstream.
+    max_criteria_inline: int = 12
+
+    # -------- Retrieval mode (enables the hybrid-vs-semantic ablation) --------
+    # "hybrid"   = CPT routing + semantic grounding (recommended)
+    # "semantic" = pure semantic across all policies (no CPT routing)
+    retrieval_mode: str = "hybrid"
+
     # -------- Data paths --------
     policies_dir: str = str(PROJECT_ROOT / "data" / "policies")
     fhir_dir: str = str(PROJECT_ROOT / "data" / "fhir")
