@@ -29,3 +29,4 @@ pydantic-settings==2.4.0         # settings loaded from env
 
 # --- Testing ---
 pytest==8.3.2
+httpx==0.28.1                    # required by FastAPI's TestClient (API tests)

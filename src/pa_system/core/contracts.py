@@ -14,6 +14,7 @@ WHY THIS MATTERS FOR THE DISSERTATION
   here instead of silently corrupting a downstream agent.
 """
 
+from enum import Enum
 from typing import Optional
 from pydantic import BaseModel, Field
 
@@ -123,3 +124,253 @@ class RetrievalResult(BaseModel):
         that legitimately need ONE policy can ask, without the model pretending
         there is always exactly one."""
         return self.candidate_policies[0].policy_id if self.candidate_policies else None
+
+
+# =============================================================================
+# PHASE 3 CONTRACTS — the four downstream agents
+# -----------------------------------------------------------------------------
+# Everything below is the typed interface between Clinical Validation, Medical
+# Coding, Decision, and Explanation. The two design invariants from Phase 2 hold:
+#   1. EXPLAINABILITY IS STRUCTURAL: every verdict carries the exact evidence and
+#      the policy provenance that produced it — never an opaque boolean.
+#   2. GROUNDING / NO GUESSING: missing or ambiguous evidence is represented
+#      explicitly (INDETERMINATE), never coerced into MET/NOT_MET.
+# These are the shapes a LangGraph graph will chain in Phase 4 with no glue code.
+# =============================================================================
+
+
+class Verdict(str, Enum):
+    """Per-criterion outcome. INDETERMINATE is a first-class citizen: it is what
+    the system MUST return when the evidence needed to judge a criterion is
+    absent or unreadable. NOT_APPLICABLE marks a criterion whose own text makes
+    it conditional and whose condition is not triggered (e.g. a "for non-red-flag
+    presentations..." precondition when red-flag/neurological findings ARE
+    present) — it is excluded from the required set rather than faked as MET."""
+
+    MET = "MET"
+    NOT_MET = "NOT_MET"
+    INDETERMINATE = "INDETERMINATE"
+    NOT_APPLICABLE = "NOT_APPLICABLE"
+
+
+class Outcome(str, Enum):
+    """The three-way authorization outcome. PEND is a genuine outcome, not a
+    fallback: forcing uncertainty into APPROVE/DENY is a design failure."""
+
+    APPROVE = "APPROVE"
+    DENY = "DENY"
+    PEND = "PEND"
+
+
+class EvidenceItem(BaseModel):
+    """One discrete, citable piece of structured evidence pulled from the FHIR
+    bundle. This is the FHIR-side counterpart to PolicyChunk's provenance: a
+    conclusion cites BOTH a PolicyChunk (the rule) and EvidenceItem(s) (the
+    facts). Values are stored as strings for uniform display; `numeric_value`
+    holds the parsed number when the value is quantitative, so rules can compare
+    against a threshold without re-parsing."""
+
+    resource_type: str                  # "Condition" | "Procedure" | "Observation" | "MedicationRequest" | "Encounter"
+    label: str                          # human concept, e.g. "Conservative therapy duration"
+    code: Optional[str] = None          # ICD-10 / CPT when present
+    code_system: Optional[str] = None   # "ICD-10" | "CPT"
+    value: Optional[str] = None         # stringified value or free-text finding
+    numeric_value: Optional[float] = None
+    unit: Optional[str] = None
+    date: Optional[str] = None          # ISO date (onset/performed/effective/encounter start)
+    status: Optional[str] = None
+
+    def cite(self) -> str:
+        """Compact human citation for the explanation, e.g.
+        'Observation[Conservative therapy duration]=7 months'."""
+        head = f"{self.resource_type}[{self.label}]"
+        if self.code:
+            head += f" {self.code}"
+        if self.value is not None:
+            head += f"={self.value}" + (f" {self.unit}" if self.unit else "")
+        if self.date:
+            head += f" ({self.date})"
+        return head
+
+
+class FhirEvidence(BaseModel):
+    """The FHIR bundle after deterministic extraction into typed, queryable
+    collections. Built ONCE by the extractor; every criterion rule reads from it.
+    Query helpers live here (not scattered in agents) so extraction and lookup
+    are testable in isolation and every agent asks the same question the same
+    way."""
+
+    case_id: str
+    conditions: list[EvidenceItem] = Field(default_factory=list)
+    procedures: list[EvidenceItem] = Field(default_factory=list)
+    observations: list[EvidenceItem] = Field(default_factory=list)
+    medications: list[EvidenceItem] = Field(default_factory=list)
+    encounters: list[EvidenceItem] = Field(default_factory=list)
+
+    # -- query helpers (pure, deterministic) --
+    def conditions_matching(self, code_prefixes: list[str] | None = None,
+                            keywords: list[str] | None = None) -> list[EvidenceItem]:
+        """Conditions whose ICD-10 code starts with any prefix OR whose display
+        contains any keyword (case-insensitive)."""
+        out = []
+        for c in self.conditions:
+            code = (c.code or "")
+            disp = (c.value or c.label or "").lower()
+            by_code = bool(code_prefixes) and any(code.startswith(p) for p in code_prefixes)
+            by_kw = bool(keywords) and any(k.lower() in disp for k in keywords)
+            if by_code or by_kw:
+                out.append(c)
+        return out
+
+    def find_observation(self, *label_keywords: str) -> Optional[EvidenceItem]:
+        """First observation whose label contains ALL given keywords
+        (case-insensitive). Returns None if absent — the caller turns that into
+        INDETERMINATE, never a false negative."""
+        for o in self.observations:
+            lab = o.label.lower()
+            if all(k.lower() in lab for k in label_keywords):
+                return o
+        return None
+
+    def medications_matching(self, keywords: list[str]) -> list[EvidenceItem]:
+        return [m for m in self.medications
+                if any(k.lower() in (m.value or m.label or "").lower() for k in keywords)]
+
+    def encounters_matching(self, class_contains: str | None = None) -> list[EvidenceItem]:
+        if class_contains is None:
+            return list(self.encounters)
+        return [e for e in self.encounters
+                if class_contains.lower() in (e.value or "").lower()]
+
+
+class CriterionValidation(BaseModel):
+    """Result of judging ONE policy criterion against the FHIR evidence. This is
+    the citable unit the Explanation Agent reconstructs from: it names the
+    criterion (with provenance), the verdict, HOW the verdict was reached
+    (`method`), the exact evidence used, and — when INDETERMINATE — what was
+    missing. No opaque verdicts."""
+
+    policy_id: str
+    criterion_no: Optional[int] = None
+    criterion_label: str                # e.g. "Criterion 2"
+    criterion_text: str                 # the retrieved chunk text (grounding)
+    source_file: str                    # provenance
+    verdict: Verdict
+    method: str                         # "numeric" | "coded" | "text" | "conditional" | "llm" | "none"
+    certainty: float                    # per-criterion certainty in [0,1] (uncalibrated)
+    evidence_used: list[EvidenceItem] = Field(default_factory=list)
+    missing_evidence: list[str] = Field(default_factory=list)
+    rationale: str = ""
+    required: bool = True               # False once verdict == NOT_APPLICABLE
+
+    @property
+    def is_blocking_deny(self) -> bool:
+        return self.required and self.verdict == Verdict.NOT_MET
+
+    @property
+    def is_blocking_pend(self) -> bool:
+        return self.required and self.verdict == Verdict.INDETERMINATE
+
+
+class CodingFlag(BaseModel):
+    """One discrete coding issue. Severity separates 'this definitely breaks
+    coverage' (error → can independently DENY) from 'this can't be confirmed'
+    (warning → PEND). Carries the codes and provenance so the flag is citable."""
+
+    type: str                           # "cpt_not_covered" | "icd_not_in_record" | "icd_not_covered" | ...
+    severity: str                       # "error" | "warning"
+    message: str
+    codes: list[str] = Field(default_factory=list)
+    policy_id: Optional[str] = None
+
+
+class CodingResult(BaseModel):
+    """Output of the Medical Coding Agent. Isolated from clinical validation
+    because a coding mismatch can independently cause denial (diss. 1.5, 2.3.3).
+    A typed list of flags, not a pass/fail blob."""
+
+    policy_id: Optional[str] = None
+    requested_cpts: list[str] = Field(default_factory=list)
+    request_icd10: list[str] = Field(default_factory=list)
+    policy_cpts: list[str] = Field(default_factory=list)
+    policy_covered_icd10: list[str] = Field(default_factory=list)
+    flags: list[CodingFlag] = Field(default_factory=list)
+
+    @property
+    def has_error(self) -> bool:
+        return any(f.severity == "error" for f in self.flags)
+
+    @property
+    def has_warning(self) -> bool:
+        return any(f.severity == "warning" for f in self.flags)
+
+    @property
+    def consistent(self) -> bool:
+        return not self.flags
+
+
+class Decision(BaseModel):
+    """Rule-assisted aggregation to APPROVE / DENY / PEND. The `precedence_rule`
+    records WHICH deterministic rule fired, so the decision is auditable rather
+    than a free-form LLM verdict. `confidence` is an explicitly-defined,
+    UNCALIBRATED heuristic (see decision.py) — calibration is a later phase."""
+
+    outcome: Outcome
+    confidence: float                   # [0,1], uncalibrated heuristic
+    confidence_basis: str               # one line stating exactly how it was computed
+    precedence_rule: str                # which rule in the precedence ladder fired
+    driving_criteria: list[int] = Field(default_factory=list)   # criterion_no(s) that determined it
+    rationale: str = ""
+    calibrated: bool = False            # explicit: this is NOT a calibrated probability
+
+
+class Explanation(BaseModel):
+    """Human-readable justification. MUST be reconstructable from the structured
+    inputs alone — every line ties to a criterion verdict + its policy chunk and
+    FHIR evidence. `generated_by` records whether the LLM rephrased it; even when
+    it did, it may only rephrase these grounded lines, never add facts."""
+
+    text: str
+    criterion_lines: list[str] = Field(default_factory=list)
+    citations: list[str] = Field(default_factory=list)
+    generated_by: str = "template"      # "template" | "llm"
+
+
+class InformationRequest(BaseModel):
+    """Produced ONLY on the PEND pathway (the conditional edge in Phase-4's graph,
+    matching dissertation Figure 2). A PEND is not a dead end: it says exactly
+    which evidence is missing so the case can be resolved. This is the citable
+    artifact of that branch — every item traces back to an INDETERMINATE
+    criterion or an unconfirmed coding flag, never a vague 'needs more info'."""
+
+    reason: str                         # why the case pended
+    missing_items: list[str] = Field(default_factory=list)       # concrete evidence gaps
+    unresolved_criteria: list[int] = Field(default_factory=list)  # criterion_no(s) still INDETERMINATE
+    coding_warnings: list[str] = Field(default_factory=list)     # unconfirmable coding issues
+
+
+class PipelineError(BaseModel):
+    """Captured when a graph node raises. The run ends cleanly carrying THIS
+    instead of a half-finished result, so the API can return a safe 500
+    diagnostic (which node failed and why) with no stack trace leaking."""
+
+    node: str                           # which graph node failed
+    error_type: str                     # exception class name
+    message: str                        # str(exception) — safe, no traceback
+
+
+class AuthorizationResult(BaseModel):
+    """Top-level object tying the whole pipeline together for one request:
+    retrieval → validation → coding → decision → explanation. This is the shape
+    the Phase-4 LangGraph produces (and, equivalently, the Phase-3 manual chain
+    in pipeline.py). `information_request` is populated only on PEND."""
+
+    case_id: str
+    request: PARequest
+    retrieval: RetrievalResult
+    criteria: list[CriterionValidation] = Field(default_factory=list)
+    coding: CodingResult
+    decision: Decision
+    explanation: Explanation
+    information_request: Optional[InformationRequest] = None
+    trace: list[str] = Field(default_factory=list)   # ordered node path (auditability)

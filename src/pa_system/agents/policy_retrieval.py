@@ -56,6 +56,59 @@ def request_from_case(case_id: str) -> PARequest:
     )
 
 
+def _scan_bundle(bundle: dict) -> tuple[list[str], list[str], list[str], str | None]:
+    """Pull (diagnoses, icd10, order_cpts, order_display) out of a bundle in one
+    pass. Conditions give the diagnoses; ServiceRequest/DeviceRequest give the
+    requested procedure code(s)."""
+    diagnoses, icd10, order_cpts = [], [], []
+    order_display: str | None = None
+    for entry in bundle.get("entry", []):
+        r = entry.get("resource", {})
+        coding = r.get("code", {}).get("coding", [{}])[0]
+        rtype = r.get("resourceType")
+        if rtype == "Condition":
+            if coding.get("display"):
+                diagnoses.append(coding["display"])
+            if coding.get("code"):
+                icd10.append(coding["code"])
+        elif rtype in ("ServiceRequest", "DeviceRequest"):
+            if coding.get("code"):
+                order_cpts.append(coding["code"])
+            order_display = order_display or coding.get("display")
+    return diagnoses, icd10, order_cpts, order_display
+
+
+def request_from_bundle(bundle: dict, case_id: str = "submitted",
+                        requested_service: str | None = None,
+                        cpts: list[str] | None = None) -> PARequest:
+    """Build a PARequest from an in-memory FHIR bundle (the API's raw-bundle path).
+    Same deterministic construction as request_from_case, but the requested
+    procedure is NOT in a synthetic index, so it comes from one of:
+      1. explicit `requested_service`/`cpts` passed by the caller, or
+      2. a ServiceRequest / DeviceRequest resource in the bundle carrying a CPT.
+    If neither yields a procedure code we raise ValueError — the API turns that
+    into a 422 rather than guessing a service. (Real FHIR always carries the
+    requested item as a ServiceRequest/DeviceRequest; the synthetic bundles keep
+    it in cases_index.json, hence the explicit-override path for demos.)"""
+    diagnoses, icd10, order_cpts, order_display = _scan_bundle(bundle)
+    cpts = cpts or order_cpts
+    service = requested_service or order_display
+    if not cpts:
+        raise ValueError(
+            "Cannot determine the requested procedure: supply `cpts` (and "
+            "`requested_service`) or include a ServiceRequest/DeviceRequest with a "
+            "CPT code in the bundle.")
+    service = service or f"Requested procedure {cpts[0]}"
+    dx = "; ".join(diagnoses) if diagnoses else "none documented"
+    return PARequest(
+        case_id=case_id,
+        cpts=cpts,
+        requested_service=service,
+        icd10=icd10,
+        clinical_text=f"{service}. Diagnoses: {dx}.",
+    )
+
+
 def retrieve(request: PARequest, mode: str | None = None, top_k: int | None = None) -> RetrievalResult:
     mode = mode or settings.retrieval_mode
     top_k = top_k or settings.top_k
