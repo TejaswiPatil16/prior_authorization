@@ -1,0 +1,1504 @@
+================================================================================
+  PRIOR AUTHORIZATION AUTOMATION SYSTEM  —  COMPLETE CODE WALKTHROUGH
+  A beginner's guide to the whole codebase (RAG + LLM), file by file, line by line
+================================================================================
+
+Written for someone brand new to RAG (Retrieval-Augmented Generation) and LLMs.
+Read it top to bottom. Every concept is explained the first time it appears, and
+then the actual code is explained in small pieces. Nothing is assumed.
+
+--------------------------------------------------------------------------------
+  TABLE OF CONTENTS
+--------------------------------------------------------------------------------
+  PART 0 — The 60-second summary
+  PART 1 — The problem this project solves (prior authorization)
+  PART 2 — Core concepts you MUST know first (RAG, embeddings, vectors, FHIR...)
+  PART 3 — The folder map (what every file is for)
+  PART 4 — The two big flows (BUILD flow and QUERY flow) as diagrams
+  PART 5 — The DATA layer
+             5a. generate_policies.py
+             5b. generate_fhir.py
+             5c. the JSON index / label files
+  PART 6 — The CONFIG (core/config.py)
+  PART 7 — The CONTRACTS / data shapes (core/contracts.py)
+  PART 8 — The RAG pipeline, component by component
+             8a. loaders.py     (LOAD)
+             8b. chunker.py      (CHUNK)
+             8c. embedder.py     (EMBED)
+             8d. vector_store.py (INDEX + SEARCH)
+             8e. routing.py      (which policy governs?)
+             8f. evaluation.py   (how good is retrieval?)
+  PART 9 — The AGENT (agents/policy_retrieval.py) — the orchestrator
+  PART 10 — The SCRIPTS you actually run
+             build_index.py, run_retrieval.py, demo.py, check_env.py
+  PART 11 — The TESTS
+  PART 12 — A full end-to-end trace of ONE request (CASE-002)
+  PART 13 — Glossary of every term
+  PART 14 — What is done vs. what comes next
+
+
+================================================================================
+  PART 0 — THE 60-SECOND SUMMARY
+================================================================================
+
+This is a healthcare project. When a doctor wants an expensive procedure (spine
+surgery, an MRI, a glucose monitor), the insurer first requires "prior
+authorization" (PA): proof the procedure meets the coverage rules. Today humans
+read long policy documents by hand and check them against a patient's chart.
+This project automates that with a chain of 5 "agents" (small programs).
+
+Right now ONLY THE FIRST AGENT is built: the **Policy Retrieval Agent**. Its one
+job: given a patient's request, FIND the exact policy rules that govern it, with
+citations. It does NOT decide approve/deny — that is a later agent.
+
+To find the right rules it uses **RAG (Retrieval-Augmented Generation)**:
+  1. Chop policy documents into small pieces ("chunks"), one rule per chunk.
+  2. Turn each chunk into a list of numbers (an "embedding vector") that captures
+     its meaning.
+  3. Store those vectors in a searchable database (ChromaDB).
+  4. At query time, turn the patient's request into a vector the same way, and
+     ask the database "which chunks are closest in meaning?"
+
+That's the whole idea. Everything else is engineering around this to make it
+accurate, auditable, and swappable for real hospital data later.
+
+
+================================================================================
+  PART 1 — THE PROBLEM: WHAT IS "PRIOR AUTHORIZATION"?
+================================================================================
+
+Imagine you need back surgery. Before your insurance pays, they check a rulebook
+(a "coverage policy") that says something like:
+
+    "We cover lumbar spinal fusion ONLY IF:
+       (1) imaging confirms a qualifying diagnosis in the last 12 months, AND
+       (2) the patient tried 6+ months of physical therapy first, AND
+       (3) pain lasted 3+ months and is disabling, AND
+       (4) the imaging matches the symptoms."
+
+A human reviewer must:
+  - find the RIGHT policy for this exact procedure,
+  - read every criterion,
+  - check the patient's medical record for evidence of each,
+  - decide APPROVE, DENY, or PEND (pend = "we can't tell, needs human review").
+
+This is slow, expensive, and inconsistent. The dissertation project builds an
+AI system to assist it. Three-way outcome (memorize this — it drives everything):
+
+    APPROVE = every required criterion is satisfied by evidence
+    DENY    = a required criterion is clearly UNMET (or an exclusion is hit)
+    PEND    = evidence is MISSING/unclear — a human must look
+
+Two kinds of documents feed the system:
+  - POLICIES (the rulebook)  → e.g. "LCD-PA-001 Lumbar Spinal Fusion". LCD =
+    Local Coverage Determination, NCD = National Coverage Determination. These
+    are real, public US government document TYPES. Here they are synthetic
+    (fake but realistic) so the pipeline can be debugged on clean input.
+  - PATIENT RECORDS (the chart) → in "FHIR" format (explained below). These MUST
+    stay synthetic forever because real patient data is protected by HIPAA law.
+
+
+================================================================================
+  PART 2 — CORE CONCEPTS YOU MUST KNOW FIRST
+================================================================================
+
+Read this part slowly. If these 10 ideas click, the code is easy.
+
+(1) LLM (Large Language Model)
+    A model like Gemini or GPT that reads text and produces text. Powerful, but:
+    it doesn't KNOW your private policies, it can "hallucinate" (make things up),
+    and calling it costs money/latency. So we don't just ask an LLM "is this
+    approved?" — we first RETRIEVE the exact rules and hand them over. In THIS
+    phase there are actually NO LLM calls at all yet; the retrieval is done with
+    embeddings + a vector database. The LLM plugs in at later phases (deciding).
+
+(2) RAG (Retrieval-Augmented Generation)
+    A pattern: instead of relying on the LLM's memory, you RETRIEVE relevant
+    documents from your own data and feed them into the prompt. "Augmented" =
+    the model's answer is grounded in real, citable text you control. This
+    project is the "Retrieval" half of RAG, done extremely carefully.
+
+(3) Embedding
+    A function that turns a piece of text into a fixed-length list of numbers
+    (a "vector"), e.g. 384 numbers. Texts with SIMILAR MEANING get vectors that
+    point in a similar direction. "heart attack" and "myocardial infarction"
+    land near each other even though they share no words. The model used here is
+    `all-MiniLM-L6-v2` — small (80MB), runs on your CPU, free, no internet.
+
+(4) Vector / dimension
+    Just a list of numbers. "384-dimensional" = 384 numbers. You can picture a
+    2-D vector as an arrow on graph paper; 384-D is the same idea with more axes.
+
+(5) Cosine similarity
+    A way to measure how "close in direction" two vectors are. Ranges from -1
+    (opposite) to +1 (identical direction). Higher = more similar meaning. We
+    NORMALIZE vectors to length 1 so this is easy and fast to compute. ChromaDB
+    reports "distance" = 1 − cosine_similarity, so the code converts back with
+    `score = 1 − distance`.
+
+(6) Vector database (ChromaDB here)
+    A database specialized for one question: "given this query vector, which
+    stored vectors are nearest?" It also stores METADATA next to each vector
+    (which policy, which section) so you can filter. Local, free, saves to disk.
+
+(7) Chunking
+    Documents are too big to embed as one blob. You split ("chunk") them into
+    small pieces. THE #1 RULE HERE: one coverage criterion = one chunk. If a
+    rule gets split across two chunks, retrieval can never return it cleanly.
+    Chunking quality matters MORE than the search algorithm.
+
+(8) FHIR (Fast Healthcare Interoperability Resources)
+    The standard JSON format hospitals use for clinical data. A patient record
+    is a "Bundle" = a JSON object with an "entry" list. Each entry holds one
+    "resource": Patient, Condition (a diagnosis), Procedure, MedicationRequest,
+    Observation (a measurement/finding), Encounter (a visit). We only keep the
+    fields the agents read.
+
+(9) Medical codes
+    - ICD-10 codes = standardized DIAGNOSIS codes (e.g. "M43.16" =
+      spondylolisthesis). "Dx" is shorthand for diagnosis.
+    - CPT codes = standardized PROCEDURE codes (e.g. "22612" = a spinal fusion).
+    The system routes a request to the right policy largely by matching CPT.
+
+(10) Agent
+    Here just means "a focused module that does one job in the pipeline." The
+    plan has 5 agents; this repo implements Agent 1 (retrieval). Keeping each
+    agent's job narrow makes each independently testable.
+
+Two more engineering ideas used everywhere:
+
+(11) Pydantic model / "contract"
+    A Python class that defines the exact SHAPE of some data (field names +
+    types) and validates it. If data is malformed it fails loudly at the border
+    instead of silently corrupting later steps. Think "typed struct with a
+    bouncer at the door." All the shapes live in contracts.py.
+
+(12) Provenance
+    Every chunk carries WHERE it came from (policy id, section, source file). So
+    any answer can cite "Criterion 2 of LCD-PA-001" instead of an opaque verdict.
+    The dissertation calls this "explainability is structural."
+
+
+================================================================================
+  PART 3 — THE FOLDER MAP
+================================================================================
+
+  prior autharization/
+  │
+  ├── requirements.txt      Python packages this project needs (pinned versions)
+  ├── README.md             Explains the synthetic data layer + data strategy
+  ├── SETUP.md              Step-by-step environment setup for an 8GB laptop
+  ├── .env / .env.example   Secret settings (API keys) — .env is gitignored
+  │
+  ├── data/                 The inputs + the built search index
+  │   ├── policies/         3 synthetic policy .txt files + policy_index.json
+  │   ├── fhir/             7 patient cases (CASE-001..007.json) + 2 index files
+  │   └── chroma/           ChromaDB's on-disk vector store (auto-generated)
+  │
+  ├── scripts/              Things you RUN from the command line
+  │   ├── generate_policies.py  writes the synthetic policies
+  │   ├── generate_fhir.py      writes the synthetic patient cases
+  │   ├── check_env.py          "doctor": verifies your setup is OK
+  │   ├── build_index.py        LOAD→CHUNK→EMBED→INDEX (run once)
+  │   ├── run_retrieval.py      run the agent on all cases + print metrics
+  │   └── demo.py               narrated live-demo walkthrough
+  │
+  ├── src/pa_system/        The actual PACKAGE (importable library code)
+  │   ├── core/
+  │   │   ├── config.py         all tunable settings in ONE place
+  │   │   └── contracts.py      all data shapes (pydantic models)
+  │   ├── rag/                  the RAG building blocks
+  │   │   ├── loaders.py        files  → RawPolicy objects       (LOAD)
+  │   │   ├── chunker.py        RawPolicy → PolicyChunk list      (CHUNK)
+  │   │   ├── embedder.py       text → vectors                   (EMBED)
+  │   │   ├── vector_store.py   store + search vectors (Chroma)  (INDEX/SEARCH)
+  │   │   ├── routing.py        pick which policy governs a request
+  │   │   └── evaluation.py     measure retrieval accuracy vs ground truth
+  │   └── agents/
+  │       └── policy_retrieval.py   Agent 1: ties it all together
+  │
+  └── tests/                pytest tests for the chunker and retrieval
+
+Dependency direction (who imports whom): scripts → agents → rag → core.
+`core` depends on nothing internal. This is a clean layered design: the low
+layers never know about the high layers.
+
+
+================================================================================
+  PART 4 — THE TWO BIG FLOWS
+================================================================================
+
+There are exactly TWO journeys through the code. Learn these and you understand
+the architecture.
+
+------------------------------------------------------------------
+  FLOW A — BUILD TIME  (run once, whenever policies change)
+           script: scripts/build_index.py
+------------------------------------------------------------------
+
+   data/policies/*.txt
+        │
+        ▼
+  ┌───────────────┐   loaders.py
+  │  1. LOAD      │   Reads the .txt files + policy_index.json.
+  │               │   Produces RawPolicy objects (clean text + codes).
+  └───────┬───────┘
+          ▼
+  ┌───────────────┐   chunker.py
+  │  2. CHUNK     │   Splits each policy so ONE criterion = ONE chunk.
+  │               │   Produces PolicyChunk objects (with section, number,
+  └───────┬───────┘   provenance, flags).
+          ▼
+  ┌───────────────┐   embedder.py  (all-MiniLM-L6-v2)
+  │  3. EMBED     │   Each chunk's text → a 384-number vector capturing meaning.
+  └───────┬───────┘
+          ▼
+  ┌───────────────┐   vector_store.py  (ChromaDB)
+  │  4. INDEX     │   Store (id, vector, text, metadata) for every chunk.
+  │               │   Persist to data/chroma/ on disk.
+  └───────────────┘
+
+   Result: a searchable index sitting on disk. Done once.
+
+------------------------------------------------------------------
+  FLOW B — QUERY TIME  (every time a request comes in)
+           entry point: agents/policy_retrieval.py -> retrieve()
+------------------------------------------------------------------
+
+   a patient case (FHIR bundle)
+        │
+        ▼
+  ┌────────────────────────┐  request_from_case()
+  │ 0. BUILD THE REQUEST   │  Read the FHIR JSON, pull out CPT + diagnoses,
+  │                        │  form a PARequest with a short `clinical_text`.
+  └───────────┬────────────┘
+              ▼
+  ┌────────────────────────┐  embedder.embed_query()
+  │ 1. EMBED THE QUERY     │  Same model as build time → one 384-num vector.
+  └───────────┬────────────┘
+              ▼
+  ┌────────────────────────┐  routing.route()
+  │ 2. ROUTE               │  Which policy governs this? Tiered:
+  │                        │    cpt_exact → one policy matches the CPT
+  │                        │    cpt_multi → several match → return all
+  │                        │    semantic  → no CPT match → rank by meaning
+  └───────────┬────────────┘
+              ▼
+  ┌────────────────────────┐  vector_store.query()   (Stage B — GROUNDING)
+  │ 3. SEMANTIC TOP-K      │  Within the candidate policy, find the k chunks
+  │                        │  closest in meaning to the request. "Which rules
+  └───────────┬────────────┘  most relate to this patient's facts?"
+              ▼
+  ┌────────────────────────┐  vector_store.get_chunks()  (Stage A — COMPLETENESS)
+  │ 4. ALL PROVISIONS      │  Pull EVERY criterion/exclusion/documentation chunk
+  │                        │  of the candidate policy — because a decision must
+  └───────────┬────────────┘  check them ALL, not just the top few.
+              ▼
+  ┌────────────────────────┐  RetrievalResult
+  │ 5. PACKAGE + FLAG      │  Bundle candidates + top matches + all provisions +
+  │                        │  audit notes (oversize? conditional logic?).
+  └────────────────────────┘
+
+   Result: a structured RetrievalResult object. NO decision is made — that is
+   the next agent's job. This is the key discipline of Phase 2.
+
+WHY TWO STAGES (A and B)? This is the clever bit:
+  - Stage B (top-k) answers "which rule is MOST relevant?" — good for grounding.
+  - Stage A (all provisions) guarantees COMPLETENESS — the decision agent must
+    check every criterion, and top-k might miss one. Stage A never misses.
+  Together: relevance ranking PLUS a completeness guarantee.
+
+
+================================================================================
+  PART 5 — THE DATA LAYER
+================================================================================
+
+Before any RAG, we need documents. These generator scripts create the synthetic
+inputs. Pure standard-library Python — no dependencies.
+
+--------------------------------------------------------------------------------
+  5a. scripts/generate_policies.py  — makes the fake rulebooks
+--------------------------------------------------------------------------------
+
+Top of file: a long docstring explaining these imitate real CMS LCD/NCD
+STRUCTURE (long, conditional, rule-based) but contain NO real CMS text.
+
+    import os
+    import json
+
+`POLICIES` is a Python list of 3 dictionaries, one per policy. Each dict has:
+    "policy_id"     e.g. "LCD-PA-001"   (unique id / primary key)
+    "title"         human title
+    "service"       plain name of the service
+    "cpt_codes"     list of procedure codes this policy governs (routing key!)
+    "covered_icd10" list of diagnosis codes it typically covers
+    "body"          the full policy text as a triple-quoted string
+
+Look at the `body` of LCD-PA-001. Its shape is DELIBERATE and is the reason the
+chunker works so well later:
+
+    DESCRIPTION
+    ...
+    COVERAGE CRITERIA
+    Criterion 1: The patient must have a documented diagnosis ...
+    Criterion 2: The patient must have completed at least 6 months ...
+    Criterion 3: ...
+    Criterion 4: ...
+    EXCLUSIONS
+    Coverage is denied when ...
+    DOCUMENTATION REQUIREMENTS
+    The submitted record must contain ...
+
+Notice: ALL-CAPS section headers on their own line, and one self-contained
+"Criterion N:" per rule. The chunker keys off exactly these patterns.
+
+`main()` does the writing:
+
+    out_dir = os.path.join(os.path.dirname(__file__), "..", "data", "policies")
+    out_dir = os.path.abspath(out_dir)
+        # Build the output path RELATIVE to this script (portable across OSes)
+        # and turn it into a clean absolute path.
+    os.makedirs(out_dir, exist_ok=True)
+        # Create the folder if missing; do nothing if it already exists.
+
+    index = []
+    for p in POLICIES:
+        fname = f"{p['policy_id']}.txt"           # e.g. "LCD-PA-001.txt"
+        fpath = os.path.join(out_dir, fname)
+        with open(fpath, "w", encoding="utf-8") as f:
+            f.write(p["body"].strip() + "\n")      # write the policy text as UTF-8
+        index.append({ ... "file": fname })        # remember it in the index
+
+After the loop it writes `policy_index.json` — a small catalog listing every
+policy with its codes and filename. This index is the SINGLE SOURCE OF TRUTH
+that the loader and the router both read (so nothing has to scan the folder).
+
+Run it:  `python scripts/generate_policies.py`  → writes 3 .txt + 1 .json.
+
+--------------------------------------------------------------------------------
+  5b. scripts/generate_fhir.py  — makes the fake patient charts
+--------------------------------------------------------------------------------
+
+Docstring teaches FHIR to a newcomer (see PART 2, concept 8).
+
+    TODAY = date(2026, 6, 1)     # a fixed "today" so the data is reproducible
+
+Helper functions each build one FHIR resource as a plain dict:
+
+    def iso(d):        return d.isoformat()          # date -> "2026-06-01"
+    def months_ago(n): return iso(TODAY - timedelta(days=30 * n))
+        # a date roughly n months in the past — used for onset/visit dates
+
+    def patient(pid, name, birth): -> {"resourceType": "Patient", ...}
+    def condition(code, display, onset): a diagnosis (ICD-10 coded)
+    def procedure(code, display, performed): a procedure done (CPT coded)
+    def medication(name): a MedicationRequest (free-text drug name)
+    def observation(name, value, unit, eff): a measurement/finding
+        # value can be a number (e.g. 7 "months") OR descriptive text
+        # (e.g. an MRI reading). eff = when it was observed.
+    def encounter(kind, when): a visit (e.g. "in-person")
+
+    def bundle(resources):
+        return {"resourceType": "Bundle", "type": "collection",
+                "entry": [{"resource": r} for r in resources]}
+        # THE key FHIR shape: wrap each resource as {"resource": ...} inside
+        # an "entry" list. This is exactly what request_from_case() walks later.
+
+`add_case(...)` appends a case dict to the global `CASES` list, bundling the
+resources and recording the EXPECTED outcome + a human rationale.
+
+Then 7 cases are defined by hand, engineered to hit every path:
+
+    CASE-001 APPROVE  (fusion: meets all 4 criteria)
+    CASE-002 DENY     (fusion: only 2 months therapy; criterion 2 needs >= 6)
+    CASE-003 PEND     (fusion: therapy duration NOT documented → can't tell)
+    CASE-004 APPROVE  (MRI: radiculopathy + motor weakness → criterion 1)
+    CASE-005 DENY     (MRI: acute <4wk pain, no red flags → hits exclusion)
+    CASE-006 APPROVE  (CGM: type-1 diabetes, pump, tests 5x/day, recent visit)
+    CASE-007 PEND     (CGM: testing frequency NOT documented → can't tell)
+
+Study CASE-002 vs CASE-003: same diagnosis and imaging, but 002 has a therapy
+observation of "2 months" (a clear violation → DENY) while 003 has NO therapy
+record at all (missing evidence → PEND). This is the DENY-vs-PEND distinction
+the whole three-way design hinges on. Crucially, the RETRIEVAL is identical for
+both — only the EVIDENCE differs, which a LATER agent evaluates.
+
+`main()` writes each bundle to `CASE-00X.json` and writes `cases_index.json`
+(case_id, policy_id, requested_service {cpt, display}, expected_outcome,
+rationale, file). It also prints the outcome distribution (3 APPROVE, 2 DENY,
+2 PEND).
+
+--------------------------------------------------------------------------------
+  5c. The JSON index / label files (what they are and who reads them)
+--------------------------------------------------------------------------------
+
+  data/policies/policy_index.json
+      Catalog of policies: policy_id, title, cpt_codes, covered_icd10, file.
+      READ BY: loaders.py (to know which files to load) and routing.py (to
+      match CPT → policy).
+
+  data/fhir/cases_index.json
+      Catalog of patient cases: case_id, policy_id, requested_service, the
+      EXPECTED_OUTCOME (ground truth), rationale, file.
+      READ BY: request_from_case() (to find a case's file + its CPT) and the
+      run/demo scripts (to show the expected decision).
+
+  data/fhir/retrieval_labels.json   ← the GROUND TRUTH for retrieval metrics
+      For each case it records WHICH provision should determine the outcome:
+        determining_section   "criterion" | "exclusion" | "documentation"
+        determining_criteria  e.g. [2]  (which criterion number(s) matter)
+      READ BY: evaluation.py — to check "did retrieval actually surface the
+      provision that matters?" This file is kept SEPARATE from the code on
+      purpose, so a real-CMS test set can drop in with the same schema and the
+      same metrics run unchanged.
+
+
+================================================================================
+  PART 6 — THE CONFIG  (src/pa_system/core/config.py)
+================================================================================
+
+Purpose: ONE place for every setting. No API keys hard-coded; swapping the LLM
+provider or tuning retrieval means changing one value, not editing agent code.
+It uses `pydantic-settings`, which auto-loads values from a `.env` file and from
+environment variables.
+
+    from pathlib import Path
+    from pydantic_settings import BaseSettings, SettingsConfigDict
+
+    PROJECT_ROOT = Path(__file__).resolve().parents[3]
+        # __file__ is .../src/pa_system/core/config.py
+        # .resolve() → absolute path. .parents[3] climbs 3 folders up:
+        #   parents[0]=core, [1]=pa_system, [2]=src, [3]=PROJECT ROOT.
+        # So the code always finds the project root no matter where you run it.
+
+    class Settings(BaseSettings):
+        model_config = SettingsConfigDict(
+            env_file=PROJECT_ROOT / ".env",   # read secrets from .env at the root
+            env_file_encoding="utf-8",
+            extra="ignore",                   # ignore unknown keys in .env
+        )
+
+Each field below is a setting with a DEFAULT. Any field can be overridden by
+putting an UPPERCASE variable of the same name in `.env` (pydantic matches
+`gemini_api_key` to `GEMINI_API_KEY`, case-insensitively).
+
+    # --- LLM provider (used in LATER phases; no LLM calls in Phase 2) ---
+    llm_provider: str = "gemini"        # "gemini" | "openai" | "none"
+    gemini_api_key: str = ""            # comes from .env, never committed
+    gemini_model:  str = "gemini-2.5-flash"
+    openai_api_key: str = ""
+    openai_model:  str = "gpt-4o-mini"
+
+    # --- Embeddings (local, free) ---
+    embedding_model: str = "all-MiniLM-L6-v2"   # 80MB, 384-dim, CPU-friendly
+
+    # --- Vector store ---
+    chroma_dir: str = str(PROJECT_ROOT / "data" / "chroma")  # where Chroma saves
+    collection_name: str = "cms_policies"                    # the "table" name
+
+    # --- Retrieval tuning ---
+    top_k: int = 4              # how many chunks to return in the semantic search
+    chunk_min_chars: int = 200  # avoid tiny, context-poor chunks
+
+    # --- Chunking strategy (see chunker.py) ---
+    chunk_strategy: str = "auto"   # "auto" | "marker" | "recursive"
+    chunk_max_chars: int = 600     # upper bound for recursive chunks
+
+    # --- Completeness / scaling ---
+    max_criteria_inline: int = 12  # above this, a policy is flagged "oversize"
+
+    # --- Retrieval mode (the ablation switch) ---
+    retrieval_mode: str = "hybrid" # "hybrid" (CPT routing + semantic) | "semantic"
+
+    # --- Data paths ---
+    policies_dir: str = str(PROJECT_ROOT / "data" / "policies")
+    fhir_dir:     str = str(PROJECT_ROOT / "data" / "fhir")
+
+    @property
+    def project_root(self) -> Path:
+        return PROJECT_ROOT
+
+Finally, the crucial last line:
+
+    settings = Settings()
+        # ONE shared instance. Everyone does `from ...config import settings`
+        # and reads `settings.top_k` etc. Because it is created once at import,
+        # all modules see identical configuration.
+
+"Ablation" (used above) is a research term: turn ONE feature off and measure the
+drop, to prove that feature earns its place. Here `retrieval_mode="semantic"`
+turns OFF CPT routing so you can compare it against "hybrid".
+
+
+================================================================================
+  PART 7 — THE CONTRACTS  (src/pa_system/core/contracts.py)
+================================================================================
+
+These pydantic classes are the "nouns" of the system — the exact shapes passed
+between components. If you understand these 6 classes, you understand the data
+flowing through every arrow in the diagrams.
+
+Imports:
+    from typing import Optional              # Optional[X] means "X or None"
+    from pydantic import BaseModel, Field    # BaseModel = a validated data class
+                                             # Field(...) sets defaults/metadata
+
+--- CLASS 1: RawPolicy — a whole policy BEFORE chunking ---
+
+    class RawPolicy(BaseModel):
+        policy_id: str            # "LCD-PA-001"
+        title: str                # "Lumbar Spinal Fusion Surgery"
+        policy_type: str          # "LCD" | "NCD" | "UNKNOWN"
+        source_file: str          # which file it came from (provenance)
+        text: str                 # the clean, plain-text body
+        cpt_codes: list[str]      = Field(default_factory=list)
+        covered_icd10: list[str]  = Field(default_factory=list)
+
+    `Field(default_factory=list)` means "if not provided, default to a NEW empty
+    list." (You must use default_factory, not `= []`, so every instance gets its
+    own list rather than sharing one.) This is the shape a LOADER outputs. When
+    real CMS HTML/PDF is added later, the new loader must still produce EXACTLY
+    this shape — then nothing downstream changes.
+
+--- CLASS 2: PolicyChunk — ONE retrievable rule + its metadata ---
+
+    class PolicyChunk(BaseModel):
+        policy_id: str
+        policy_title: str
+        policy_type: str                    # "LCD" | "NCD"
+        section: str                        # "criterion"|"exclusion"|
+                                            #  "documentation"|"other"
+        criterion_no: Optional[int] = None  # 1,2,3... or None if not numbered
+        text: str                           # the chunk's actual text
+        source_file: str                    # provenance
+        cpt_codes: list[str] = Field(default_factory=list)
+        covered_icd10: list[str] = Field(default_factory=list)
+        # --- auditability: HOW this chunk was produced ---
+        chunk_strategy: str = "marker"          # "marker" | "recursive"
+        marker_style: Optional[str] = None      # "criterion"|"numbered"|
+                                                #  "lettered"|"bullet"|"prose"|
+                                                #  "recursive"
+        has_conditional_logic: bool = False     # contains if/unless/and-or?
+
+    Three helper METHODS (behaviour attached to the data):
+
+    def chunk_id(self) -> str:
+        suffix = f"crit{self.criterion_no}" if self.criterion_no is not None \
+                 else self.section
+        return f"{self.policy_id}::{suffix}::{abs(hash(self.text)) % 100000}"
+        # A STABLE, unique primary key for the vector DB. Combines policy id +
+        # which criterion/section + a short hash of the text (so two chunks with
+        # the same number but different text don't collide). % 100000 keeps it
+        # short. Example: "LCD-PA-001::crit2::48213".
+
+    def label(self) -> str:
+        if self.section == "criterion" and self.criterion_no is not None:
+            return f"Criterion {self.criterion_no}"     # "Criterion 2"
+        return self.section.capitalize()                # "Exclusion"
+        # Human-friendly name for printing and citations.
+
+    def embedding_text(self) -> str:
+        return f"[{self.policy_id} · {self.policy_title} · {self.label()}] " \
+               f"{self.text}"
+        # IMPORTANT TRICK: we don't embed the bare criterion text. We PREPEND
+        # the policy id + title + label. So a chunk retrieved in isolation still
+        # "remembers" which policy it belongs to. This measurably improves
+        # retrieval AND makes the stored vector self-describing.
+
+--- CLASS 3: RetrievedChunk — a chunk returned by a search, WITH its score ---
+
+    class RetrievedChunk(BaseModel):
+        chunk: PolicyChunk
+        score: float          # cosine similarity in [-1, 1]; higher = closer
+
+--- CLASS 4: PolicyCandidate — a policy the router THINKS might apply ---
+
+    class PolicyCandidate(BaseModel):
+        policy_id: str
+        title: Optional[str] = None
+        score: float          # 1.0 for an exact CPT match; cosine for semantic
+        tier: str             # "cpt_exact" | "cpt_multi" | "semantic"
+
+    The router returns a LIST of these. Design principle stated in the docstring:
+    NEVER assume exactly one governing policy — a real request can map to
+    several, or none.
+
+--- CLASS 5: PARequest — the INPUT to the retrieval agent ---
+
+    class PARequest(BaseModel):
+        case_id: str
+        cpts: list[str] = Field(default_factory=list)  # a LIST — real requests
+                                                        # can carry several codes
+        requested_service: str
+        icd10: list[str] = Field(default_factory=list)
+        clinical_text: str    # the query string we actually embed
+
+    `clinical_text` is the text turned into the query vector. In Phase 2 it is
+    built DETERMINISTICALLY from the FHIR bundle (no LLM). Later an LLM-written
+    summary could replace it via the same field — the rest of the pipeline
+    wouldn't notice.
+
+--- CLASS 6: RetrievalResult — the OUTPUT of the retrieval agent ---
+
+    class RetrievalResult(BaseModel):
+        request: PARequest
+        candidate_policies: list[PolicyCandidate] = Field(default_factory=list)
+        routing_method: str                 # which tier fired
+        applicable_criteria:  list[PolicyChunk] = Field(default_factory=list)
+        applicable_provisions: list[PolicyChunk] = Field(default_factory=list)
+        top_matches: list[RetrievedChunk] = Field(default_factory=list)
+        oversize_policies: list[str] = Field(default_factory=list)
+        notes: list[str] = Field(default_factory=list)
+
+    This is the Stage A + Stage B result combined:
+      - applicable_criteria / applicable_provisions = COMPLETENESS (every rule).
+      - top_matches = GROUNDING (the semantic top-k with scores).
+      - oversize_policies / notes = audit flags for the human/next agent.
+
+    A convenience PROPERTY:
+
+    @property
+    def governing_policy_id(self) -> Optional[str]:
+        return self.candidate_policies[0].policy_id \
+               if self.candidate_policies else None
+        # If a caller legitimately needs ONE policy, it can ask for the top
+        # candidate — without the model pretending there's always exactly one.
+        # (`@property` lets you write `result.governing_policy_id` with no ().)
+
+
+================================================================================
+  PART 8 — THE RAG PIPELINE, COMPONENT BY COMPONENT
+================================================================================
+
+Now the heart of the system, in pipeline order.
+
+--------------------------------------------------------------------------------
+  8a. loaders.py  — the INGESTION SEAM  (files → RawPolicy)
+--------------------------------------------------------------------------------
+
+Big idea from the docstring: EVERYTHING downstream consumes `RawPolicy` objects
+and never touches raw files. So swapping synthetic .txt for real CMS HTML/PDF
+later changes ONLY this file. This is called a "seam."
+
+    from abc import ABC, abstractmethod   # tools for defining an INTERFACE
+
+    class PolicyLoader(ABC):              # ABC = Abstract Base Class
+        @abstractmethod
+        def load(self) -> list[RawPolicy]:
+            ...
+        # This declares a CONTRACT: "any loader must have a load() that returns
+        # a list of RawPolicy." You cannot instantiate PolicyLoader directly;
+        # you must subclass it and implement load(). This is the "interface."
+
+    class SyntheticTxtLoader(PolicyLoader):   # the WORKING loader used now
+        def __init__(self, policies_dir=None):
+            self.policies_dir = Path(policies_dir or settings.policies_dir)
+            # Use the given folder, else fall back to config's policies_dir.
+
+        def load(self) -> list[RawPolicy]:
+            index = json.loads(
+                (self.policies_dir / "policy_index.json").read_text("utf-8"))
+            # Read the catalog. `.read_text(encoding="utf-8")` reads the whole
+            # file as a string; json.loads parses it into Python objects.
+            policies = []
+            for meta in index:                       # meta = one policy's entry
+                text = (self.policies_dir / meta["file"]).read_text("utf-8")
+                pid = meta["policy_id"]
+                policies.append(RawPolicy(
+                    policy_id=pid,
+                    title=meta["title"],
+                    policy_type="NCD" if pid.upper().startswith("NCD") else "LCD",
+                        # infer type from the id prefix
+                    source_file=meta["file"],
+                    text=text,
+                    cpt_codes=meta.get("cpt_codes", []),      # .get → [] if absent
+                    covered_icd10=meta.get("covered_icd10", []),
+                ))
+            return policies
+
+    class HtmlPolicyLoader(PolicyLoader):   # STUB for real CMS HTML (future)
+        def load(self):
+            raise NotImplementedError("... documented stub ...")
+
+    class PdfPolicyLoader(PolicyLoader):    # STUB for real CMS PDF (future)
+        def load(self):
+            raise NotImplementedError("... documented stub ...")
+
+The two stubs deliberately DON'T work yet — they exist to document exactly what
+a future implementation must produce (clean UTF-8 text meeting the "cleanliness
+contract" in the docstring). This is good engineering: mark the seam, don't
+build it prematurely.
+
+--------------------------------------------------------------------------------
+  8b. chunker.py  — SEMANTIC CHUNKING  (RawPolicy → list[PolicyChunk])
+--------------------------------------------------------------------------------
+
+The most sophisticated file. Its job: split a policy so each chunk holds ONE
+self-contained criterion. Real CMS docs are messy (numbered lists, lettered
+sub-items, bullets, "and/or", rules buried in prose), so chunking is a STRATEGY,
+not a one-line regex.
+
+First, some module-level PATTERNS (compiled regular expressions). A "regex" is a
+tiny language for matching text patterns; `re.compile(...)` prepares one, and
+`re.I` means case-insensitive.
+
+    KNOWN_HEADERS = { "DESCRIPTION", "COVERAGE CRITERIA", "EXCLUSIONS", ... }
+        # exact section titles we recognize
+    CRITERIA_HEADING_RE = re.compile(
+        r"coverage|indication|criteria|medical necessity|limitations", re.I)
+        # a heading matching any of these words holds the actual RULES
+    EXCLUSION_HEADING_RE = re.compile(r"exclusion|not covered|non-?coverage", re.I)
+    DOC_HEADING_RE       = re.compile(r"documentation", re.I)
+
+    TOP_MARKERS = [                       # each match STARTS A NEW chunk
+        ("criterion", re.compile(r"^\s*Criterion\s+(\d+)\s*[:.)]", re.I)),
+            # matches "Criterion 2:"  — captures the number 2 in group(1)
+        ("numbered",  re.compile(r"^\s*(\d+)\s*[.)]\s+\S")),
+            # matches "1. " or "2) " at line start — captures the number
+    ]
+    SUB_MARKERS = [                       # these ATTACH to the current chunk
+        ("lettered", re.compile(r"^\s*\(?[a-zA-Z]\)[.)]?\s+\S|...")),  # "(a) "
+        ("bullet",   re.compile(r"^\s*[-•*▪◦]\s+\S")),                 # "- item"
+    ]
+    MODAL_CUE_RE = re.compile(            # requirement-signalling words (for prose)
+        r"\b(must|shall|is required|are required|covered (only )?(when|if)|...)\b",
+        re.I)
+    CONDITIONAL_CUE_RE = re.compile(      # nested logic worth FLAGGING
+        r"\b(unless|except|provided that|if\b|and/or|either|whichever)\b", re.I)
+    SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z(])")
+        # split into sentences: a space that FOLLOWS . ! or ? and PRECEDES a
+        # capital letter or "(" — avoids splitting on "e.g." style dots.
+
+The DISTINCTION that keeps a criterion whole: TOP markers (Criterion N:, or
+"1.") begin a NEW chunk; SUB markers (a., b., bullets) stay glued to the CURRENT
+chunk. So "1. ... a. ... b. ..." becomes ONE chunk, not three.
+
+Helper functions:
+
+    def _normalize(text):
+        return re.sub(r"\s+", " ", text).strip()
+        # collapse all runs of whitespace/newlines to single spaces; trim ends.
+
+    def _is_heading(line):
+        s = line.strip()
+        if not s: return False
+        if s.upper() in KNOWN_HEADERS: return True     # known title
+        # else GENERIC heading test: short, ends without ".", >80% of its
+        # letters are UPPERCASE → treat as a heading. This catches real-CMS
+        # headings we didn't hardcode.
+        letters = [c for c in s if c.isalpha()]
+        if letters and len(s) <= 60 and not s.endswith("."):
+            if sum(c.isupper() for c in letters) / len(letters) > 0.8:
+                return True
+        return False
+
+    def _split_sections(text):
+        # Walk the lines; every time we hit a heading, start a new section.
+        # Returns [(heading, body), ...]. Text before the first heading is
+        # bucketed under "HEADER".
+        sections = [("HEADER", [])]
+        for line in text.splitlines():
+            if _is_heading(line):
+                sections.append((line.strip(), []))
+            else:
+                sections[-1][1].append(line)     # add to current section's body
+        return [(h, "\n".join(body).strip()) for h, body in sections]
+
+    def _classify(line):
+        # Decide what a single line IS:
+        #   ('top', style, number) | ('sub', style, None) | ('body', None, None)
+        for style, rx in TOP_MARKERS:
+            m = rx.match(line)
+            if m: return "top", style, int(m.group(1))   # capture the number
+        for style, rx in SUB_MARKERS:
+            if rx.match(line): return "sub", style, None
+        return "body", None, None
+
+Now the STRATEGY classes. Base class:
+
+    class ChunkStrategy(ABC):
+        name = "base"
+        @abstractmethod
+        def chunk(self, raw): ...
+
+        def _make(self, raw, section, text, criterion_no=None, marker_style=None):
+            norm = _normalize(text)
+            return PolicyChunk(
+                policy_id=raw.policy_id, policy_title=raw.title,
+                policy_type=raw.policy_type,
+                section=section, criterion_no=criterion_no, text=norm,
+                source_file=raw.source_file,
+                cpt_codes=raw.cpt_codes, covered_icd10=raw.covered_icd10,
+                chunk_strategy=self.name, marker_style=marker_style,
+                has_conditional_logic=bool(CONDITIONAL_CUE_RE.search(norm)),
+                    # auto-flag any chunk containing if/unless/and-or/etc.
+            )
+        # _make = the factory every strategy uses to build a PolicyChunk, so all
+        # chunks are stamped consistently (strategy name, conditional flag...).
+
+STRATEGY 1 — MarkerChunkStrategy (the main one, robust to real-CMS styles):
+
+    name = "marker"
+
+    @staticmethod
+    def _has_top_marker(body):
+        return any(_classify(line)[0] == "top" for line in body.splitlines())
+        # does this region contain any "Criterion N" / "1." lines?
+
+    def _criteria_from_markers(self, raw, body):
+        # Walk lines, accumulating into the CURRENT criterion. When a new TOP
+        # marker appears, flush the current criterion and start a new one.
+        chunks, cur_lines, cur_no, cur_style, started = [], [], None, None, False
+
+        def flush():                      # emit the accumulated criterion
+            nonlocal cur_lines, cur_no, cur_style
+            if started and cur_lines and _normalize("\n".join(cur_lines)):
+                chunks.append(self._make(raw, "criterion", "\n".join(cur_lines),
+                                         criterion_no=cur_no, marker_style=cur_style))
+            cur_lines, cur_no, cur_style = [], None, None
+
+        for line in body.splitlines():
+            kind, style, number = _classify(line)
+            if kind == "top":
+                flush()                                 # close previous
+                cur_lines, cur_no, cur_style, started = [line], number, style, True
+            elif started:
+                cur_lines.append(line)                  # sub-item/continuation → keep
+            # else: text before the first marker (a lead-in) → ignored
+        flush()                                         # close the last one
+        return chunks
+
+    def _criteria_from_prose(self, raw, body):
+        # Fallback for regions with NO enumeration: pull out any SENTENCE that
+        # carries a requirement cue ("must", "shall", "covered when"...) so a
+        # rule buried mid-paragraph still becomes its own chunk.
+        out = []
+        for sent in SENTENCE_SPLIT_RE.split(body):
+            if MODAL_CUE_RE.search(sent) and len(_normalize(sent)) >= 40:
+                out.append(self._make(raw, "criterion", sent, marker_style="prose"))
+        return out
+
+    def chunk(self, raw):
+        sections = _split_sections(raw.text)
+        chunks = []
+        # 1) Find the region(s) that hold coverage rules (heading matches
+        #    CRITERIA_HEADING_RE and has a non-empty body).
+        candidate_regions = [(h, b) for h, b in sections
+                             if CRITERIA_HEADING_RE.search(h) and b]
+        if not candidate_regions:
+            candidate_regions = [("BODY", raw.text)]    # no clear heading → whole doc
+        # Prefer ENUMERATED regions; only use prose extraction if none enumerate.
+        enumerated = [(h, b) for h, b in candidate_regions if self._has_top_marker(b)]
+        if enumerated:
+            for _, body in enumerated:
+                chunks.extend(self._criteria_from_markers(raw, body))
+        else:
+            for _, body in candidate_regions:
+                chunks.extend(self._criteria_from_prose(raw, body))
+        # 2) Also capture EXCLUSIONS (DENY triggers) and DOCUMENTATION (PEND
+        #    levers) as their own chunks.
+        for h, b in sections:
+            if not b: continue
+            if EXCLUSION_HEADING_RE.search(h):
+                chunks.append(self._make(raw, "exclusion", b, marker_style="section"))
+            elif DOC_HEADING_RE.search(h):
+                chunks.append(self._make(raw, "documentation", b, marker_style="section"))
+        return chunks
+
+STRATEGY 2 — RecursiveChunkStrategy (fallback for unstructured prose):
+
+    name = "recursive"
+    def chunk(self, raw):
+        # Split into paragraphs (blank-line separated). Pack paragraphs into
+        # "units" up to chunk_max_chars. If a single paragraph is too long,
+        # break it on SENTENCE boundaries (never mid-sentence). Finally merge
+        # any too-small fragments forward so no chunk is context-poor.
+        # → every chunk gets section="other", marker_style="recursive".
+
+    (Reads paragraphs with re.split(r"\n\s*\n", ...); uses settings.chunk_max_chars
+     as the ceiling and settings.chunk_min_chars as the floor.)
+
+STRATEGY 3 — AutoChunkStrategy (the default, best of both):
+
+    name = "auto"
+    def chunk(self, raw):
+        marker = MarkerChunkStrategy().chunk(raw)
+        if any(c.section == "criterion" for c in marker):
+            return marker                       # markers worked → use them
+        return RecursiveChunkStrategy().chunk(raw)   # else fall back
+
+Selector + entry point:
+
+    def get_strategy(name=None):
+        name = (name or settings.chunk_strategy).lower()
+        return {"auto": AutoChunkStrategy, "marker": MarkerChunkStrategy,
+                "recursive": RecursiveChunkStrategy}.get(name, AutoChunkStrategy)()
+        # look up the class by name; default to Auto; () instantiates it.
+
+    def chunk_policy(raw, strategy=None):
+        return get_strategy(strategy).chunk(raw)   # the public one-liner API
+
+On LCD-PA-001 this yields 6 chunks: 4 criteria + 1 exclusion + 1 documentation.
+(The test in PART 11 asserts exactly this.)
+
+--------------------------------------------------------------------------------
+  8c. embedder.py  — TEXT → VECTORS
+--------------------------------------------------------------------------------
+
+    from functools import lru_cache
+    from pa_system.core.config import settings
+
+    @lru_cache(maxsize=1)
+    def get_model():
+        from sentence_transformers import SentenceTransformer
+        return SentenceTransformer(settings.embedding_model)
+
+    - `@lru_cache(maxsize=1)` = "call this at most once; cache the result." The
+      first call LOADS the 80MB model (slow); every later call returns the same
+      cached model instantly. A "lazy singleton."
+    - The `import` is INSIDE the function on purpose: merely importing this
+      module doesn't drag in PyTorch, so fast unit tests stay fast.
+
+    def embed_texts(texts):
+        model = get_model()
+        vecs = model.encode(list(texts), normalize_embeddings=True,
+                            convert_to_numpy=True)
+        return vecs.tolist()
+        # encode() turns a list of strings into a matrix of vectors.
+        # normalize_embeddings=True → each vector has length 1 (unit length),
+        # so cosine similarity = a simple dot product and pairs perfectly with
+        # Chroma's cosine space. .tolist() → plain Python lists (JSON-friendly).
+
+    def embed_query(text):
+        return embed_texts([text])[0]     # embed one string, return its vector
+
+KEY INVARIANT (from the docstring): the SAME model and SAME normalization must
+embed BOTH the chunks (build time) AND the query (query time). Otherwise the two
+live in different "geometries" and similarity is meaningless. This is why one
+module does both.
+
+--------------------------------------------------------------------------------
+  8d. vector_store.py  — STORE + SEARCH  (wrapper over ChromaDB)
+--------------------------------------------------------------------------------
+
+One job: store chunk vectors + metadata, and answer "which chunks are nearest to
+this query vector?"
+
+    logging.getLogger("chromadb.telemetry").setLevel(logging.CRITICAL)
+        # ChromaDB 0.5.x spams harmless "Failed to send telemetry" lines; this
+        # silences them so a live demo console stays clean.
+
+    def _client():
+        return chromadb.PersistentClient(
+            path=settings.chroma_dir,
+            settings=chromadb.Settings(anonymized_telemetry=False))
+        # PersistentClient = saves to disk (survives restarts), unlike the
+        # in-memory client. anonymized_telemetry=False also quiets telemetry.
+
+    def get_collection():
+        return _client().get_or_create_collection(
+            name=settings.collection_name, metadata={"hnsw:space": "cosine"})
+        # A "collection" is like a table. get_or_create = make it if missing.
+        # metadata={"hnsw:space": "cosine"} forces COSINE distance. (Chroma
+        # defaults to L2/Euclidean, which is WRONG for normalized embeddings —
+        # this line is important.) "HNSW" is the fast approximate-nearest-
+        # neighbour index Chroma uses under the hood.
+
+    def reset_collection():
+        # delete then recreate the collection → a rebuild never accumulates
+        # stale/duplicate chunks. Makes build_index idempotent (safe to re-run).
+
+    def _to_meta(c: PolicyChunk) -> dict:
+        # Chroma metadata values must be SCALARS (str/int/bool), not lists.
+        # So: join code lists with commas; use -1 as the "no criterion number"
+        # sentinel because None isn't allowed. Stores every provenance field.
+        return {"policy_id": c.policy_id, ...,
+                "criterion_no": c.criterion_no if c.criterion_no is not None else -1,
+                "cpt_codes": ",".join(c.cpt_codes), ...}
+
+    def _from_meta(meta, document) -> PolicyChunk:
+        # The inverse: rebuild a PolicyChunk from stored metadata + text.
+        # Splits the comma-joined codes back into lists; turns -1 back into None.
+
+    def add_chunks(collection, chunks, embeddings):
+        collection.add(
+            ids=[c.chunk_id() for c in chunks],       # stable primary keys
+            embeddings=embeddings,                     # the vectors
+            documents=[c.text for c in chunks],        # the raw text
+            metadatas=[_to_meta(c) for c in chunks])   # provenance/filters
+        # Note the parallel lists: element i of each list describes chunk i.
+
+    def query(collection, query_vec, top_k, where=None) -> list[RetrievedChunk]:
+        res = collection.query(query_embeddings=[query_vec],
+                               n_results=top_k, where=where)
+        out = []
+        for meta, doc, dist in zip(res["metadatas"][0], res["documents"][0],
+                                   res["distances"][0]):
+            out.append(RetrievedChunk(chunk=_from_meta(meta, doc), score=1.0 - dist))
+        return out
+        # THE core search. `where` optionally FILTERS before ranking (e.g. only
+        # chunks of one policy). Chroma returns "distance" = 1 − cosine_sim, so
+        # we recover similarity as `score = 1.0 - dist`. Results come back
+        # nested one level deep ([0]) because you can query many vectors at once.
+
+    def get_chunks(collection, policy_id, sections=None) -> list[PolicyChunk]:
+        # NO vector search — a plain metadata fetch of ALL chunks of a policy
+        # (optionally only certain sections). This powers Stage A completeness.
+        where = {"policy_id": policy_id}
+        if sections:
+            where = {"$and": [{"policy_id": policy_id},
+                              {"section": {"$in": sections}}]}
+        res = collection.get(where=where)
+        chunks = [_from_meta(m, d) for m, d in zip(res["metadatas"], res["documents"])]
+        chunks.sort(key=lambda c: (c.criterion_no if c.criterion_no is not None
+                                   else 999, c.section))
+        return chunks
+        # Sorted stably: numbered criteria first (1,2,3...), other sections after.
+        # `$and` / `$in` are Chroma's filter operators (like a mini query language).
+
+    def policy_ids(collection):
+        res = collection.get()
+        return sorted({m["policy_id"] for m in res["metadatas"]})
+        # distinct policy ids currently in the index.
+
+--------------------------------------------------------------------------------
+  8e. routing.py  — WHICH POLICY GOVERNS THIS REQUEST?
+--------------------------------------------------------------------------------
+
+Before semantic search, decide which policy(ies) apply. A TIERED strategy:
+
+    def _policy_index():
+        path = Path(settings.policies_dir) / "policy_index.json"
+        return json.loads(path.read_text("utf-8")) if path.exists() else []
+        # load the policy catalog (same file the generator wrote).
+
+    def _semantic_candidates(collection, query_vec, limit=3):
+        # When there's no CPT match: rank POLICIES by their best-scoring chunk.
+        hits = vector_store.query(collection, query_vec,
+                                  top_k=max(limit * 3, settings.top_k))
+        best, titles = {}, {}
+        for h in hits:
+            pid = h.chunk.policy_id
+            titles[pid] = h.chunk.policy_title
+            if h.score > best.get(pid, -2.0):     # keep each policy's BEST score
+                best[pid] = h.score
+        ranked = sorted(best.items(), key=lambda kv: kv[1], reverse=True)[:limit]
+        return [PolicyCandidate(policy_id=p, title=titles.get(p), score=s,
+                                tier="semantic") for p, s in ranked]
+
+    def route(request, collection, query_vec, mode=None):
+        mode = (mode or settings.retrieval_mode).lower()
+
+        if mode == "semantic":                     # ABLATION: skip CPT routing
+            return _semantic_candidates(collection, query_vec), "semantic"
+
+        # HYBRID mode: try deterministic CPT routing first.
+        index = _policy_index()
+        matches = [p for p in index
+                   if any(c in p.get("cpt_codes", []) for c in request.cpts)]
+        # keep every policy whose cpt_codes overlap the request's CPTs.
+
+        if len(matches) == 1:                      # TIER 1: exactly one match
+            p = matches[0]
+            return [PolicyCandidate(policy_id=p["policy_id"], title=p.get("title"),
+                                    score=1.0, tier="cpt_exact")], "cpt_exact"
+        if len(matches) > 1:                       # TIER 2: several match
+            cands = [PolicyCandidate(policy_id=p["policy_id"], title=p.get("title"),
+                                     score=1.0, tier="cpt_multi") for p in matches]
+            return cands, "cpt_multi"
+
+        # TIER 3: no CPT match → fall back to semantic across ALL policies.
+        return _semantic_candidates(collection, query_vec), "semantic_fallback"
+
+The three tiers, and why: real requests may carry codes shared across policies,
+or unmapped codes. Exact CPT match (score 1.0) is the most reliable, so it's
+tried first. It ALWAYS returns a LIST — never assumes exactly one policy.
+
+--------------------------------------------------------------------------------
+  8f. evaluation.py  — HOW GOOD IS RETRIEVAL? (metrics vs ground truth)
+--------------------------------------------------------------------------------
+
+Reads `retrieval_labels.json` (the ground truth) and scores the agent. Nothing
+is hardcoded to the 7 cases — a real test set drops in with the same schema.
+
+    def load_labels(labels_path=None):
+        path = Path(labels_path or (Path(settings.fhir_dir)/"retrieval_labels.json"))
+        return json.loads(path.read_text("utf-8"))
+
+    def _is_determining(chunk, label):
+        # Does this chunk match the labelled "provision that should decide it"?
+        if chunk.policy_id != label["policy_id"]:
+            return False
+        if label["determining_section"] == "criterion":
+            return chunk.section == "criterion" \
+                   and chunk.criterion_no in label["determining_criteria"]
+        return chunk.section == label["determining_section"]  # exclusion/doc
+
+    def evaluate(mode, labels_path=None, top_k=None):
+        labels = load_labels(labels_path)
+        n = len(labels)
+        routing_hits = recall_hits = completeness_hits = 0
+        rr_sum = 0.0
+        per_case = []
+        for label in labels:
+            req = request_from_case(label["case_id"])
+            result = retrieve(req, mode=mode, top_k=top_k)   # RUN the agent
+
+            # (1) routing accuracy: is the correct policy among the candidates?
+            cand_ids = [c.policy_id for c in result.candidate_policies]
+            routing_ok = label["policy_id"] in cand_ids
+            routing_hits += routing_ok
+
+            # (2) recall@k + reciprocal rank over the semantic top-k
+            rank = next((i + 1 for i, rc in enumerate(result.top_matches)
+                         if _is_determining(rc.chunk, label)), 0)
+                # position (1-based) of the determining chunk in top-k, else 0
+            recall_ok = rank > 0
+            recall_hits += recall_ok
+            rr_sum += (1.0 / rank) if rank else 0.0       # 1/rank; 0 if not found
+
+            # (3) completeness: is the determining provision in the Stage-A set?
+            completeness_ok = any(_is_determining(c, label)
+                                  for c in result.applicable_provisions)
+            completeness_hits += completeness_ok
+
+            per_case.append({...})
+        return {
+            "mode": mode, "n": n,
+            "routing_accuracy":   routing_hits / n,
+            "recall_at_k":        recall_hits / n,
+            "mrr":                rr_sum / n,        # Mean Reciprocal Rank
+            "completeness_cover": completeness_hits / n,
+            "per_case": per_case, "caveat": SYNTHETIC_CAVEAT,
+        }
+
+The four metrics, in plain English:
+  routing_accuracy   — % of cases where the right policy was picked as candidate.
+  recall_at_k        — % where the DECIDING rule appeared in the top-k results.
+  mrr (Mean Recip. Rank) — rewards putting the deciding rule HIGH: 1.0 if always
+                     rank 1, 0.5 if always rank 2, etc. Averaged over cases.
+  completeness_cover — % where the deciding rule was in the ALL-provisions set.
+                     This should be ~100% because Stage A pulls everything.
+
+HONESTY CAVEAT (baked into the code): synthetic results are LIKELY OPTIMISTIC.
+The labels file is separate precisely so real, messy CMS cases can be scored
+later without touching the code.
+
+
+================================================================================
+  PART 9 — THE AGENT  (src/pa_system/agents/policy_retrieval.py)
+================================================================================
+
+This is Agent 1. It's a THIN ORCHESTRATOR: it calls the rag/ building blocks in
+order and packages the result. It makes NO LLM calls and NO decision. Two
+functions.
+
+--- request_from_case(): FHIR case → PARequest ---
+
+    def request_from_case(case_id):
+        fhir_dir = Path(settings.fhir_dir)
+        cases = json.loads((fhir_dir/"cases_index.json").read_text("utf-8"))
+        case = next(c for c in cases if c["case_id"] == case_id)
+            # find this case in the catalog (next() grabs the first match)
+        bundle = json.loads((fhir_dir / case["file"]).read_text("utf-8"))
+            # load the patient's FHIR bundle
+
+        diagnoses, icd10 = [], []
+        for entry in bundle.get("entry", []):        # walk the FHIR entries
+            r = entry.get("resource", {})
+            if r.get("resourceType") == "Condition": # only diagnoses
+                coding = r.get("code", {}).get("coding", [{}])[0]
+                if coding.get("display"): diagnoses.append(coding["display"])
+                if coding.get("code"):    icd10.append(coding["code"])
+
+        service = case["requested_service"]["display"]
+        dx = "; ".join(diagnoses) if diagnoses else "none documented"
+        return PARequest(
+            case_id=case_id,
+            cpts=[case["requested_service"]["cpt"]],
+            requested_service=service,
+            icd10=icd10,
+            clinical_text=f"{service}. Diagnoses: {dx}.",   # ← the query string
+        )
+
+    This turns a chart into the query. Note `clinical_text` is DETERMINISTIC
+    (built by string formatting, no LLM). For CASE-002 it becomes:
+        "Lumbar spinal fusion. Diagnoses: Spondylolisthesis, lumbar region."
+    That's the text that gets embedded into the query vector.
+
+--- retrieve(): the QUERY-TIME pipeline (matches FLOW B) ---
+
+    def retrieve(request, mode=None, top_k=None):
+        mode  = mode  or settings.retrieval_mode
+        top_k = top_k or settings.top_k
+        collection = vector_store.get_collection()
+
+        # Embed the query ONCE; routing AND grounding reuse the same vector.
+        query_vec = embed_query(request.clinical_text)
+
+        # --- ROUTING (tiered) ---
+        candidates, method = routing.route(request, collection, query_vec, mode=mode)
+        candidate_ids = [c.policy_id for c in candidates]
+
+        # --- Stage B: semantic top-k for GROUNDING (scoped to candidates) ---
+        where = {"policy_id": {"$in": candidate_ids}} if candidate_ids else None
+        if where and len(candidate_ids) == 1:
+            where = {"policy_id": candidate_ids[0]}   # simpler single-key filter
+        top_matches = vector_store.query(collection, query_vec, top_k, where=where)
+            # search ONLY within the candidate policy(ies) → cleaner ranking.
+
+        # --- Stage A: COMPLETENESS — ALL provisions of each candidate ---
+        applicable_criteria, applicable_provisions, oversize, notes = [], [], [], []
+        for pid in candidate_ids:
+            criteria = vector_store.get_chunks(collection, pid, sections=["criterion"])
+            provisions = vector_store.get_chunks(collection, pid,
+                          sections=["criterion", "exclusion", "documentation"])
+            applicable_criteria.extend(criteria)
+            applicable_provisions.extend(provisions)
+
+            # SCALE GUARD: a real policy with dozens of criteria shouldn't be
+            # dumped downstream as one blob → flag it.
+            if len(criteria) > settings.max_criteria_inline:
+                oversize.append(pid)
+                notes.append(f"{pid}: {len(criteria)} criteria exceed inline "
+                             f"limit ...")
+            # FLAG (not resolve) nested conditional logic for a later phase.
+            if any(c.has_conditional_logic for c in provisions):
+                notes.append(f"{pid}: conditional logic detected ...")
+
+        return RetrievalResult(
+            request=request, candidate_policies=candidates, routing_method=method,
+            applicable_criteria=applicable_criteria,
+            applicable_provisions=applicable_provisions,
+            top_matches=top_matches, oversize_policies=oversize, notes=notes)
+
+    Read that against FLOW B in Part 4 — it is exactly steps 1–5. The two
+    Stage-A `get_chunks` calls are the completeness guarantee; `top_matches` is
+    the grounding. The `notes`/`oversize` are honest audit flags for the human
+    or the next agent. It STOPS here — deciding is deliberately out of scope.
+
+
+================================================================================
+  PART 10 — THE SCRIPTS YOU RUN
+================================================================================
+
+All four scripts start with the same three lines so they can import the package
+when run from the project root:
+
+    ROOT = Path(__file__).resolve().parents[1]     # the project root
+    sys.path.insert(0, str(ROOT / "src"))          # make `pa_system` importable
+
+--- build_index.py — run this ONCE (or after policies change) ---
+    Implements FLOW A:
+      1. policies = SyntheticTxtLoader().load()          # LOAD
+      2. for each policy: chunk_policy(raw)              # CHUNK  (+ prints counts)
+      3. embed_texts([c.embedding_text() for c in all_chunks])   # EMBED
+      4. collection = vector_store.reset_collection()   # fresh, no stale chunks
+         vector_store.add_chunks(collection, all_chunks, embeddings)  # INDEX
+    Prints how many chunks each policy produced and the total indexed. Note it
+    embeds `c.embedding_text()` (the policy-prefixed text), not the bare text.
+
+--- run_retrieval.py — the "eyeball" CLI + metrics ---
+    Args: --mode hybrid|semantic|both (default both), --quiet (metrics only).
+    First a sanity check: if the index is empty, tell the user to build it.
+    show_case(): prints one case — its query, routing result, the top-k matches
+      with scores, the applicable criteria, and any notes.
+    show_metrics(): runs evaluation.evaluate(mode) and prints the 4 metrics.
+    By default it prints per-case detail (hybrid) then the metrics for BOTH
+    modes so you can SEE hybrid vs semantic side by side (the ablation).
+
+--- demo.py — narrated, presenter-friendly walkthrough ---
+    Same engine, storytelling wrapper. `_enable()` turns on terminal colors
+    cross-platform (and disables them when output isn't a real terminal).
+    "Beats":
+      intro                → the problem
+      beat_build           → build the index live
+      beat_retrieve        → retrieve for one case
+      beat_grounding_not_deciding → shows CASE-002 (DENY) & CASE-003 (PEND) get
+                             IDENTICAL retrieval — proving retrieval ≠ deciding
+      beat_real_cms        → chunks a deliberately MESSY policy (numbered items,
+                             lettered sub-items, bullets, an "unless") to prove
+                             the chunker survives real-CMS structure
+      beat_metrics         → the honest metrics + ablation
+    `--no-pause` runs straight through (rehearsal/CI); `--case` picks the case.
+
+--- check_env.py — the "doctor", run FIRST ---
+    Prints PASS/WARN/FAIL for: Python version, synthetic data present, config
+    loads, API key set, and each required package importable. WARN = fine for
+    now; FAIL = fix before proceeding. Returns exit code 1 if any FAIL, so CI
+    can gate on it.
+
+
+================================================================================
+  PART 11 — THE TESTS  (tests/)
+================================================================================
+
+--- test_chunker.py — pure logic, no model needed ---
+    test_synthetic_policy_yields_discrete_criteria:
+        Loads LCD-PA-001, chunks it, asserts EXACTLY 4 criteria come out, that
+        "exclusion" and "documentation" sections are also captured, and that
+        criteria are discrete (numbers 1–4), not merged into one blob.
+    test_messy_real_cms_snippet_does_not_collapse:
+        Feeds the MESSY policy (numbered + lettered + bullets + "unless") to the
+        MarkerChunkStrategy and asserts:
+          - exactly 3 numbered criteria (NOT 1 blob, NOT exploded per bullet),
+          - criterion 1 keeps its lettered sub-items ("correlate", "12 months"),
+          - criterion 2's "unless" sets has_conditional_logic == True,
+          - the exclusion is captured separately.
+    This is the proof the chunker is real-CMS-ready.
+
+--- test_retrieval.py — needs the model + a built index ---
+    A pytest FIXTURE `built_index` builds a fresh index once; if the model or
+    Chroma can't load (e.g. offline first run), it SKIPS instead of failing —
+    so the suite stays green without a network.
+    test_cpt_routing_is_deterministic: pure — CPT 22612 exists under a policy.
+    test_case002_routes_and_retrieves_criterion2: CASE-002 routes to LCD-PA-001
+      via cpt_exact, and all 4 criteria (including the determining #2) are in the
+      applicable set.
+    test_semantic_mode_still_finds_a_policy: semantic mode returns >= 1 candidate.
+
+
+================================================================================
+  PART 12 — FULL END-TO-END TRACE OF ONE REQUEST (CASE-002)
+================================================================================
+
+Let's follow CASE-002 (the DENY case) through every line, concretely.
+
+ STEP 0 — request_from_case("CASE-002"):
+   Reads cases_index.json → finds file "CASE-002.json", CPT "22612".
+   Reads the bundle → the one Condition is "Spondylolisthesis, lumbar region"
+     (ICD-10 M43.16).
+   Builds PARequest:
+     cpts = ["22612"]
+     requested_service = "Lumbar spinal fusion"
+     clinical_text = "Lumbar spinal fusion. Diagnoses: Spondylolisthesis, lumbar region."
+
+ STEP 1 — embed_query(clinical_text):
+   → a 384-number unit vector, call it Q.
+
+ STEP 2 — routing.route(request, ..., mode="hybrid"):
+   Loads policy_index.json. Which policies list CPT "22612"?  → only LCD-PA-001.
+   len(matches) == 1 → TIER 1.
+   Returns [PolicyCandidate(LCD-PA-001, score=1.0, tier="cpt_exact")],
+           method="cpt_exact".
+
+ STEP 3 — Stage B (grounding), vector_store.query(Q, top_k=4,
+          where={"policy_id": "LCD-PA-001"}):
+   Chroma compares Q against ONLY LCD-PA-001's chunks, returns the 4 nearest
+   with scores. The diagnosis-mentioning criterion tends to rank first (the
+   query is thin — mostly a diagnosis), which is why recall<100% can happen even
+   though the deciding criterion (#2, therapy duration) may not be #1.
+
+ STEP 4 — Stage A (completeness), get_chunks(LCD-PA-001, ...):
+   Pulls ALL of the policy's provisions: criteria 1,2,3,4 + exclusion +
+   documentation. So EVEN IF criterion 2 wasn't in the top-4, it is guaranteed
+   present here. 4 criteria ≤ max_criteria_inline(12) → not oversize. No chunk
+   of this synthetic policy trips the conditional flag, so no note.
+
+ STEP 5 — RetrievalResult:
+   candidate_policies = [LCD-PA-001 (cpt_exact 1.0)]
+   routing_method     = "cpt_exact"
+   top_matches        = 4 scored chunks (grounding)
+   applicable_criteria= Criterion 1,2,3,4  (completeness)
+   applicable_provisions = the above + Exclusion + Documentation
+   notes = []
+
+ STEP 6 — WHAT HAPPENS NEXT (not in this phase):
+   A future Decision Agent reads these grounded criteria + the patient's
+   evidence. It sees Criterion 2 requires >= 6 months therapy but the chart's
+   Observation says 2 months → criterion clearly UNMET → DENY. That matches the
+   ground-truth expected_outcome "DENY". Retrieval did its job: it SURFACED the
+   deciding rule with a citation; it did not decide.
+
+ CONTRAST with CASE-003 (PEND): identical retrieval, but the chart has NO
+ therapy record at all → the future agent can't evaluate criterion 2 → PEND.
+ Same retrieval, different EVIDENCE → different decision. That's the whole point
+ of stopping retrieval at "grounded criteria."
+
+
+================================================================================
+  PART 13 — GLOSSARY (every term, one line each)
+================================================================================
+
+  Agent            A focused module doing one pipeline job (here: retrieval).
+  Ablation         Turning one feature off to measure its contribution.
+  ChromaDB         Local, free vector database used to store + search vectors.
+  Chunk            A small piece of a document; here, ideally one criterion.
+  CPT code         Standardized PROCEDURE code (e.g. 22612 = spinal fusion).
+  Cosine similarity  Direction-closeness of two vectors, in [-1, 1]; higher=closer.
+  Completeness     Guarantee that ALL relevant provisions are surfaced (Stage A).
+  Criterion        One coverage rule inside a policy.
+  Determining provision  The rule that actually decides a case (ground truth).
+  Embedding        A vector of numbers capturing a text's meaning.
+  Exclusion        A rule that TRIGGERS a denial when met.
+  FHIR             Standard JSON format for clinical data (Bundle → entries).
+  Grounding        Anchoring an answer in retrieved, citable text (Stage B top-k).
+  Ground truth     The known-correct answer used to score the system.
+  HNSW             The fast approximate-nearest-neighbour index inside Chroma.
+  ICD-10 code      Standardized DIAGNOSIS code (e.g. M43.16).
+  Idempotent       Safe to run repeatedly with the same result (reset_collection).
+  LCD / NCD        Local / National Coverage Determination (policy document types).
+  LLM              Large Language Model (Gemini/GPT); used in LATER phases.
+  lru_cache        Decorator that caches a function result (here: the model).
+  Marker           A text cue that starts a chunk ("Criterion 2:", "1.").
+  Metadata         Extra fields stored beside a vector (policy_id, section...).
+  MRR              Mean Reciprocal Rank — rewards ranking the right rule high.
+  Normalization    Scaling a vector to length 1 so cosine = dot product.
+  Pend             Outcome: evidence missing/unclear → needs human review.
+  Provenance       Recorded origin of a chunk (which policy/section/file).
+  Pydantic model   A validated, typed data class (a "contract").
+  PA / Prior Auth  Insurer approval required before a procedure is covered.
+  RAG              Retrieval-Augmented Generation: retrieve your data, then use it.
+  recall@k         % of cases where the deciding rule is in the top-k results.
+  Regex            A pattern language for matching text.
+  Routing          Choosing which policy governs a request (CPT-first, then semantic).
+  Seam             A deliberate swap point (loaders = where real data plugs in).
+  Semantic search  Finding text by MEANING (via vectors), not keyword match.
+  Stage A / Stage B  Completeness (all provisions) / Grounding (semantic top-k).
+  top_k            How many nearest chunks the semantic search returns.
+  Vector           A list of numbers (an embedding).
+  Vector store     A database that searches by vector nearness.
+
+
+================================================================================
+  PART 14 — WHERE THIS SITS IN THE BIGGER PROJECT
+================================================================================
+
+DONE (Phase 0/1/2):
+  - Phase 0: environment scaffolding + the doctor (check_env.py).
+  - Phase 1: synthetic data generators (policies + FHIR cases + labels).
+  - Phase 2 (this code): Agent 1 — Policy Retrieval (RAG), with hybrid routing,
+    two-stage retrieval (grounding + completeness), honest metrics, and a
+    real-CMS-ready chunker. All local, all free, no LLM calls yet.
+
+NOT YET BUILT (future agents; the plan of 5):
+  - Agent 2: Clinical Validation — read the FHIR evidence against each criterion.
+  - Agent 3: Decision — produce APPROVE/DENY/PEND, interpreting conditional logic
+    (the "if A then B unless C" cases only FLAGGED here).
+  - Agent 4/5: Explanation + orchestration (LangGraph), and a FastAPI service.
+  This is where the LLM (Gemini Flash) finally enters, deciding over the grounded
+  criteria this agent hands it.
+
+DESIGN PRINCIPLES TO REMEMBER (why the code looks the way it does):
+  1. Clean seams: loaders isolate data format; the agent never touches files.
+  2. Typed contracts: every boundary is a validated pydantic shape.
+  3. Structural explainability: every chunk carries provenance → citable answers.
+  4. Retrieval ≠ deciding: Agent 1 stops at grounded rules on purpose.
+  5. Completeness + grounding: Stage A guarantees no rule is missed; Stage B
+     ranks relevance.
+  6. Honest evaluation: synthetic metrics are flagged optimistic; the labels
+     file is swappable for real CMS data with no code change.
+  7. Swap real CMS docs later = re-index, not rewrite: only the loader changes.
+
+--------------------------------------------------------------------------------
+  HOW TO RUN IT YOURSELF (quick recap)
+--------------------------------------------------------------------------------
+  python scripts/check_env.py          # verify setup
+  python scripts/build_index.py        # LOAD→CHUNK→EMBED→INDEX (once)
+  python scripts/run_retrieval.py      # see retrieval + metrics on all cases
+  python scripts/demo.py               # narrated walkthrough
+  pytest                               # run the tests
+
+================================================================================
+  END OF DOCUMENT
+================================================================================
