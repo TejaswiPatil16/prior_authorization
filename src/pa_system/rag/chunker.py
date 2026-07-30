@@ -255,4 +255,21 @@ def get_strategy(name: str | None = None) -> ChunkStrategy:
 
 
 def chunk_policy(raw: RawPolicy, strategy: str | None = None) -> list[PolicyChunk]:
-    return get_strategy(strategy).chunk(raw)
+    """Chunk a policy and stamp each criterion with a UNIQUE sequence number.
+
+    `criterion_no` is whatever the document itself says, and real policies reuse
+    those numbers: an LCD covering several device categories restarts at 1 for each.
+    Measured on the ingested corpus — L33822 yields criteria numbered 1,2,1,2,3,4,5
+    and NCD 220.2 yields 1,2,3,1,2. Anything that keys by criterion_no alone loses
+    the earlier duplicate without a word.
+
+    `criterion_seq` is assigned here, in chunk order, so identity is unique while
+    citations keep the policy's own numbering.
+    """
+    chunks = get_strategy(strategy).chunk(raw)
+    seq = 0
+    for chunk in chunks:
+        if chunk.section == "criterion":
+            seq += 1
+            chunk.criterion_seq = seq
+    return chunks

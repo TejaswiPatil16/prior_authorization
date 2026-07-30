@@ -20,6 +20,9 @@ chromadb==0.5.23                 # local vector database
 
 # --- LLM provider (swappable) ---
 google-generativeai==0.7.2       # Gemini Flash free tier
+openai>=1.40,<2                  # ALSO covers Groq / OpenRouter / Together / vLLM:
+                                 # they implement the same /chat/completions API, so
+                                 # OPENAI_BASE_URL switches provider with no new SDK.
 
 # --- Orchestration + API (used from Phase 4 onward) ---
 langgraph==0.2.14                # multi-agent stateful workflow

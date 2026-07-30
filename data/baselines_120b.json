@@ -1,0 +1,224 @@
+{
+  "n": 54,
+  "dataset": "/Users/Tejaswi/project/prior autharization/data/fhir_eval",
+  "model": "openai/gpt-oss-120b",
+  "provider": "openai-compatible:api.groq.com",
+  "systems": {
+    "B1_llm_only": {
+      "n": 7,
+      "accuracy": 0.7142857142857143,
+      "macro_f1": 0.5166666666666666,
+      "macro_precision": 0.5333333333333333,
+      "macro_recall": 0.5555555555555555,
+      "per_class": {
+        "APPROVE": {
+          "label": "APPROVE",
+          "support": 3,
+          "predicted": 2,
+          "tp": 2,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1": 0.8
+        },
+        "DENY": {
+          "label": "DENY",
+          "support": 3,
+          "predicted": 5,
+          "tp": 3,
+          "fp": 2,
+          "fn": 0,
+          "precision": 0.6,
+          "recall": 1.0,
+          "f1": 0.7499999999999999
+        },
+        "PEND": {
+          "label": "PEND",
+          "support": 1,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "confusion": {
+        "APPROVE": {
+          "APPROVE": 2,
+          "DENY": 1,
+          "PEND": 0
+        },
+        "DENY": {
+          "APPROVE": 0,
+          "DENY": 3,
+          "PEND": 0
+        },
+        "PEND": {
+          "APPROVE": 0,
+          "DENY": 1,
+          "PEND": 0
+        }
+      },
+      "cohen_kappa": 0.5000000000000001,
+      "majority_baseline_accuracy": 0.42857142857142855,
+      "always_pend_accuracy": 0.14285714285714285,
+      "false_approve_rate": 0.0,
+      "false_deny_rate": 0.3333333333333333,
+      "forced_decision_rate": 1.0,
+      "over_pend_rate": 0.0,
+      "hard_error_count": 1,
+      "invalid_predictions": 1,
+      "caveat": "SYNTHETIC DATA, retrieval held constant \u2014 measures the decision layer in isolation and is optimistic for the system as a whole (dissertation \u00a74.6).",
+      "notes": [
+        "1 case(s) produced no valid prediction (pipeline error) and are EXCLUDED from all rates \u2014 they are not counted as correct."
+      ]
+    },
+    "B2_rag_single": {
+      "n": 0,
+      "accuracy": 0.0,
+      "macro_f1": 0.0,
+      "macro_precision": 0.0,
+      "macro_recall": 0.0,
+      "per_class": {
+        "APPROVE": {
+          "label": "APPROVE",
+          "support": 0,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "DENY": {
+          "label": "DENY",
+          "support": 0,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "PEND": {
+          "label": "PEND",
+          "support": 0,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "confusion": {
+        "APPROVE": {
+          "APPROVE": 0,
+          "DENY": 0,
+          "PEND": 0
+        },
+        "DENY": {
+          "APPROVE": 0,
+          "DENY": 0,
+          "PEND": 0
+        },
+        "PEND": {
+          "APPROVE": 0,
+          "DENY": 0,
+          "PEND": 0
+        }
+      },
+      "cohen_kappa": 0.0,
+      "majority_baseline_accuracy": 0.0,
+      "always_pend_accuracy": 0.0,
+      "false_approve_rate": 0.0,
+      "false_deny_rate": 0.0,
+      "forced_decision_rate": 0.0,
+      "over_pend_rate": 0.0,
+      "hard_error_count": 0,
+      "invalid_predictions": 1,
+      "caveat": "SYNTHETIC DATA, retrieval held constant \u2014 measures the decision layer in isolation and is optimistic for the system as a whole (dissertation \u00a74.6).",
+      "notes": [
+        "1 case(s) produced no valid prediction (pipeline error) and are EXCLUDED from all rates \u2014 they are not counted as correct."
+      ]
+    },
+    "B3_agentic": {
+      "n": 54,
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "macro_precision": 1.0,
+      "macro_recall": 1.0,
+      "per_class": {
+        "APPROVE": {
+          "label": "APPROVE",
+          "support": 8,
+          "predicted": 8,
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "DENY": {
+          "label": "DENY",
+          "support": 27,
+          "predicted": 27,
+          "tp": 27,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "PEND": {
+          "label": "PEND",
+          "support": 19,
+          "predicted": 19,
+          "tp": 19,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "confusion": {
+        "APPROVE": {
+          "APPROVE": 8,
+          "DENY": 0,
+          "PEND": 0
+        },
+        "DENY": {
+          "APPROVE": 0,
+          "DENY": 27,
+          "PEND": 0
+        },
+        "PEND": {
+          "APPROVE": 0,
+          "DENY": 0,
+          "PEND": 19
+        }
+      },
+      "cohen_kappa": 1.0,
+      "majority_baseline_accuracy": 0.5,
+      "always_pend_accuracy": 0.35185185185185186,
+      "false_approve_rate": 0.0,
+      "false_deny_rate": 0.0,
+      "forced_decision_rate": 0.0,
+      "over_pend_rate": 0.0,
+      "hard_error_count": 0,
+      "invalid_predictions": 0,
+      "caveat": "SYNTHETIC DATA, retrieval held constant \u2014 measures the decision layer in isolation and is optimistic for the system as a whole (dissertation \u00a74.6).",
+      "notes": [
+        "APPROVE support is thin (8/54 = 15%); prefer macro-F1 over accuracy and quote per-class support."
+      ]
+    }
+  }
+}

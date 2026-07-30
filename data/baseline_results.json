@@ -1,0 +1,223 @@
+{
+  "n": 255,
+  "dataset": "/Users/Tejaswi/project/prior autharization/data/fhir_eval",
+  "model": "openai/gpt-oss-120b",
+  "provider": "openai-compatible:api.groq.com",
+  "systems": {
+    "B1_llm_only": {
+      "n": 182,
+      "accuracy": 0.6648351648351648,
+      "macro_f1": 0.6299540914925531,
+      "macro_precision": 0.6260935143288084,
+      "macro_recall": 0.6404837283591455,
+      "per_class": {
+        "APPROVE": {
+          "label": "APPROVE",
+          "support": 29,
+          "predicted": 34,
+          "tp": 16,
+          "fp": 18,
+          "fn": 13,
+          "precision": 0.47058823529411764,
+          "recall": 0.5517241379310345,
+          "f1": 0.507936507936508
+        },
+        "DENY": {
+          "label": "DENY",
+          "support": 91,
+          "predicted": 78,
+          "tp": 63,
+          "fp": 15,
+          "fn": 28,
+          "precision": 0.8076923076923077,
+          "recall": 0.6923076923076923,
+          "f1": 0.7455621301775147
+        },
+        "PEND": {
+          "label": "PEND",
+          "support": 62,
+          "predicted": 70,
+          "tp": 42,
+          "fp": 28,
+          "fn": 20,
+          "precision": 0.6,
+          "recall": 0.6774193548387096,
+          "f1": 0.6363636363636364
+        }
+      },
+      "confusion": {
+        "APPROVE": {
+          "APPROVE": 16,
+          "DENY": 6,
+          "PEND": 7
+        },
+        "DENY": {
+          "APPROVE": 7,
+          "DENY": 63,
+          "PEND": 21
+        },
+        "PEND": {
+          "APPROVE": 11,
+          "DENY": 9,
+          "PEND": 42
+        }
+      },
+      "cohen_kappa": 0.46367149758454107,
+      "majority_baseline_accuracy": 0.5,
+      "always_pend_accuracy": 0.34065934065934067,
+      "false_approve_rate": 0.07692307692307693,
+      "false_deny_rate": 0.20689655172413793,
+      "forced_decision_rate": 0.3225806451612903,
+      "over_pend_rate": 0.23333333333333334,
+      "hard_error_count": 13,
+      "invalid_predictions": 1,
+      "caveat": "SYNTHETIC DATA, retrieval held constant \u2014 measures the decision layer in isolation and is optimistic for the system as a whole (dissertation \u00a74.6).",
+      "notes": [
+        "1 case(s) produced no valid prediction (pipeline error) and are EXCLUDED from all rates \u2014 they are not counted as correct.",
+        "APPROVE support is thin (29/182 = 16%); prefer macro-F1 over accuracy and quote per-class support."
+      ]
+    },
+    "B2_rag_single": {
+      "n": 1,
+      "accuracy": 1.0,
+      "macro_f1": 0.3333333333333333,
+      "macro_precision": 0.3333333333333333,
+      "macro_recall": 0.3333333333333333,
+      "per_class": {
+        "APPROVE": {
+          "label": "APPROVE",
+          "support": 1,
+          "predicted": 1,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "DENY": {
+          "label": "DENY",
+          "support": 0,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "PEND": {
+          "label": "PEND",
+          "support": 0,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "confusion": {
+        "APPROVE": {
+          "APPROVE": 1,
+          "DENY": 0,
+          "PEND": 0
+        },
+        "DENY": {
+          "APPROVE": 0,
+          "DENY": 0,
+          "PEND": 0
+        },
+        "PEND": {
+          "APPROVE": 0,
+          "DENY": 0,
+          "PEND": 0
+        }
+      },
+      "cohen_kappa": 0.0,
+      "majority_baseline_accuracy": 1.0,
+      "always_pend_accuracy": 0.0,
+      "false_approve_rate": 0.0,
+      "false_deny_rate": 0.0,
+      "forced_decision_rate": 0.0,
+      "over_pend_rate": 0.0,
+      "hard_error_count": 0,
+      "invalid_predictions": 0,
+      "caveat": "SYNTHETIC DATA, retrieval held constant \u2014 measures the decision layer in isolation and is optimistic for the system as a whole (dissertation \u00a74.6).",
+      "notes": []
+    },
+    "B3_agentic": {
+      "n": 255,
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "macro_precision": 1.0,
+      "macro_recall": 1.0,
+      "per_class": {
+        "APPROVE": {
+          "label": "APPROVE",
+          "support": 39,
+          "predicted": 39,
+          "tp": 39,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "DENY": {
+          "label": "DENY",
+          "support": 127,
+          "predicted": 127,
+          "tp": 127,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "PEND": {
+          "label": "PEND",
+          "support": 89,
+          "predicted": 89,
+          "tp": 89,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "confusion": {
+        "APPROVE": {
+          "APPROVE": 39,
+          "DENY": 0,
+          "PEND": 0
+        },
+        "DENY": {
+          "APPROVE": 0,
+          "DENY": 127,
+          "PEND": 0
+        },
+        "PEND": {
+          "APPROVE": 0,
+          "DENY": 0,
+          "PEND": 89
+        }
+      },
+      "cohen_kappa": 1.0,
+      "majority_baseline_accuracy": 0.4980392156862745,
+      "always_pend_accuracy": 0.34901960784313724,
+      "false_approve_rate": 0.0,
+      "false_deny_rate": 0.0,
+      "forced_decision_rate": 0.0,
+      "over_pend_rate": 0.0,
+      "hard_error_count": 0,
+      "invalid_predictions": 0,
+      "caveat": "SYNTHETIC DATA, retrieval held constant \u2014 measures the decision layer in isolation and is optimistic for the system as a whole (dissertation \u00a74.6).",
+      "notes": [
+        "APPROVE support is thin (39/255 = 15%); prefer macro-F1 over accuracy and quote per-class support."
+      ]
+    }
+  }
+}

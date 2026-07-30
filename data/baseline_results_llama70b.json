@@ -1,0 +1,225 @@
+{
+  "n": 255,
+  "dataset": "/Users/Tejaswi/project/prior autharization/data/fhir_eval",
+  "model": "llama-3.3-70b-versatile",
+  "provider": "openai-compatible:api.groq.com",
+  "systems": {
+    "B1_llm_only": {
+      "n": 65,
+      "accuracy": 0.4307692307692308,
+      "macro_f1": 0.41792369121561673,
+      "macro_precision": 0.5483091787439613,
+      "macro_recall": 0.600861731296514,
+      "per_class": {
+        "APPROVE": {
+          "label": "APPROVE",
+          "support": 5,
+          "predicted": 30,
+          "tp": 5,
+          "fp": 25,
+          "fn": 0,
+          "precision": 0.16666666666666666,
+          "recall": 1.0,
+          "f1": 0.2857142857142857
+        },
+        "DENY": {
+          "label": "DENY",
+          "support": 37,
+          "predicted": 12,
+          "tp": 12,
+          "fp": 0,
+          "fn": 25,
+          "precision": 1.0,
+          "recall": 0.32432432432432434,
+          "f1": 0.489795918367347
+        },
+        "PEND": {
+          "label": "PEND",
+          "support": 23,
+          "predicted": 23,
+          "tp": 11,
+          "fp": 12,
+          "fn": 12,
+          "precision": 0.4782608695652174,
+          "recall": 0.4782608695652174,
+          "f1": 0.4782608695652174
+        }
+      },
+      "confusion": {
+        "APPROVE": {
+          "APPROVE": 5,
+          "DENY": 0,
+          "PEND": 0
+        },
+        "DENY": {
+          "APPROVE": 13,
+          "DENY": 12,
+          "PEND": 12
+        },
+        "PEND": {
+          "APPROVE": 12,
+          "DENY": 0,
+          "PEND": 11
+        }
+      },
+      "cohen_kappa": 0.2246937459703417,
+      "majority_baseline_accuracy": 0.5692307692307692,
+      "always_pend_accuracy": 0.35384615384615387,
+      "false_approve_rate": 0.35135135135135137,
+      "false_deny_rate": 0.0,
+      "forced_decision_rate": 0.5217391304347826,
+      "over_pend_rate": 0.2857142857142857,
+      "hard_error_count": 13,
+      "invalid_predictions": 1,
+      "caveat": "SYNTHETIC DATA, retrieval held constant \u2014 measures the decision layer in isolation and is optimistic for the system as a whole (dissertation \u00a74.6).",
+      "notes": [
+        "1 case(s) produced no valid prediction (pipeline error) and are EXCLUDED from all rates \u2014 they are not counted as correct.",
+        "APPROVE support is thin (5/65 = 8%); prefer macro-F1 over accuracy and quote per-class support."
+      ]
+    },
+    "B2_rag_single": {
+      "n": 0,
+      "accuracy": 0.0,
+      "macro_f1": 0.0,
+      "macro_precision": 0.0,
+      "macro_recall": 0.0,
+      "per_class": {
+        "APPROVE": {
+          "label": "APPROVE",
+          "support": 0,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "DENY": {
+          "label": "DENY",
+          "support": 0,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "PEND": {
+          "label": "PEND",
+          "support": 0,
+          "predicted": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "confusion": {
+        "APPROVE": {
+          "APPROVE": 0,
+          "DENY": 0,
+          "PEND": 0
+        },
+        "DENY": {
+          "APPROVE": 0,
+          "DENY": 0,
+          "PEND": 0
+        },
+        "PEND": {
+          "APPROVE": 0,
+          "DENY": 0,
+          "PEND": 0
+        }
+      },
+      "cohen_kappa": 0.0,
+      "majority_baseline_accuracy": 0.0,
+      "always_pend_accuracy": 0.0,
+      "false_approve_rate": 0.0,
+      "false_deny_rate": 0.0,
+      "forced_decision_rate": 0.0,
+      "over_pend_rate": 0.0,
+      "hard_error_count": 0,
+      "invalid_predictions": 1,
+      "caveat": "SYNTHETIC DATA, retrieval held constant \u2014 measures the decision layer in isolation and is optimistic for the system as a whole (dissertation \u00a74.6).",
+      "notes": [
+        "1 case(s) produced no valid prediction (pipeline error) and are EXCLUDED from all rates \u2014 they are not counted as correct."
+      ]
+    },
+    "B3_agentic": {
+      "n": 255,
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "macro_precision": 1.0,
+      "macro_recall": 1.0,
+      "per_class": {
+        "APPROVE": {
+          "label": "APPROVE",
+          "support": 39,
+          "predicted": 39,
+          "tp": 39,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "DENY": {
+          "label": "DENY",
+          "support": 127,
+          "predicted": 127,
+          "tp": 127,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "PEND": {
+          "label": "PEND",
+          "support": 89,
+          "predicted": 89,
+          "tp": 89,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "confusion": {
+        "APPROVE": {
+          "APPROVE": 39,
+          "DENY": 0,
+          "PEND": 0
+        },
+        "DENY": {
+          "APPROVE": 0,
+          "DENY": 127,
+          "PEND": 0
+        },
+        "PEND": {
+          "APPROVE": 0,
+          "DENY": 0,
+          "PEND": 89
+        }
+      },
+      "cohen_kappa": 1.0,
+      "majority_baseline_accuracy": 0.4980392156862745,
+      "always_pend_accuracy": 0.34901960784313724,
+      "false_approve_rate": 0.0,
+      "false_deny_rate": 0.0,
+      "forced_decision_rate": 0.0,
+      "over_pend_rate": 0.0,
+      "hard_error_count": 0,
+      "invalid_predictions": 0,
+      "caveat": "SYNTHETIC DATA, retrieval held constant \u2014 measures the decision layer in isolation and is optimistic for the system as a whole (dissertation \u00a74.6).",
+      "notes": [
+        "APPROVE support is thin (39/255 = 15%); prefer macro-F1 over accuracy and quote per-class support."
+      ]
+    }
+  }
+}

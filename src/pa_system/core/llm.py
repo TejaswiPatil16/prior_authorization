@@ -38,7 +38,9 @@ from __future__ import annotations
 
 import logging
 import random
+import re
 import time
+from urllib.parse import urlparse
 
 from pa_system.core.config import settings
 
@@ -80,12 +82,47 @@ def _is_transient(exc: Exception) -> bool:
     return not _is_daily_quota(exc)
 
 
-def _sleep_for_attempt(attempt: int, jitter: random.Random | None = None) -> float:
-    """Exponential backoff with full jitter: 2s, 4s, 8s (+/- jitter).
+# Providers that rate-limit per MINUTE usually say exactly how long to wait, e.g.
+#   "Rate limit reached ... Please try again in 55.522s"
+#   "... Please try again in 7m10.272s"
+# Blind exponential backoff ignores that hint, and on a token-per-minute limit the
+# 2/4/8s ladder expires well before the window resets — every attempt is spent
+# inside the same blocked minute, so the call returns None even though waiting a
+# few more seconds would have succeeded. During the baseline study that produced
+# ~1 usable response per two minutes and silently dropped the rest, which is a
+# measurement artefact, not a property of the model being measured.
+_RETRY_HINT_RE = re.compile(r"try again in\s+(?:(\d+)m)?([\d.]+)s", re.IGNORECASE)
+
+# Ceiling on an honoured hint. A per-minute window never needs more than this, and
+# anything longer means the limit is really a daily one wearing a per-minute
+# message — better to fail fast and let the caller resume later.
+MAX_HINTED_SLEEP_SECONDS = 90.0
+
+
+def _retry_after_seconds(exc: Exception) -> float | None:
+    """Seconds the provider asked us to wait, or None if it did not say."""
+    m = _RETRY_HINT_RE.search(str(exc))
+    if not m:
+        return None
+    minutes = float(m.group(1) or 0)
+    return minutes * 60 + float(m.group(2))
+
+
+def _sleep_for_attempt(attempt: int, exc: Exception | None = None,
+                       jitter: random.Random | None = None) -> float:
+    """Seconds to wait before the next attempt.
+
+    Prefers the provider's own "try again in Xs" hint, padded by a second so we
+    wake up after the window rather than exactly on its edge. Falls back to
+    exponential backoff with full jitter: 2s, 4s, 8s (+/- jitter).
 
     Jitter matters on a free tier — a bare doubling sequence makes concurrent
     workers retry in lockstep and re-trigger the same limit.
     """
+    if exc is not None:
+        hint = _retry_after_seconds(exc)
+        if hint is not None and hint <= MAX_HINTED_SLEEP_SECONDS:
+            return hint + 1.0
     rng = jitter or random
     return BASE_BACKOFF_SECONDS * (2 ** attempt) * (0.5 + rng.random() / 2)
 
@@ -189,12 +226,28 @@ class GeminiProvider(LLMProvider):
                 self._record_failure(exc)
                 if not _is_transient(exc) or attempt == MAX_ATTEMPTS - 1:
                     return None
-                time.sleep(_sleep_for_attempt(attempt))
+                time.sleep(_sleep_for_attempt(attempt, exc))
         return None
 
 
 class OpenAIProvider(LLMProvider):
-    """OpenAI chat completions. Same degrade-to-disabled contract as Gemini."""
+    """Any OPENAI-COMPATIBLE chat-completions endpoint.
+
+    Despite the name this is not OpenAI-specific: setting `OPENAI_BASE_URL` points
+    it at Groq, OpenRouter, Together, or a local vLLM/Ollama server, all of which
+    implement the same /chat/completions contract. One adapter, many providers —
+    the same swappability the project claims for embeddings and retrieval.
+
+    This exists because provider quotas, not capability, became the binding
+    constraint on the baseline study: the Gemini free tier allows 20 requests per
+    DAY, which cannot complete a 510-call comparison in any reasonable time.
+
+    METHODOLOGICAL WARNING: run BOTH LLM baselines (B1 and B2) on the SAME model.
+    B2 exists to isolate what agent decomposition contributes over plain RAG; if
+    the two arms use different models, any difference is attributable to the model
+    instead, and the comparison is worthless. The response cache is keyed by model
+    name, so switching starts a fresh cache silently rather than warning you.
+    """
 
     name = "openai"
 
@@ -208,7 +261,15 @@ class OpenAIProvider(LLMProvider):
         try:  # pragma: no cover - exercised only with a real key present
             from openai import OpenAI
 
-            self._client = OpenAI(api_key=settings.openai_api_key)
+            kwargs = {"api_key": settings.openai_api_key}
+            if settings.openai_base_url:
+                kwargs["base_url"] = settings.openai_base_url
+                # Report the ACTUAL endpoint, not "openai". This string is written
+                # into baseline results and health checks; recording "openai" for a
+                # run that actually hit Groq would misdescribe the experiment.
+                host = urlparse(settings.openai_base_url).netloc or settings.openai_base_url
+                self.name = f"openai-compatible:{host}"
+            self._client = OpenAI(**kwargs)
             self.enabled = True
         except Exception as exc:
             self._client = None
@@ -234,7 +295,7 @@ class OpenAIProvider(LLMProvider):
                 self._record_failure(exc)
                 if not _is_transient(exc) or attempt == MAX_ATTEMPTS - 1:
                     return None
-                time.sleep(_sleep_for_attempt(attempt))
+                time.sleep(_sleep_for_attempt(attempt, exc))
         return None
 
 

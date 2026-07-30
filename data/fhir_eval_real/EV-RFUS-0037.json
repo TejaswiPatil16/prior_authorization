@@ -1,0 +1,76 @@
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "id": "ev-fus-real",
+        "name": "Synthetic Eval",
+        "birthDate": "1970-01-01"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "code": {
+          "coding": [
+            {
+              "system": "ICD-10",
+              "code": "C41.2",
+              "display": "Malignant neoplasm of vertebral column"
+            }
+          ]
+        },
+        "onsetDateTime": "2025-09-01"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "Lumbar instability"
+        },
+        "valueQuantity": {
+          "value": "5 mm translation on flexion-extension radiographs"
+        },
+        "effectiveDateTime": "2026-05-01"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "Functional limitation in daily activities"
+        },
+        "valueQuantity": {
+          "value": "limited by back pain"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "Non-operative treatment duration"
+        },
+        "valueQuantity": {
+          "value": 18,
+          "unit": "months"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "Cobb angle"
+        },
+        "valueQuantity": {
+          "value": 45,
+          "unit": "degrees"
+        }
+      }
+    }
+  ]
+}

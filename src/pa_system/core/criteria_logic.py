@@ -233,6 +233,64 @@ def _eval_node(node: Node, verdicts: dict[int, Verdict], depth: int = 0) -> _Res
                    unresolved=sorted(set(unresolved)), lines=lines)
 
 
+def collapse_duplicate_numbers(criteria: list[CriterionValidation]
+                               ) -> tuple[dict[int, Verdict], list[str]]:
+    """Build the criterion_no -> verdict map, WITHOUT silently losing duplicates.
+
+    THE BUG THIS EXISTS TO PREVENT. This was a plain dict comprehension keyed by
+    criterion_no. Real CMS policies cover several device or service categories and
+    restart numbering for each — L33822 produces criteria numbered 1,2,1,2,3,4,5 —
+    so the comprehension overwrote the first "Criterion 1" with the second and a
+    coverage requirement vanished from the decision with no error, no warning, and
+    no trace in the outline. It was invisible on the synthetic corpus, where
+    numbering happens to be unique.
+
+    Duplicates are now COMBINED CONJUNCTIVELY (strong AND over the colliding
+    verdicts) and reported. Conjunctive is the conservative choice: it can make a
+    decision stricter, never more permissive, so the failure mode is a spurious
+    DENY/PEND a reviewer catches rather than an unearned APPROVE.
+
+    It is NOT the semantically right answer. Two criteria numbered 1 in different
+    subsections are requirements of DIFFERENT products, and a request for one
+    product should never be judged against the other's criteria. Fixing that
+    properly needs sub-policy scoping — splitting a multi-category LCD into
+    separately routable policies — which is recorded as a limitation rather than
+    guessed at here. The returned notes carry the collision into the decision
+    rationale so it is visible instead of assumed away.
+    """
+    verdicts: dict[int, Verdict] = {}
+    seen: dict[int, int] = {}
+    notes: list[str] = []
+
+    for c in criteria:
+        if c.criterion_no is None:
+            continue
+        seen[c.criterion_no] = seen.get(c.criterion_no, 0) + 1
+        if c.criterion_no not in verdicts:
+            verdicts[c.criterion_no] = c.verdict
+            continue
+        # Collision: combine with strong AND rather than overwrite.
+        existing = verdicts[c.criterion_no]
+        pair = {existing, c.verdict}
+        if Verdict.NOT_MET in pair:
+            verdicts[c.criterion_no] = Verdict.NOT_MET
+        elif Verdict.INDETERMINATE in pair:
+            verdicts[c.criterion_no] = Verdict.INDETERMINATE
+        elif pair == {Verdict.NOT_APPLICABLE}:
+            verdicts[c.criterion_no] = Verdict.NOT_APPLICABLE
+        else:
+            verdicts[c.criterion_no] = Verdict.MET
+
+    for number, count in sorted(seen.items()):
+        if count > 1:
+            notes.append(
+                f"criterion number {number} appears {count} times in this policy "
+                f"(multiple device/service categories reuse the numbering); the "
+                f"verdicts were combined conjunctively. Sub-policy scoping is a "
+                f"known limitation.")
+    return verdicts, notes
+
+
 def evaluate(tree: Node, criteria: list[CriterionValidation]) -> LogicEvaluation:
     """Evaluate a policy's criterion tree against per-criterion validations.
 
@@ -242,8 +300,10 @@ def evaluate(tree: Node, criteria: list[CriterionValidation]) -> LogicEvaluation
     (The flat all_of default includes everything, so this only bites once a real
     policy declares a partial structure — and then it is the correct behaviour.)
     """
-    verdicts = {c.criterion_no: c.verdict for c in criteria if c.criterion_no is not None}
+    verdicts, collisions = collapse_duplicate_numbers(criteria)
     result = _eval_node(tree, verdicts)
+    if collisions:
+        result.lines = result.lines + [f"!! {note}" for note in collisions]
     op = tree.op if isinstance(tree, Group) else "criterion"
     suffix = {
         Verdict.MET: "satisfied",

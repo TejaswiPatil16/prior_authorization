@@ -44,6 +44,16 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.5-flash"
     openai_api_key: str = ""
     openai_model: str = "gpt-4o-mini"
+    # Base URL for any OPENAI-COMPATIBLE endpoint. Empty = OpenAI itself.
+    # Groq, OpenRouter, Together and most hosted-inference services expose the
+    # same /chat/completions contract, so pointing this at one of them makes the
+    # existing OpenAIProvider work unchanged — no new SDK, no new adapter.
+    # This matters for the baseline study: the Gemini free tier allows 20 requests
+    # per DAY, which cannot complete a 510-call comparison, whereas Groq's free
+    # tier allows 14,400/day.
+    #   Groq:       https://api.groq.com/openai/v1
+    #   OpenRouter: https://openrouter.ai/api/v1
+    openai_base_url: str = ""
 
     # -------- Embeddings (local, free) --------
     # all-MiniLM-L6-v2: ~80MB, 384-dim, fast on CPU, good enough for policy text.
@@ -82,6 +92,23 @@ class Settings(BaseSettings):
     @property
     def project_root(self) -> Path:
         return PROJECT_ROOT
+
+    @property
+    def active_model(self) -> str:
+        """The model name for the CURRENTLY SELECTED provider.
+
+        Callers that report or cache by model must use this rather than reading
+        `gemini_model` directly. The response cache is keyed by model name, so
+        hardcoding the Gemini model while actually calling an OpenAI-compatible
+        endpoint would file Groq's replies under a Gemini key — silently mixing two
+        models' answers in one cache, and mislabelling the model in results.
+        """
+        provider = (self.llm_provider or "none").lower()
+        if provider == "gemini":
+            return self.gemini_model
+        if provider == "openai":
+            return self.openai_model
+        return "none"
 
 
 # A single shared instance the rest of the code imports.

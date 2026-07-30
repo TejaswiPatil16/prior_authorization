@@ -136,5 +136,61 @@ def main():
         return 1
 
 
+def list_models() -> int:
+    """Print the models the CONFIGURED provider will actually serve to this key.
+
+    Availability is key-specific, not documented-per-model: a model can appear in a
+    catalogue and still 404 with "no longer available to new users", which is exactly
+    how the original gemini-2.5-flash pin failed silently. Ask the API, don't guess.
+    """
+    from pa_system.core.config import settings
+
+    provider = (settings.llm_provider or "none").lower()
+    print(f"\n Provider: {provider}   configured model: {settings.active_model}")
+
+    if provider == "openai":
+        if not settings.openai_api_key:
+            print(" No OPENAI_API_KEY set.\n")
+            return 1
+        try:
+            from openai import OpenAI
+
+            kwargs = {"api_key": settings.openai_api_key}
+            if settings.openai_base_url:
+                kwargs["base_url"] = settings.openai_base_url
+                print(f" Endpoint: {settings.openai_base_url}")
+            names = sorted(m.id for m in OpenAI(**kwargs).models.list().data)
+        except Exception as exc:
+            print(f" Could not list models: {type(exc).__name__}: {exc}\n")
+            return 1
+    elif provider == "gemini":
+        try:
+            import google.generativeai as genai
+
+            genai.configure(api_key=settings.gemini_api_key)
+            names = sorted(
+                m.name.replace("models/", "") for m in genai.list_models()
+                if "generateContent" in getattr(m, "supported_generation_methods", []))
+        except Exception as exc:
+            print(f" Could not list models: {type(exc).__name__}: {exc}\n")
+            return 1
+    else:
+        print(" LLM_PROVIDER is 'none' — nothing to list.\n")
+        return 0
+
+    print(f"\n {len(names)} model(s) available:\n")
+    for name in names:
+        marker = "  <-- configured" if name == settings.active_model else ""
+        print(f"   {name}{marker}")
+    if settings.active_model not in names:
+        print(f"\n WARNING: configured model '{settings.active_model}' is NOT in this "
+              f"list. Listing does not guarantee access either — verify with a real "
+              f"call before starting a study.")
+    print()
+    return 0
+
+
 if __name__ == "__main__":
+    if "--models" in sys.argv:
+        sys.exit(list_models())
     sys.exit(main())

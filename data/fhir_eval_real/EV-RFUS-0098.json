@@ -1,0 +1,98 @@
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "id": "ev-fus-real",
+        "name": "Synthetic Eval",
+        "birthDate": "1970-01-01"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "code": {
+          "coding": [
+            {
+              "system": "ICD-10",
+              "code": "M43.16",
+              "display": "Spondylolisthesis, lumbar region"
+            }
+          ]
+        },
+        "onsetDateTime": "2025-09-01"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "Lumbar instability"
+        },
+        "valueQuantity": {
+          "value": "5 mm translation on flexion-extension radiographs"
+        },
+        "effectiveDateTime": "2026-05-01"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "Post-operative pain reduction"
+        },
+        "valueQuantity": {
+          "value": "initial relief 4 months"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "Radiographic pseudarthrosis"
+        },
+        "valueQuantity": {
+          "value": "nonunion at L4-L5 on CT"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "Conservative treatment"
+        },
+        "valueQuantity": {
+          "value": "PT, injections exhausted"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "Months since prior spine surgery"
+        },
+        "valueQuantity": {
+          "value": 6,
+          "unit": "months"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "Neural compression"
+        },
+        "valueQuantity": {
+          "value": "incidental canal narrowing, asymptomatic"
+        },
+        "effectiveDateTime": "2026-06-01"
+      }
+    }
+  ]
+}

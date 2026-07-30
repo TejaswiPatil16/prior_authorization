@@ -1,0 +1,2924 @@
+[
+  {
+    "case_id": "EV-RFUS-0001",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: no deformity workup documented; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "absent",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [],
+    "variation": "baseline (all criteria satisfiable)",
+    "file": "EV-RFUS-0001.json"
+  },
+  {
+    "case_id": "EV-RFUS-0002",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "no indication established; [1, 2, 3, 4] unresolved \u2014 I1: no instability finding; I2: no deformity workup documented; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "absent",
+      "dx": "degenerative",
+      "instability": "absent",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "instability"
+    ],
+    "variation": "instability='absent'",
+    "file": "EV-RFUS-0002.json"
+  },
+  {
+    "case_id": "EV-RFUS-0003",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: no deformity workup documented; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "absent",
+      "dx": "fracture",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx"
+    ],
+    "variation": "dx='fracture'",
+    "file": "EV-RFUS-0003.json"
+  },
+  {
+    "case_id": "EV-RFUS-0004",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: no deformity workup documented; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "absent",
+      "dx": "tumor",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx"
+    ],
+    "variation": "dx='tumor'",
+    "file": "EV-RFUS-0004.json"
+  },
+  {
+    "case_id": "EV-RFUS-0005",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 I2: no deformity workup documented; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "absent",
+      "dx": "tumor_secondary",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx"
+    ],
+    "variation": "dx='tumor_secondary'",
+    "file": "EV-RFUS-0005.json"
+  },
+  {
+    "case_id": "EV-RFUS-0006",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "NOT_MET",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 I1: instability present but cause not among the nine listed; I2: no deformity workup documented; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "absent",
+      "dx": "unlisted",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx"
+    ],
+    "variation": "dx='unlisted'",
+    "file": "EV-RFUS-0006.json"
+  },
+  {
+    "case_id": "EV-RFUS-0007",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "qualifying",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "deformity"
+    ],
+    "variation": "deformity='qualifying'",
+    "file": "EV-RFUS-0007.json"
+  },
+  {
+    "case_id": "EV-RFUS-0008",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "boundary_nonop",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "deformity"
+    ],
+    "variation": "deformity='boundary_nonop'",
+    "file": "EV-RFUS-0008.json"
+  },
+  {
+    "case_id": "EV-RFUS-0009",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: 6 months non-operative treatment < 1 year required; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "short_nonop",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "deformity"
+    ],
+    "variation": "deformity='short_nonop'",
+    "file": "EV-RFUS-0009.json"
+  },
+  {
+    "case_id": "EV-RFUS-0010",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: Cobb 20 deg does not exceed 30; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "below_severity",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "deformity"
+    ],
+    "variation": "deformity='below_severity'",
+    "file": "EV-RFUS-0010.json"
+  },
+  {
+    "case_id": "EV-RFUS-0011",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: no severity measure documented; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "no_severity",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "deformity"
+    ],
+    "variation": "deformity='no_severity'",
+    "file": "EV-RFUS-0011.json"
+  },
+  {
+    "case_id": "EV-RFUS-0012",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: functional limitation not documented; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "no_functional",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "deformity"
+    ],
+    "variation": "deformity='no_functional'",
+    "file": "EV-RFUS-0012.json"
+  },
+  {
+    "case_id": "EV-RFUS-0013",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: no deformity workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "absent",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "qualifying"
+    },
+    "varied_axes": [
+      "pseudarthrosis"
+    ],
+    "variation": "pseudarthrosis='qualifying'",
+    "file": "EV-RFUS-0013.json"
+  },
+  {
+    "case_id": "EV-RFUS-0014",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "NOT_MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: no deformity workup documented; I3: 6 months since prior surgery < 1 year required; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "absent",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "too_recent"
+    },
+    "varied_axes": [
+      "pseudarthrosis"
+    ],
+    "variation": "pseudarthrosis='too_recent'",
+    "file": "EV-RFUS-0014.json"
+  },
+  {
+    "case_id": "EV-RFUS-0015",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: no deformity workup documented; I3: no revision-surgery workup documented",
+    "axes": {
+      "compression": "symptomatic",
+      "deformity": "absent",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "compression"
+    ],
+    "variation": "compression='symptomatic'",
+    "file": "EV-RFUS-0015.json"
+  },
+  {
+    "case_id": "EV-RFUS-0016",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: no deformity workup documented; I3: no revision-surgery workup documented; I4: compression documented as incidental/asymptomatic",
+    "axes": {
+      "compression": "incidental",
+      "deformity": "absent",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "compression"
+    ],
+    "variation": "compression='incidental'",
+    "file": "EV-RFUS-0016.json"
+  },
+  {
+    "case_id": "EV-RFUS-0017",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "no indication established; [1, 2, 3, 4] unresolved \u2014 I1: no instability finding; I2: no deformity workup documented; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "absent",
+      "dx": "fracture",
+      "instability": "absent",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "instability",
+      "dx"
+    ],
+    "variation": "instability='absent'; dx='fracture'",
+    "file": "EV-RFUS-0017.json"
+  },
+  {
+    "case_id": "EV-RFUS-0018",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "no indication established; [1, 2, 3, 4] unresolved \u2014 I1: no instability finding; I2: no deformity workup documented; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "absent",
+      "dx": "tumor",
+      "instability": "absent",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "instability",
+      "dx"
+    ],
+    "variation": "instability='absent'; dx='tumor'",
+    "file": "EV-RFUS-0018.json"
+  },
+  {
+    "case_id": "EV-RFUS-0019",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 I1: no instability finding; I2: no deformity workup documented; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "absent",
+      "dx": "tumor_secondary",
+      "instability": "absent",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "instability",
+      "dx"
+    ],
+    "variation": "instability='absent'; dx='tumor_secondary'",
+    "file": "EV-RFUS-0019.json"
+  },
+  {
+    "case_id": "EV-RFUS-0020",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 I1: no instability finding; I2: no deformity workup documented; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "absent",
+      "dx": "unlisted",
+      "instability": "absent",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "instability",
+      "dx"
+    ],
+    "variation": "instability='absent'; dx='unlisted'",
+    "file": "EV-RFUS-0020.json"
+  },
+  {
+    "case_id": "EV-RFUS-0021",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 2 establishes coverage (any-of), coding consistent \u2014 I1: no instability finding; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "qualifying",
+      "dx": "degenerative",
+      "instability": "absent",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "instability",
+      "deformity"
+    ],
+    "variation": "instability='absent'; deformity='qualifying'",
+    "file": "EV-RFUS-0021.json"
+  },
+  {
+    "case_id": "EV-RFUS-0022",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 2 establishes coverage (any-of), coding consistent \u2014 I1: no instability finding; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "boundary_nonop",
+      "dx": "degenerative",
+      "instability": "absent",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "instability",
+      "deformity"
+    ],
+    "variation": "instability='absent'; deformity='boundary_nonop'",
+    "file": "EV-RFUS-0022.json"
+  },
+  {
+    "case_id": "EV-RFUS-0023",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "NOT_MET",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "no indication established; [1, 3, 4] unresolved \u2014 I1: no instability finding; I2: 6 months non-operative treatment < 1 year required; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "short_nonop",
+      "dx": "degenerative",
+      "instability": "absent",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "instability",
+      "deformity"
+    ],
+    "variation": "instability='absent'; deformity='short_nonop'",
+    "file": "EV-RFUS-0023.json"
+  },
+  {
+    "case_id": "EV-RFUS-0024",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "NOT_MET",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "no indication established; [1, 3, 4] unresolved \u2014 I1: no instability finding; I2: Cobb 20 deg does not exceed 30; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "below_severity",
+      "dx": "degenerative",
+      "instability": "absent",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "instability",
+      "deformity"
+    ],
+    "variation": "instability='absent'; deformity='below_severity'",
+    "file": "EV-RFUS-0024.json"
+  },
+  {
+    "case_id": "EV-RFUS-0025",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "no indication established; [1, 2, 3, 4] unresolved \u2014 I1: no instability finding; I2: no severity measure documented; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "no_severity",
+      "dx": "degenerative",
+      "instability": "absent",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "instability",
+      "deformity"
+    ],
+    "variation": "instability='absent'; deformity='no_severity'",
+    "file": "EV-RFUS-0025.json"
+  },
+  {
+    "case_id": "EV-RFUS-0026",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "no indication established; [1, 2, 3, 4] unresolved \u2014 I1: no instability finding; I2: functional limitation not documented; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "no_functional",
+      "dx": "degenerative",
+      "instability": "absent",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "instability",
+      "deformity"
+    ],
+    "variation": "instability='absent'; deformity='no_functional'",
+    "file": "EV-RFUS-0026.json"
+  },
+  {
+    "case_id": "EV-RFUS-0027",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "INDETERMINATE",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 3 establishes coverage (any-of), coding consistent \u2014 I1: no instability finding; I2: no deformity workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "absent",
+      "dx": "degenerative",
+      "instability": "absent",
+      "pseudarthrosis": "qualifying"
+    },
+    "varied_axes": [
+      "instability",
+      "pseudarthrosis"
+    ],
+    "variation": "instability='absent'; pseudarthrosis='qualifying'",
+    "file": "EV-RFUS-0027.json"
+  },
+  {
+    "case_id": "EV-RFUS-0028",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "INDETERMINATE",
+      "3": "NOT_MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "no indication established; [1, 2, 4] unresolved \u2014 I1: no instability finding; I2: no deformity workup documented; I3: 6 months since prior surgery < 1 year required; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "absent",
+      "dx": "degenerative",
+      "instability": "absent",
+      "pseudarthrosis": "too_recent"
+    },
+    "varied_axes": [
+      "instability",
+      "pseudarthrosis"
+    ],
+    "variation": "instability='absent'; pseudarthrosis='too_recent'",
+    "file": "EV-RFUS-0028.json"
+  },
+  {
+    "case_id": "EV-RFUS-0029",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 4 establishes coverage (any-of), coding consistent \u2014 I1: no instability finding; I2: no deformity workup documented; I3: no revision-surgery workup documented",
+    "axes": {
+      "compression": "symptomatic",
+      "deformity": "absent",
+      "dx": "degenerative",
+      "instability": "absent",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "instability",
+      "compression"
+    ],
+    "variation": "instability='absent'; compression='symptomatic'",
+    "file": "EV-RFUS-0029.json"
+  },
+  {
+    "case_id": "EV-RFUS-0030",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "no indication established; [1, 2, 3] unresolved \u2014 I1: no instability finding; I2: no deformity workup documented; I3: no revision-surgery workup documented; I4: compression documented as incidental/asymptomatic",
+    "axes": {
+      "compression": "incidental",
+      "deformity": "absent",
+      "dx": "degenerative",
+      "instability": "absent",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "instability",
+      "compression"
+    ],
+    "variation": "instability='absent'; compression='incidental'",
+    "file": "EV-RFUS-0030.json"
+  },
+  {
+    "case_id": "EV-RFUS-0031",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "qualifying",
+      "dx": "fracture",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx",
+      "deformity"
+    ],
+    "variation": "dx='fracture'; deformity='qualifying'",
+    "file": "EV-RFUS-0031.json"
+  },
+  {
+    "case_id": "EV-RFUS-0032",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "boundary_nonop",
+      "dx": "fracture",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx",
+      "deformity"
+    ],
+    "variation": "dx='fracture'; deformity='boundary_nonop'",
+    "file": "EV-RFUS-0032.json"
+  },
+  {
+    "case_id": "EV-RFUS-0033",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: 6 months non-operative treatment < 1 year required; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "short_nonop",
+      "dx": "fracture",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx",
+      "deformity"
+    ],
+    "variation": "dx='fracture'; deformity='short_nonop'",
+    "file": "EV-RFUS-0033.json"
+  },
+  {
+    "case_id": "EV-RFUS-0034",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: Cobb 20 deg does not exceed 30; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "below_severity",
+      "dx": "fracture",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx",
+      "deformity"
+    ],
+    "variation": "dx='fracture'; deformity='below_severity'",
+    "file": "EV-RFUS-0034.json"
+  },
+  {
+    "case_id": "EV-RFUS-0035",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: no severity measure documented; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "no_severity",
+      "dx": "fracture",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx",
+      "deformity"
+    ],
+    "variation": "dx='fracture'; deformity='no_severity'",
+    "file": "EV-RFUS-0035.json"
+  },
+  {
+    "case_id": "EV-RFUS-0036",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: functional limitation not documented; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "no_functional",
+      "dx": "fracture",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx",
+      "deformity"
+    ],
+    "variation": "dx='fracture'; deformity='no_functional'",
+    "file": "EV-RFUS-0036.json"
+  },
+  {
+    "case_id": "EV-RFUS-0037",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "qualifying",
+      "dx": "tumor",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx",
+      "deformity"
+    ],
+    "variation": "dx='tumor'; deformity='qualifying'",
+    "file": "EV-RFUS-0037.json"
+  },
+  {
+    "case_id": "EV-RFUS-0038",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "boundary_nonop",
+      "dx": "tumor",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx",
+      "deformity"
+    ],
+    "variation": "dx='tumor'; deformity='boundary_nonop'",
+    "file": "EV-RFUS-0038.json"
+  },
+  {
+    "case_id": "EV-RFUS-0039",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: 6 months non-operative treatment < 1 year required; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "short_nonop",
+      "dx": "tumor",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx",
+      "deformity"
+    ],
+    "variation": "dx='tumor'; deformity='short_nonop'",
+    "file": "EV-RFUS-0039.json"
+  },
+  {
+    "case_id": "EV-RFUS-0040",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: Cobb 20 deg does not exceed 30; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "below_severity",
+      "dx": "tumor",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx",
+      "deformity"
+    ],
+    "variation": "dx='tumor'; deformity='below_severity'",
+    "file": "EV-RFUS-0040.json"
+  },
+  {
+    "case_id": "EV-RFUS-0041",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: no severity measure documented; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "no_severity",
+      "dx": "tumor",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx",
+      "deformity"
+    ],
+    "variation": "dx='tumor'; deformity='no_severity'",
+    "file": "EV-RFUS-0041.json"
+  },
+  {
+    "case_id": "EV-RFUS-0042",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: functional limitation not documented; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "no_functional",
+      "dx": "tumor",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx",
+      "deformity"
+    ],
+    "variation": "dx='tumor'; deformity='no_functional'",
+    "file": "EV-RFUS-0042.json"
+  },
+  {
+    "case_id": "EV-RFUS-0043",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "qualifying",
+      "dx": "tumor_secondary",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx",
+      "deformity"
+    ],
+    "variation": "dx='tumor_secondary'; deformity='qualifying'",
+    "file": "EV-RFUS-0043.json"
+  },
+  {
+    "case_id": "EV-RFUS-0044",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "boundary_nonop",
+      "dx": "tumor_secondary",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx",
+      "deformity"
+    ],
+    "variation": "dx='tumor_secondary'; deformity='boundary_nonop'",
+    "file": "EV-RFUS-0044.json"
+  },
+  {
+    "case_id": "EV-RFUS-0045",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 I2: 6 months non-operative treatment < 1 year required; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "short_nonop",
+      "dx": "tumor_secondary",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx",
+      "deformity"
+    ],
+    "variation": "dx='tumor_secondary'; deformity='short_nonop'",
+    "file": "EV-RFUS-0045.json"
+  },
+  {
+    "case_id": "EV-RFUS-0046",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 I2: Cobb 20 deg does not exceed 30; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "below_severity",
+      "dx": "tumor_secondary",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx",
+      "deformity"
+    ],
+    "variation": "dx='tumor_secondary'; deformity='below_severity'",
+    "file": "EV-RFUS-0046.json"
+  },
+  {
+    "case_id": "EV-RFUS-0047",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 I2: no severity measure documented; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "no_severity",
+      "dx": "tumor_secondary",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx",
+      "deformity"
+    ],
+    "variation": "dx='tumor_secondary'; deformity='no_severity'",
+    "file": "EV-RFUS-0047.json"
+  },
+  {
+    "case_id": "EV-RFUS-0048",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 I2: functional limitation not documented; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "no_functional",
+      "dx": "tumor_secondary",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx",
+      "deformity"
+    ],
+    "variation": "dx='tumor_secondary'; deformity='no_functional'",
+    "file": "EV-RFUS-0048.json"
+  },
+  {
+    "case_id": "EV-RFUS-0049",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "NOT_MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 I1: instability present but cause not among the nine listed; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "qualifying",
+      "dx": "unlisted",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx",
+      "deformity"
+    ],
+    "variation": "dx='unlisted'; deformity='qualifying'",
+    "file": "EV-RFUS-0049.json"
+  },
+  {
+    "case_id": "EV-RFUS-0050",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "NOT_MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 I1: instability present but cause not among the nine listed; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "boundary_nonop",
+      "dx": "unlisted",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx",
+      "deformity"
+    ],
+    "variation": "dx='unlisted'; deformity='boundary_nonop'",
+    "file": "EV-RFUS-0050.json"
+  },
+  {
+    "case_id": "EV-RFUS-0051",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "NOT_MET",
+      "2": "NOT_MET",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 I1: instability present but cause not among the nine listed; I2: 6 months non-operative treatment < 1 year required; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "short_nonop",
+      "dx": "unlisted",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx",
+      "deformity"
+    ],
+    "variation": "dx='unlisted'; deformity='short_nonop'",
+    "file": "EV-RFUS-0051.json"
+  },
+  {
+    "case_id": "EV-RFUS-0052",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "NOT_MET",
+      "2": "NOT_MET",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 I1: instability present but cause not among the nine listed; I2: Cobb 20 deg does not exceed 30; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "below_severity",
+      "dx": "unlisted",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx",
+      "deformity"
+    ],
+    "variation": "dx='unlisted'; deformity='below_severity'",
+    "file": "EV-RFUS-0052.json"
+  },
+  {
+    "case_id": "EV-RFUS-0053",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "NOT_MET",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 I1: instability present but cause not among the nine listed; I2: no severity measure documented; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "no_severity",
+      "dx": "unlisted",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx",
+      "deformity"
+    ],
+    "variation": "dx='unlisted'; deformity='no_severity'",
+    "file": "EV-RFUS-0053.json"
+  },
+  {
+    "case_id": "EV-RFUS-0054",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "NOT_MET",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 I1: instability present but cause not among the nine listed; I2: functional limitation not documented; I3: no revision-surgery workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "no_functional",
+      "dx": "unlisted",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx",
+      "deformity"
+    ],
+    "variation": "dx='unlisted'; deformity='no_functional'",
+    "file": "EV-RFUS-0054.json"
+  },
+  {
+    "case_id": "EV-RFUS-0055",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: no deformity workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "absent",
+      "dx": "fracture",
+      "instability": "present",
+      "pseudarthrosis": "qualifying"
+    },
+    "varied_axes": [
+      "dx",
+      "pseudarthrosis"
+    ],
+    "variation": "dx='fracture'; pseudarthrosis='qualifying'",
+    "file": "EV-RFUS-0055.json"
+  },
+  {
+    "case_id": "EV-RFUS-0056",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "NOT_MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: no deformity workup documented; I3: 6 months since prior surgery < 1 year required; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "absent",
+      "dx": "fracture",
+      "instability": "present",
+      "pseudarthrosis": "too_recent"
+    },
+    "varied_axes": [
+      "dx",
+      "pseudarthrosis"
+    ],
+    "variation": "dx='fracture'; pseudarthrosis='too_recent'",
+    "file": "EV-RFUS-0056.json"
+  },
+  {
+    "case_id": "EV-RFUS-0057",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: no deformity workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "absent",
+      "dx": "tumor",
+      "instability": "present",
+      "pseudarthrosis": "qualifying"
+    },
+    "varied_axes": [
+      "dx",
+      "pseudarthrosis"
+    ],
+    "variation": "dx='tumor'; pseudarthrosis='qualifying'",
+    "file": "EV-RFUS-0057.json"
+  },
+  {
+    "case_id": "EV-RFUS-0058",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "NOT_MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: no deformity workup documented; I3: 6 months since prior surgery < 1 year required; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "absent",
+      "dx": "tumor",
+      "instability": "present",
+      "pseudarthrosis": "too_recent"
+    },
+    "varied_axes": [
+      "dx",
+      "pseudarthrosis"
+    ],
+    "variation": "dx='tumor'; pseudarthrosis='too_recent'",
+    "file": "EV-RFUS-0058.json"
+  },
+  {
+    "case_id": "EV-RFUS-0059",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 I2: no deformity workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "absent",
+      "dx": "tumor_secondary",
+      "instability": "present",
+      "pseudarthrosis": "qualifying"
+    },
+    "varied_axes": [
+      "dx",
+      "pseudarthrosis"
+    ],
+    "variation": "dx='tumor_secondary'; pseudarthrosis='qualifying'",
+    "file": "EV-RFUS-0059.json"
+  },
+  {
+    "case_id": "EV-RFUS-0060",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "NOT_MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 I2: no deformity workup documented; I3: 6 months since prior surgery < 1 year required; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "absent",
+      "dx": "tumor_secondary",
+      "instability": "present",
+      "pseudarthrosis": "too_recent"
+    },
+    "varied_axes": [
+      "dx",
+      "pseudarthrosis"
+    ],
+    "variation": "dx='tumor_secondary'; pseudarthrosis='too_recent'",
+    "file": "EV-RFUS-0060.json"
+  },
+  {
+    "case_id": "EV-RFUS-0061",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "NOT_MET",
+      "2": "INDETERMINATE",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 I1: instability present but cause not among the nine listed; I2: no deformity workup documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "absent",
+      "dx": "unlisted",
+      "instability": "present",
+      "pseudarthrosis": "qualifying"
+    },
+    "varied_axes": [
+      "dx",
+      "pseudarthrosis"
+    ],
+    "variation": "dx='unlisted'; pseudarthrosis='qualifying'",
+    "file": "EV-RFUS-0061.json"
+  },
+  {
+    "case_id": "EV-RFUS-0062",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "NOT_MET",
+      "2": "INDETERMINATE",
+      "3": "NOT_MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 I1: instability present but cause not among the nine listed; I2: no deformity workup documented; I3: 6 months since prior surgery < 1 year required; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "absent",
+      "dx": "unlisted",
+      "instability": "present",
+      "pseudarthrosis": "too_recent"
+    },
+    "varied_axes": [
+      "dx",
+      "pseudarthrosis"
+    ],
+    "variation": "dx='unlisted'; pseudarthrosis='too_recent'",
+    "file": "EV-RFUS-0062.json"
+  },
+  {
+    "case_id": "EV-RFUS-0063",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: no deformity workup documented; I3: no revision-surgery workup documented",
+    "axes": {
+      "compression": "symptomatic",
+      "deformity": "absent",
+      "dx": "fracture",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx",
+      "compression"
+    ],
+    "variation": "dx='fracture'; compression='symptomatic'",
+    "file": "EV-RFUS-0063.json"
+  },
+  {
+    "case_id": "EV-RFUS-0064",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: no deformity workup documented; I3: no revision-surgery workup documented; I4: compression documented as incidental/asymptomatic",
+    "axes": {
+      "compression": "incidental",
+      "deformity": "absent",
+      "dx": "fracture",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx",
+      "compression"
+    ],
+    "variation": "dx='fracture'; compression='incidental'",
+    "file": "EV-RFUS-0064.json"
+  },
+  {
+    "case_id": "EV-RFUS-0065",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: no deformity workup documented; I3: no revision-surgery workup documented",
+    "axes": {
+      "compression": "symptomatic",
+      "deformity": "absent",
+      "dx": "tumor",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx",
+      "compression"
+    ],
+    "variation": "dx='tumor'; compression='symptomatic'",
+    "file": "EV-RFUS-0065.json"
+  },
+  {
+    "case_id": "EV-RFUS-0066",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: no deformity workup documented; I3: no revision-surgery workup documented; I4: compression documented as incidental/asymptomatic",
+    "axes": {
+      "compression": "incidental",
+      "deformity": "absent",
+      "dx": "tumor",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx",
+      "compression"
+    ],
+    "variation": "dx='tumor'; compression='incidental'",
+    "file": "EV-RFUS-0066.json"
+  },
+  {
+    "case_id": "EV-RFUS-0067",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 I2: no deformity workup documented; I3: no revision-surgery workup documented",
+    "axes": {
+      "compression": "symptomatic",
+      "deformity": "absent",
+      "dx": "tumor_secondary",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx",
+      "compression"
+    ],
+    "variation": "dx='tumor_secondary'; compression='symptomatic'",
+    "file": "EV-RFUS-0067.json"
+  },
+  {
+    "case_id": "EV-RFUS-0068",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 I2: no deformity workup documented; I3: no revision-surgery workup documented; I4: compression documented as incidental/asymptomatic",
+    "axes": {
+      "compression": "incidental",
+      "deformity": "absent",
+      "dx": "tumor_secondary",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx",
+      "compression"
+    ],
+    "variation": "dx='tumor_secondary'; compression='incidental'",
+    "file": "EV-RFUS-0068.json"
+  },
+  {
+    "case_id": "EV-RFUS-0069",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "NOT_MET",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 I1: instability present but cause not among the nine listed; I2: no deformity workup documented; I3: no revision-surgery workup documented",
+    "axes": {
+      "compression": "symptomatic",
+      "deformity": "absent",
+      "dx": "unlisted",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx",
+      "compression"
+    ],
+    "variation": "dx='unlisted'; compression='symptomatic'",
+    "file": "EV-RFUS-0069.json"
+  },
+  {
+    "case_id": "EV-RFUS-0070",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "NOT_MET",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 I1: instability present but cause not among the nine listed; I2: no deformity workup documented; I3: no revision-surgery workup documented; I4: compression documented as incidental/asymptomatic",
+    "axes": {
+      "compression": "incidental",
+      "deformity": "absent",
+      "dx": "unlisted",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "dx",
+      "compression"
+    ],
+    "variation": "dx='unlisted'; compression='incidental'",
+    "file": "EV-RFUS-0070.json"
+  },
+  {
+    "case_id": "EV-RFUS-0071",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "qualifying",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "qualifying"
+    },
+    "varied_axes": [
+      "deformity",
+      "pseudarthrosis"
+    ],
+    "variation": "deformity='qualifying'; pseudarthrosis='qualifying'",
+    "file": "EV-RFUS-0071.json"
+  },
+  {
+    "case_id": "EV-RFUS-0072",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "NOT_MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I3: 6 months since prior surgery < 1 year required; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "qualifying",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "too_recent"
+    },
+    "varied_axes": [
+      "deformity",
+      "pseudarthrosis"
+    ],
+    "variation": "deformity='qualifying'; pseudarthrosis='too_recent'",
+    "file": "EV-RFUS-0072.json"
+  },
+  {
+    "case_id": "EV-RFUS-0073",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "boundary_nonop",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "qualifying"
+    },
+    "varied_axes": [
+      "deformity",
+      "pseudarthrosis"
+    ],
+    "variation": "deformity='boundary_nonop'; pseudarthrosis='qualifying'",
+    "file": "EV-RFUS-0073.json"
+  },
+  {
+    "case_id": "EV-RFUS-0074",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "NOT_MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I3: 6 months since prior surgery < 1 year required; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "boundary_nonop",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "too_recent"
+    },
+    "varied_axes": [
+      "deformity",
+      "pseudarthrosis"
+    ],
+    "variation": "deformity='boundary_nonop'; pseudarthrosis='too_recent'",
+    "file": "EV-RFUS-0074.json"
+  },
+  {
+    "case_id": "EV-RFUS-0075",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: 6 months non-operative treatment < 1 year required; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "short_nonop",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "qualifying"
+    },
+    "varied_axes": [
+      "deformity",
+      "pseudarthrosis"
+    ],
+    "variation": "deformity='short_nonop'; pseudarthrosis='qualifying'",
+    "file": "EV-RFUS-0075.json"
+  },
+  {
+    "case_id": "EV-RFUS-0076",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "NOT_MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: 6 months non-operative treatment < 1 year required; I3: 6 months since prior surgery < 1 year required; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "short_nonop",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "too_recent"
+    },
+    "varied_axes": [
+      "deformity",
+      "pseudarthrosis"
+    ],
+    "variation": "deformity='short_nonop'; pseudarthrosis='too_recent'",
+    "file": "EV-RFUS-0076.json"
+  },
+  {
+    "case_id": "EV-RFUS-0077",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: Cobb 20 deg does not exceed 30; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "below_severity",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "qualifying"
+    },
+    "varied_axes": [
+      "deformity",
+      "pseudarthrosis"
+    ],
+    "variation": "deformity='below_severity'; pseudarthrosis='qualifying'",
+    "file": "EV-RFUS-0077.json"
+  },
+  {
+    "case_id": "EV-RFUS-0078",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "NOT_MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: Cobb 20 deg does not exceed 30; I3: 6 months since prior surgery < 1 year required; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "below_severity",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "too_recent"
+    },
+    "varied_axes": [
+      "deformity",
+      "pseudarthrosis"
+    ],
+    "variation": "deformity='below_severity'; pseudarthrosis='too_recent'",
+    "file": "EV-RFUS-0078.json"
+  },
+  {
+    "case_id": "EV-RFUS-0079",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: no severity measure documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "no_severity",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "qualifying"
+    },
+    "varied_axes": [
+      "deformity",
+      "pseudarthrosis"
+    ],
+    "variation": "deformity='no_severity'; pseudarthrosis='qualifying'",
+    "file": "EV-RFUS-0079.json"
+  },
+  {
+    "case_id": "EV-RFUS-0080",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "NOT_MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: no severity measure documented; I3: 6 months since prior surgery < 1 year required; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "no_severity",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "too_recent"
+    },
+    "varied_axes": [
+      "deformity",
+      "pseudarthrosis"
+    ],
+    "variation": "deformity='no_severity'; pseudarthrosis='too_recent'",
+    "file": "EV-RFUS-0080.json"
+  },
+  {
+    "case_id": "EV-RFUS-0081",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: functional limitation not documented; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "no_functional",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "qualifying"
+    },
+    "varied_axes": [
+      "deformity",
+      "pseudarthrosis"
+    ],
+    "variation": "deformity='no_functional'; pseudarthrosis='qualifying'",
+    "file": "EV-RFUS-0081.json"
+  },
+  {
+    "case_id": "EV-RFUS-0082",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "NOT_MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: functional limitation not documented; I3: 6 months since prior surgery < 1 year required; I4: no neural compression documented",
+    "axes": {
+      "compression": "absent",
+      "deformity": "no_functional",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "too_recent"
+    },
+    "varied_axes": [
+      "deformity",
+      "pseudarthrosis"
+    ],
+    "variation": "deformity='no_functional'; pseudarthrosis='too_recent'",
+    "file": "EV-RFUS-0082.json"
+  },
+  {
+    "case_id": "EV-RFUS-0083",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I3: no revision-surgery workup documented",
+    "axes": {
+      "compression": "symptomatic",
+      "deformity": "qualifying",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "deformity",
+      "compression"
+    ],
+    "variation": "deformity='qualifying'; compression='symptomatic'",
+    "file": "EV-RFUS-0083.json"
+  },
+  {
+    "case_id": "EV-RFUS-0084",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I3: no revision-surgery workup documented; I4: compression documented as incidental/asymptomatic",
+    "axes": {
+      "compression": "incidental",
+      "deformity": "qualifying",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "deformity",
+      "compression"
+    ],
+    "variation": "deformity='qualifying'; compression='incidental'",
+    "file": "EV-RFUS-0084.json"
+  },
+  {
+    "case_id": "EV-RFUS-0085",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I3: no revision-surgery workup documented",
+    "axes": {
+      "compression": "symptomatic",
+      "deformity": "boundary_nonop",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "deformity",
+      "compression"
+    ],
+    "variation": "deformity='boundary_nonop'; compression='symptomatic'",
+    "file": "EV-RFUS-0085.json"
+  },
+  {
+    "case_id": "EV-RFUS-0086",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I3: no revision-surgery workup documented; I4: compression documented as incidental/asymptomatic",
+    "axes": {
+      "compression": "incidental",
+      "deformity": "boundary_nonop",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "deformity",
+      "compression"
+    ],
+    "variation": "deformity='boundary_nonop'; compression='incidental'",
+    "file": "EV-RFUS-0086.json"
+  },
+  {
+    "case_id": "EV-RFUS-0087",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: 6 months non-operative treatment < 1 year required; I3: no revision-surgery workup documented",
+    "axes": {
+      "compression": "symptomatic",
+      "deformity": "short_nonop",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "deformity",
+      "compression"
+    ],
+    "variation": "deformity='short_nonop'; compression='symptomatic'",
+    "file": "EV-RFUS-0087.json"
+  },
+  {
+    "case_id": "EV-RFUS-0088",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "INDETERMINATE",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: 6 months non-operative treatment < 1 year required; I3: no revision-surgery workup documented; I4: compression documented as incidental/asymptomatic",
+    "axes": {
+      "compression": "incidental",
+      "deformity": "short_nonop",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "deformity",
+      "compression"
+    ],
+    "variation": "deformity='short_nonop'; compression='incidental'",
+    "file": "EV-RFUS-0088.json"
+  },
+  {
+    "case_id": "EV-RFUS-0089",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: Cobb 20 deg does not exceed 30; I3: no revision-surgery workup documented",
+    "axes": {
+      "compression": "symptomatic",
+      "deformity": "below_severity",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "deformity",
+      "compression"
+    ],
+    "variation": "deformity='below_severity'; compression='symptomatic'",
+    "file": "EV-RFUS-0089.json"
+  },
+  {
+    "case_id": "EV-RFUS-0090",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "INDETERMINATE",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: Cobb 20 deg does not exceed 30; I3: no revision-surgery workup documented; I4: compression documented as incidental/asymptomatic",
+    "axes": {
+      "compression": "incidental",
+      "deformity": "below_severity",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "deformity",
+      "compression"
+    ],
+    "variation": "deformity='below_severity'; compression='incidental'",
+    "file": "EV-RFUS-0090.json"
+  },
+  {
+    "case_id": "EV-RFUS-0091",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: no severity measure documented; I3: no revision-surgery workup documented",
+    "axes": {
+      "compression": "symptomatic",
+      "deformity": "no_severity",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "deformity",
+      "compression"
+    ],
+    "variation": "deformity='no_severity'; compression='symptomatic'",
+    "file": "EV-RFUS-0091.json"
+  },
+  {
+    "case_id": "EV-RFUS-0092",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: no severity measure documented; I3: no revision-surgery workup documented; I4: compression documented as incidental/asymptomatic",
+    "axes": {
+      "compression": "incidental",
+      "deformity": "no_severity",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "deformity",
+      "compression"
+    ],
+    "variation": "deformity='no_severity'; compression='incidental'",
+    "file": "EV-RFUS-0092.json"
+  },
+  {
+    "case_id": "EV-RFUS-0093",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: functional limitation not documented; I3: no revision-surgery workup documented",
+    "axes": {
+      "compression": "symptomatic",
+      "deformity": "no_functional",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "deformity",
+      "compression"
+    ],
+    "variation": "deformity='no_functional'; compression='symptomatic'",
+    "file": "EV-RFUS-0093.json"
+  },
+  {
+    "case_id": "EV-RFUS-0094",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: functional limitation not documented; I3: no revision-surgery workup documented; I4: compression documented as incidental/asymptomatic",
+    "axes": {
+      "compression": "incidental",
+      "deformity": "no_functional",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "absent"
+    },
+    "varied_axes": [
+      "deformity",
+      "compression"
+    ],
+    "variation": "deformity='no_functional'; compression='incidental'",
+    "file": "EV-RFUS-0094.json"
+  },
+  {
+    "case_id": "EV-RFUS-0095",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: no deformity workup documented",
+    "axes": {
+      "compression": "symptomatic",
+      "deformity": "absent",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "qualifying"
+    },
+    "varied_axes": [
+      "pseudarthrosis",
+      "compression"
+    ],
+    "variation": "pseudarthrosis='qualifying'; compression='symptomatic'",
+    "file": "EV-RFUS-0095.json"
+  },
+  {
+    "case_id": "EV-RFUS-0096",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "MET",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: no deformity workup documented; I4: compression documented as incidental/asymptomatic",
+    "axes": {
+      "compression": "incidental",
+      "deformity": "absent",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "qualifying"
+    },
+    "varied_axes": [
+      "pseudarthrosis",
+      "compression"
+    ],
+    "variation": "pseudarthrosis='qualifying'; compression='incidental'",
+    "file": "EV-RFUS-0096.json"
+  },
+  {
+    "case_id": "EV-RFUS-0097",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "NOT_MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: no deformity workup documented; I3: 6 months since prior surgery < 1 year required",
+    "axes": {
+      "compression": "symptomatic",
+      "deformity": "absent",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "too_recent"
+    },
+    "varied_axes": [
+      "pseudarthrosis",
+      "compression"
+    ],
+    "variation": "pseudarthrosis='too_recent'; compression='symptomatic'",
+    "file": "EV-RFUS-0097.json"
+  },
+  {
+    "case_id": "EV-RFUS-0098",
+    "policy_id": "LCD-L37848",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion (arthrodesis, posterior/posterolateral)"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "NOT_MET",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criterion 1 establishes coverage (any-of), coding consistent \u2014 I2: no deformity workup documented; I3: 6 months since prior surgery < 1 year required; I4: compression documented as incidental/asymptomatic",
+    "axes": {
+      "compression": "incidental",
+      "deformity": "absent",
+      "dx": "degenerative",
+      "instability": "present",
+      "pseudarthrosis": "too_recent"
+    },
+    "varied_axes": [
+      "pseudarthrosis",
+      "compression"
+    ],
+    "variation": "pseudarthrosis='too_recent'; compression='incidental'",
+    "file": "EV-RFUS-0098.json"
+  }
+]

@@ -43,7 +43,15 @@ class PolicyChunk(BaseModel):
     policy_title: str
     policy_type: str                    # "LCD" | "NCD"
     section: str                        # "criterion" | "exclusion" | "documentation" | "other"
-    criterion_no: Optional[int] = None  # 1,2,3... for numbered criteria; None otherwise
+    criterion_no: Optional[int] = None  # the POLICY'S OWN number, for citation
+    # Position of this criterion within the policy, assigned by the chunker.
+    # UNIQUE where criterion_no is NOT: real LCDs cover several device or service
+    # categories and restart numbering for each, so L33822 yields criteria numbered
+    # 1,2,1,2,3,4,5 and NCD 220.2 yields 1,2,3,1,2. Keying anything by criterion_no
+    # alone silently DISCARDS the earlier duplicate (see core/criteria_logic.py).
+    # criterion_no is kept for citations — "Criterion 1" must match what the
+    # document says — while criterion_seq provides identity.
+    criterion_seq: Optional[int] = None
     text: str
     source_file: str                    # provenance
     cpt_codes: list[str] = Field(default_factory=list)

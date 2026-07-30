@@ -56,7 +56,9 @@ class CachingProvider(LLMProvider):
         self.inner = inner
         self.enabled = inner.enabled
         self.name = f"cached:{inner.name}"
-        self.model = model or settings.gemini_model
+        # active_model, not gemini_model: keying Groq replies under a Gemini
+        # model name would mix two models' answers in one cache.
+        self.model = model or settings.active_model
         self.dir = Path(cache_dir or DEFAULT_CACHE_DIR)
         self.read = read
         self.write = write

@@ -117,3 +117,57 @@ def test_streamlit_app_file_exists_and_is_syntactically_valid():
     app = Path(__file__).resolve().parents[1] / "ui" / "app.py"
     assert app.exists(), "ui/app.py is missing"
     py_compile.compile(str(app), doraise=True)
+
+
+# =============================================================================
+# OpenAI-compatible provider configuration
+# =============================================================================
+
+def test_openai_sdk_is_installed():
+    """Required for the Groq/OpenRouter path used by the baseline study."""
+    assert _installed("openai"), "openai SDK missing; LLM_PROVIDER=openai cannot work"
+
+
+def test_active_model_follows_the_configured_provider():
+    """The response cache is keyed by model name. Reading gemini_model while calling
+    an OpenAI-compatible endpoint would file Groq's replies under a Gemini key,
+    silently mixing two models' answers in one cache."""
+    from pa_system.core.config import Settings
+
+    gemini = Settings(llm_provider="gemini", gemini_model="g-1", openai_model="o-1")
+    openai_like = Settings(llm_provider="openai", gemini_model="g-1", openai_model="o-1")
+    off = Settings(llm_provider="none", gemini_model="g-1", openai_model="o-1")
+
+    assert gemini.active_model == "g-1"
+    assert openai_like.active_model == "o-1"
+    assert off.active_model == "none"
+
+
+def test_openai_provider_reports_the_actual_endpoint_not_just_openai():
+    """This name is written into baseline results; recording "openai" for a run that
+    actually hit Groq would misdescribe the experiment."""
+    from pa_system.core.config import settings
+    from pa_system.core.llm import OpenAIProvider
+
+    previous_key, previous_url = settings.openai_api_key, settings.openai_base_url
+    settings.openai_api_key = "test-key-not-used-for-a-call"
+    settings.openai_base_url = "https://api.groq.com/openai/v1"
+    try:
+        provider = OpenAIProvider()
+        assert provider.enabled, provider.last_error
+        assert provider.name == "openai-compatible:api.groq.com"
+    finally:
+        settings.openai_api_key, settings.openai_base_url = previous_key, previous_url
+
+
+def test_openai_provider_without_base_url_keeps_the_plain_name():
+    from pa_system.core.config import settings
+    from pa_system.core.llm import OpenAIProvider
+
+    previous_key, previous_url = settings.openai_api_key, settings.openai_base_url
+    settings.openai_api_key = "test-key-not-used-for-a-call"
+    settings.openai_base_url = ""
+    try:
+        assert OpenAIProvider().name == "openai"
+    finally:
+        settings.openai_api_key, settings.openai_base_url = previous_key, previous_url

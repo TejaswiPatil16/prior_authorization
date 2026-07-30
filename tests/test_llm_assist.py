@@ -14,6 +14,8 @@ WHETHER THE MODEL WAS CONSULTED AT ALL. FakeLLMProvider records every call, so
 "the LLM was never asked" becomes a testable claim rather than a design intention.
 """
 
+import random as _random
+
 import pytest
 
 from pa_system.agents.clinical_validation import CORPUS_AS_OF, ClinicalValidationAgent
@@ -25,7 +27,12 @@ from pa_system.core.contracts import (
     RetrievalResult,
     Verdict,
 )
-from pa_system.core.llm import get_llm_provider
+from pa_system.core.llm import (
+    MAX_HINTED_SLEEP_SECONDS,
+    _retry_after_seconds,
+    _sleep_for_attempt,
+    get_llm_provider,
+)
 from tests.fakes import FakeLLMProvider
 
 
@@ -207,3 +214,63 @@ def test_temperature_zero_is_used_for_every_assist_call():
     _validate([_chunk("LCD-PA-001", 4, "findings must correlate")],
               _ambiguous_imaging(), llm)
     assert llm.temperatures and all(t == 0.0 for t in llm.temperatures)
+
+
+# =============================================================================
+# Rate-limit backoff — honouring the provider's own retry hint
+# =============================================================================
+#
+# These matter because they decide whether a bulk evaluation run produces DATA or
+# produces holes. A token-per-minute limit blocks for up to a minute; the plain
+# 2/4/8s ladder spends every attempt inside that same blocked window and gives up,
+# so the case is scored as "no valid prediction" even though the model was
+# perfectly capable of answering. That is a measurement artefact contaminating the
+# baseline table, which is exactly what must not happen.
+
+class _RateLimit(Exception):
+    """Stands in for the vendor's rate-limit exception; only the message matters."""
+
+
+@pytest.mark.parametrize("message,expected", [
+    ("Rate limit reached. Please try again in 55.522s", 55.522),
+    ("Please try again in 7m10.272s", 430.272),
+    ("please TRY AGAIN IN 2s", 2.0),
+    ("Rate limit reached for model `x` ... try again in 1m0s", 60.0),
+])
+def test_retry_hint_is_parsed_from_the_error_body(message, expected):
+    assert _retry_after_seconds(_RateLimit(message)) == pytest.approx(expected)
+
+
+def test_no_hint_present_returns_none():
+    assert _retry_after_seconds(_RateLimit("Service unavailable")) is None
+
+
+def test_hinted_wait_is_used_instead_of_exponential_backoff():
+    """The whole point: a 55s window must produce a ~55s wait, not 2s."""
+    wait = _sleep_for_attempt(0, _RateLimit("try again in 55.522s"))
+    assert wait == pytest.approx(56.522)
+
+
+def test_hinted_wait_pads_past_the_window_edge():
+    """Waking exactly on the boundary races the provider's own clock."""
+    assert _sleep_for_attempt(0, _RateLimit("try again in 10s")) > 10.0
+
+
+def test_an_implausibly_long_hint_is_not_honoured():
+    """A multi-minute 'per-minute' wait is really a daily limit in disguise. Fail
+    fast and let the caller resume later rather than sleep through the run."""
+    exc = _RateLimit("try again in 7m10.272s")
+    assert _retry_after_seconds(exc) > MAX_HINTED_SLEEP_SECONDS
+    assert _sleep_for_attempt(0, exc) < MAX_HINTED_SLEEP_SECONDS
+
+
+def test_backoff_without_a_hint_still_grows_and_is_jittered():
+    rng = _random.Random(0)
+    waits = [_sleep_for_attempt(a, None, rng) for a in range(3)]
+    assert waits[0] < waits[2]
+    assert all(w > 0 for w in waits)
+
+
+def test_missing_exception_falls_back_to_exponential():
+    """Callers that pass no exception must keep the old behaviour."""
+    assert 0 < _sleep_for_attempt(0) <= 2.0

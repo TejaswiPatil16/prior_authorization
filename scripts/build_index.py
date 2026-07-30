@@ -24,6 +24,18 @@ from pa_system.rag.loaders import SyntheticTxtLoader
 
 
 def main():
+    # Allow indexing an alternative corpus (e.g. data/policies_real) into its own
+    # collection, so synthetic and real indexes coexist rather than overwrite.
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--policies", default=None)
+    ap.add_argument("--collection", default=None)
+    args, _ = ap.parse_known_args()
+    if args.policies:
+        settings.policies_dir = args.policies
+    if args.collection:
+        settings.collection_name = args.collection
+
     print("\n=== Building policy index ===\n")
     print(f"  strategy={settings.chunk_strategy}  model={settings.embedding_model}")
 

@@ -1,0 +1,68 @@
+[
+  {
+    "policy_id": "LCD-L37848",
+    "title": "Lumbar Spinal Fusion",
+    "policy_type": "LCD",
+    "cms_id": "L37848",
+    "contractor": "Palmetto GBA (A/B MAC, J-J / J-M)",
+    "original_effective_date": "2019-05-06",
+    "revision_effective_date": "2023-01-01",
+    "url": "https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=37848",
+    "retrieved_on": "2026-07-30",
+    "raw_file": "raw/L37848.pdf",
+    "pages": 20,
+    "structure": "DISJUNCTIVE \u2014 'at least one of' four indications, one with nested sub-criteria",
+    "billing_article": {
+      "cms_id": "A56396",
+      "title": "Billing and Coding: Lumbar Spinal Fusion",
+      "url": "https://www.cms.gov/medicare-coverage-database/view/article.aspx?articleid=56396",
+      "raw_file": "raw/A56396.pdf",
+      "pages": 31,
+      "original_effective_date": "2019-05-06",
+      "revision_effective_date": "2023-01-01",
+      "note": "Carries the CPT/HCPCS and ICD-10 code lists; the LCD itself has none."
+    },
+    "maps_to_synthetic": "LCD-PA-001"
+  },
+  {
+    "policy_id": "LCD-L33822",
+    "title": "Glucose Monitors",
+    "policy_type": "LCD",
+    "cms_id": "L33822",
+    "contractor": "CGS Administrators / Noridian (DME MAC)",
+    "original_effective_date": "2015-10-01",
+    "revision_effective_date": "see document",
+    "url": "https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=33822",
+    "retrieved_on": "2026-07-30",
+    "raw_file": "raw/L33822.pdf",
+    "pages": 38,
+    "structure": "DME supply policy \u2014 table-heavy, with continued-use requirements",
+    "billing_article": {
+      "cms_id": "A52464",
+      "title": "Glucose Monitor - Policy Article",
+      "url": "https://www.cms.gov/medicare-coverage-database/view/article.aspx?articleid=52464",
+      "raw_file": "raw/A52464.pdf",
+      "pages": 69,
+      "original_effective_date": "2015-10-01",
+      "revision_effective_date": "2025-02-18",
+      "note": "Carries the HCPCS and ICD-10 code lists."
+    },
+    "maps_to_synthetic": "NCD-PA-003"
+  },
+  {
+    "policy_id": "NCD-220-2",
+    "title": "Magnetic Resonance Imaging",
+    "policy_type": "NCD",
+    "cms_id": "220.2",
+    "version_number": 6,
+    "contractor": "n/a \u2014 national determination",
+    "effective_date_of_this_version": "2018-04-10",
+    "manual": "Publication 100-3, section 220.2",
+    "url": "https://www.cms.gov/medicare-coverage-database/view/ncd.aspx",
+    "retrieved_on": "2026-07-30",
+    "raw_file": "raw/NCD-220-2.pdf",
+    "pages": 10,
+    "structure": "National, narrative prose. NOTE: uses the section heading 'Indications and Limitations of Coverage', NOT the LCD heading 'Coverage Indications, Limitations, and/or Medical Necessity' \u2014 a loader keyed to the LCD heading extracts NOTHING from this document.",
+    "maps_to_synthetic": "LCD-PA-002"
+  }
+]

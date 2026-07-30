@@ -86,8 +86,22 @@ def main(argv=None) -> int:
     ap.add_argument("--budget", type=int, default=None,
                     help="max LIVE API calls this run (set to your daily quota, e.g. 20). "
                          "Cache hits are free and do not count. Re-run tomorrow to resume.")
+    ap.add_argument("--model", default=None,
+                    help="override the provider's model for this run. Lets the same "
+                         "study be repeated on a second model without editing .env; "
+                         "the response cache is keyed by model name, so the two sets "
+                         "of results never mix.")
     ap.add_argument("--json", default=None)
     args = ap.parse_args(argv)
+
+    # Applied BEFORE the provider is constructed so settings.active_model — which
+    # keys the cache and is recorded in the results — reflects the override.
+    if args.model:
+        provider_name = (settings.llm_provider or "none").lower()
+        if provider_name == "openai":
+            settings.openai_model = args.model
+        elif provider_name == "gemini":
+            settings.gemini_model = args.model
 
     rows = dataset.load_index(args.data)
     target = args.data or str(dataset.DEFAULT_DIR)
@@ -103,14 +117,16 @@ def main(argv=None) -> int:
              "case_ids": [r["case_id"] for r in rows]}, indent=2), encoding="utf-8")
 
     needs_api = any(s in ("B1", "B2") for s in args.systems)
-    raw_llm = get_llm_provider("gemini") if needs_api else get_llm_provider("none")
+    # Honour LLM_PROVIDER rather than forcing gemini: the baseline study runs on
+    # whichever provider has quota, and that choice is recorded in the results.
+    raw_llm = get_llm_provider() if needs_api else get_llm_provider("none")
     if needs_api and not raw_llm.enabled:
         print(f"\n  ERROR: B1/B2 need a working LLM. provider disabled: "
               f"{raw_llm.last_error}\n  Run scripts/check_env.py, or pass "
               f"--systems B3 to score the agentic pipeline only.\n")
         return 2
     llm_cached = CachingProvider(raw_llm, read=not args.no_cache,
-                                 model=settings.gemini_model,
+                                 model=settings.active_model,
                                  max_live_calls=args.budget)
     llm_none = get_llm_provider("none")
 
@@ -118,7 +134,8 @@ def main(argv=None) -> int:
     print(f"\nScoring {len(rows)} cases from {target}")
     print(f"  systems: {', '.join(systems)}")
     if needs_api:
-        print(f"  model:   {settings.gemini_model}  (temperature 0.0, cached)")
+        print(f"  provider: {raw_llm.name}")
+        print(f"  model:   {settings.active_model}  (temperature 0.0, cached)")
     print()
 
     all_results: dict[str, list[baselines.BaselineResult]] = {}
@@ -224,7 +241,8 @@ def main(argv=None) -> int:
     if args.json:
         payload = {
             "n": len(rows), "dataset": target,
-            "model": settings.gemini_model if needs_api else None,
+            "model": settings.active_model if needs_api else None,
+            "provider": raw_llm.name if needs_api else None,
             "systems": {k: json.loads(v.model_dump_json()) for k, v in computed.items()},
         }
         with open(args.json, "w", encoding="utf-8") as fh:

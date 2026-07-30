@@ -22,6 +22,7 @@ import sys
 import _bootstrap  # noqa: F401  — puts src/ on sys.path when not pip-installed
 
 from pa_system.eval import dataset
+from pa_system.eval.case_spec import REAL_POLICIES
 
 
 def main(argv=None) -> int:
@@ -29,17 +30,25 @@ def main(argv=None) -> int:
     ap.add_argument("--out", default=None, help="output directory (default data/fhir_eval)")
     ap.add_argument("--coverage", action="store_true",
                     help="print the axis/case coverage table and exit")
+    ap.add_argument("--real", action="store_true",
+                    help="generate the AUTHENTIC-CMS arm (LCD L37848) into "
+                         "data/fhir_eval_real/ instead of the synthetic corpus. Kept "
+                         "separate because these cases only route against "
+                         "data/policies_real/policy_index.json.")
     args = ap.parse_args(argv)
+
+    registry = REAL_POLICIES if args.real else None
+    out_dir = (dataset.REAL_DIR if args.real else None)
 
     if args.coverage:
         print("\n=== Evaluation coverage ===\n")
-        for line in dataset.coverage_report():
+        for line in dataset.coverage_report(registry):
             print("  " + line)
         print()
         return 0
 
     print("\n=== Generating evaluation dataset ===\n")
-    summary = dataset.write(args.out)
+    summary = dataset.write(args.out or out_dir, registry)
 
     print(f"  wrote {summary['n']} cases to {summary['dir']}")
     print(f"  outcome distribution: {summary['distribution']}")

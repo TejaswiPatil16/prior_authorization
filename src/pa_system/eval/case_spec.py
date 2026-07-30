@@ -185,33 +185,80 @@ class PolicySpec:
     oracle: Callable[[dict], tuple[dict[int, Verdict], str, str]]
     tag: str
     covered_icd10: list[str] = field(default_factory=list)
+    # How this policy combines its criteria. Conjunctive by default; a real
+    # disjunctive policy passes combine_any_of. Transcribed from the policy text,
+    # never imported from the pipeline's own structure model.
+    combine: Callable[[dict[int, Verdict]], tuple[Verdict, str]] | None = None
 
 
 # --- shared outcome derivation (the precedence ladder, transcribed once) ------
 
-def derive_outcome(verdicts: dict[int, Verdict], coding: str) -> tuple[Outcome, str]:
-    """Combine expected criterion verdicts + coding status into the expected
-    outcome.
+def combine_all_of(verdicts: dict[int, Verdict]) -> tuple[Verdict, str]:
+    """CONJUNCTIVE combination — every criterion required.
 
-    This restates the ladder documented in agents/decision.py rather than calling
-    it, for the independence reason in the module docstring. All three synthetic
-    policies are CONJUNCTIVE, so combination here is plain all-of; a disjunctive
-    real policy needs its own any-of combination written alongside its criteria.
+    Transcribed a second time here, deliberately. Importing core.criteria_logic
+    would make the oracle's structural reasoning a function of the code under test,
+    which is precisely what tests/test_case_spec.py forbids: the whole point is two
+    independent readings of the same policy.
     """
-    required = {n: v for n, v in verdicts.items() if v != Verdict.NOT_APPLICABLE}
-    if any(v == Verdict.NOT_MET for v in required.values()):
-        failed = sorted(n for n, v in required.items() if v == Verdict.NOT_MET)
-        return Outcome.DENY, f"criteria {failed} NOT_MET"
+    live = {n: v for n, v in verdicts.items() if v != Verdict.NOT_APPLICABLE}
+    if not live:
+        return Verdict.NOT_APPLICABLE, "no applicable criteria"
+    failed = sorted(n for n, v in live.items() if v == Verdict.NOT_MET)
+    if failed:
+        return Verdict.NOT_MET, f"criteria {failed} NOT_MET"
+    unknown = sorted(n for n, v in live.items() if v == Verdict.INDETERMINATE)
+    if unknown:
+        return Verdict.INDETERMINATE, f"criteria {unknown} INDETERMINATE"
+    return Verdict.MET, "all required criteria MET"
+
+
+def combine_any_of(verdicts: dict[int, Verdict]) -> tuple[Verdict, str]:
+    """DISJUNCTIVE combination — at least one criterion suffices.
+
+    Required by real LCD L37848: "A patient must have at least 1 of the following:".
+
+    The short-circuit is the substance: ONE established indication settles coverage
+    and any unresolved alternatives become irrelevant. Reading it the other way —
+    pending because indication 3 is undocumented when indication 1 is already
+    satisfied — demands evidence the policy never asked for, and is the
+    over-cautious failure a conservative implementer naturally writes.
+    """
+    live = {n: v for n, v in verdicts.items() if v != Verdict.NOT_APPLICABLE}
+    if not live:
+        return Verdict.NOT_APPLICABLE, "no applicable criteria"
+    met = sorted(n for n, v in live.items() if v == Verdict.MET)
+    if met:
+        return Verdict.MET, f"criterion {met[0]} establishes coverage (any-of)"
+    unknown = sorted(n for n, v in live.items() if v == Verdict.INDETERMINATE)
+    if unknown:
+        return Verdict.INDETERMINATE, f"no indication established; {unknown} unresolved"
+    return Verdict.NOT_MET, "every indication failed"
+
+
+def derive_outcome(verdicts: dict[int, Verdict], coding: str,
+                   combine: Callable[[dict[int, Verdict]], tuple[Verdict, str]] | None = None
+                   ) -> tuple[Outcome, str]:
+    """Combine expected criterion verdicts + coding status into the expected outcome.
+
+    Restates the ladder documented in agents/decision.py rather than calling it, for
+    the independence reason in the module docstring. `combine` defaults to
+    conjunctive because all three synthetic policies are; a disjunctive real policy
+    passes `combine_any_of` (see PolicySpec.combine).
+    """
+    verdict, why = (combine or combine_all_of)(verdicts)
+
+    if verdict == Verdict.NOT_MET:
+        return Outcome.DENY, why
     if coding == "error":
         return Outcome.DENY, "coding mismatch (documented diagnosis not covered)"
-    unknown = sorted(n for n, v in required.items() if v == Verdict.INDETERMINATE)
-    if unknown:
-        return Outcome.PEND, f"criteria {unknown} INDETERMINATE"
+    if verdict == Verdict.INDETERMINATE:
+        return Outcome.PEND, why
     if coding == "indeterminate":
         return Outcome.PEND, "no diagnosis documented — nothing to evaluate coding against"
-    if not required:
+    if verdict == Verdict.NOT_APPLICABLE:
         return Outcome.PEND, "no applicable criteria"
-    return Outcome.APPROVE, "all required criteria MET, coding consistent"
+    return Outcome.APPROVE, f"{why}, coding consistent"
 
 
 # =============================================================================
@@ -482,6 +529,153 @@ def _coding_status(dx_key: str, dx_table: dict, covered: list[str]) -> str:
 # Policy registry
 # =============================================================================
 
+# =============================================================================
+# REAL CMS POLICY — LCD L37848, Lumbar Spinal Fusion
+# -----------------------------------------------------------------------------
+# The first DISJUNCTIVE policy in the corpus, and the reason the oracle needed
+# `combine_any_of`. Its four indications are alternative routes to coverage, so the
+# axes are shaped differently from the synthetic policies: instead of varying each
+# criterion of a conjunctive set, each axis controls whether ONE indication is
+# satisfiable, and the case is covered if ANY of them is.
+#
+# That shape is what makes these cases worth generating. The synthetic corpus can
+# never produce a case where "criterion 2 is unresolved but the request is still
+# approved", because in a conjunctive policy an unresolved criterion always PENDs.
+# Here it is the normal outcome, and it exercises the strong-OR short-circuit on
+# authentic policy structure.
+#
+# Thresholds transcribed from data/policies_real/raw/L37848.pdf a SECOND time —
+# independently of agents/criteria_rules.py, per the module docstring.
+# =============================================================================
+
+# (icd10, display, is_a_qualifying_instability_cause, is_in_the_policy_covered_set)
+#
+# THE FOURTH FIELD EXISTS BECAUSE THE ORACLE WAS WRONG ABOUT IT.
+# The first version used C79.51 (secondary malignant neoplasm of bone) for "tumor"
+# and assumed coverage, reasoning that "Tumor" is one of the nine instability causes
+# indication 1 lists. All 12 tumor cases disagreed with the system, which said DENY.
+#
+# Diagnosis: the system was right. L37848's billing article (A56396) lists PRIMARY
+# spinal tumours — C41.2 vertebral column, C70.1 spinal meninges, C72.0/C72.1 spinal
+# cord and cauda equina — and C79.51, metastatic disease TO bone, is not among them.
+# A cause being clinically qualifying does not make every code for it covered; the
+# clinical criterion and the covered-code list are separate gates, and the oracle had
+# collapsed them.
+#
+# The fix keeps BOTH: a covered tumour code that should APPROVE, and the uncovered
+# one that should DENY. That boundary is now a deliberate test rather than an
+# accident, and it is the clearest evidence in the project that the oracle is
+# genuinely independent — a mirror of the implementation could not have been wrong
+# here, and could not have been caught.
+_L37848_DX = {
+    "degenerative": ("M43.16", "Spondylolisthesis, lumbar region", True, True),
+    "fracture": ("S32.010A", "Fracture of first lumbar vertebra", True, True),
+    "tumor": ("C41.2", "Malignant neoplasm of vertebral column", True, True),
+    "tumor_secondary": ("C79.51", "Secondary malignant neoplasm of bone", True, False),
+    "unlisted": ("E11.9", "Type 2 diabetes mellitus", False, False),
+}
+
+
+def _build_l37848(a: dict) -> list[dict]:
+    out = [patient("ev-fus-real")]
+
+    code, display, _, _ = _L37848_DX[a["dx"]]
+    out.append(condition(code, display, months_before(10)))
+
+    if a["instability"] != "absent":
+        out.append(observation("Lumbar instability",
+                               "5 mm translation on flexion-extension radiographs",
+                               eff=months_before(2)))
+
+    if a["deformity"] != "absent":
+        if a["deformity"] != "no_functional":
+            out.append(observation("Functional limitation in daily activities",
+                                   "limited by back pain"))
+        months = {"qualifying": 18, "short_nonop": 6, "boundary_nonop": 12,
+                  "no_severity": 18, "below_severity": 18, "no_functional": 18}[a["deformity"]]
+        out.append(observation("Non-operative treatment duration", months, "months"))
+        curvature = {"qualifying": 45, "short_nonop": 45, "boundary_nonop": 45,
+                     "below_severity": 20, "no_severity": None, "no_functional": 45}[a["deformity"]]
+        if curvature is not None:
+            out.append(observation("Cobb angle", curvature, "degrees"))
+
+    if a["pseudarthrosis"] != "absent":
+        out.append(observation("Post-operative pain reduction", "initial relief 4 months"))
+        out.append(observation("Radiographic pseudarthrosis", "nonunion at L4-L5 on CT"))
+        out.append(observation("Conservative treatment", "PT, injections exhausted"))
+        months = {"qualifying": 24, "too_recent": 6}[a["pseudarthrosis"]]
+        out.append(observation("Months since prior spine surgery", months, "months"))
+
+    if a["compression"] != "absent":
+        narrative = {"symptomatic": "L5 nerve root compression with radicular pain",
+                     "incidental": "incidental canal narrowing, asymptomatic"}[a["compression"]]
+        out.append(observation("Neural compression", narrative, eff=months_before(1)))
+
+    return out
+
+
+def _oracle_l37848(a: dict) -> tuple[dict[int, Verdict], str, str]:
+    v: dict[int, Verdict] = {}
+    notes = []
+    _, _, qualifying_cause, code_is_covered = _L37848_DX[a["dx"]]
+
+    # -- Indication 1: instability DUE TO one of nine listed causes --------
+    if a["instability"] == "absent":
+        v[1] = Verdict.INDETERMINATE
+        notes.append("I1: no instability finding")
+    elif qualifying_cause:
+        v[1] = Verdict.MET
+    else:
+        v[1] = Verdict.NOT_MET
+        notes.append("I1: instability present but cause not among the nine listed")
+
+    # -- Indication 2: (functional AND >=1yr non-op) AND (>=5cm | >=10deg | >30deg)
+    deformity = a["deformity"]
+    if deformity == "absent":
+        v[2] = Verdict.INDETERMINATE
+        notes.append("I2: no deformity workup documented")
+    elif deformity == "no_functional":
+        v[2] = Verdict.INDETERMINATE
+        notes.append("I2: functional limitation not documented")
+    elif deformity == "short_nonop":
+        v[2] = Verdict.NOT_MET
+        notes.append("I2: 6 months non-operative treatment < 1 year required")
+    elif deformity == "no_severity":
+        v[2] = Verdict.INDETERMINATE
+        notes.append("I2: no severity measure documented")
+    elif deformity == "below_severity":
+        v[2] = Verdict.NOT_MET
+        notes.append("I2: Cobb 20 deg does not exceed 30")
+    else:                                    # qualifying | boundary_nonop
+        v[2] = Verdict.MET                   # 12 months satisfies "at least 1 year"
+
+    # -- Indication 3: all four conditions ---------------------------------
+    if a["pseudarthrosis"] == "absent":
+        v[3] = Verdict.INDETERMINATE
+        notes.append("I3: no revision-surgery workup documented")
+    elif a["pseudarthrosis"] == "too_recent":
+        v[3] = Verdict.NOT_MET
+        notes.append("I3: 6 months since prior surgery < 1 year required")
+    else:
+        v[3] = Verdict.MET
+
+    # -- Indication 4: SYMPTOMATIC compression -----------------------------
+    if a["compression"] == "absent":
+        v[4] = Verdict.INDETERMINATE
+        notes.append("I4: no neural compression documented")
+    elif a["compression"] == "incidental":
+        v[4] = Verdict.NOT_MET
+        notes.append("I4: compression documented as incidental/asymptomatic")
+    else:
+        v[4] = Verdict.MET
+
+    # Coding is a SEPARATE gate from the clinical criteria: a diagnosis can be a
+    # qualifying instability cause and still sit outside the policy's covered
+    # ICD-10 set (see the note on _L37848_DX — this is where the oracle was wrong).
+    coding = "clean" if code_is_covered else "error"
+    return v, coding, "; ".join(notes)
+
+
 POLICIES: dict[str, PolicySpec] = {
     "LCD-PA-001": PolicySpec(
         policy_id="LCD-PA-001", cpt="22612", service="Lumbar spinal fusion", tag="FUS",
@@ -515,6 +709,48 @@ POLICIES: dict[str, PolicySpec] = {
             "encounter": ["recent", "boundary_in", "boundary_out", "stale", "undated", "absent"],
         },
         build=_build_003, oracle=_oracle_003),
+}
+
+
+# =============================================================================
+# REAL-POLICY registry — kept SEPARATE from the synthetic one.
+#
+# Not merged, for two reasons that both matter:
+#   1. Routing. A real case requests CPT 22612 against data/policies_real'
+#      policy_index.json; a synthetic case requests it against data/policies'.
+#      Mixing them in one dataset would mean one corpus cannot route both.
+#   2. Reporting. The synthetic corpus is the CLEAN CONTROL. Conflating the two
+#      would let a good result on synthetic policies hide a poor one on authentic
+#      coverage language, which is exactly the comparison this arm exists to make.
+#
+# Generated into data/fhir_eval_real/ via scripts/generate_eval_cases.py --real.
+# =============================================================================
+
+REAL_POLICIES: dict[str, PolicySpec] = {
+    "LCD-L37848": PolicySpec(
+        policy_id="LCD-L37848", cpt="22612",
+        service="Lumbar spinal fusion (arthrodesis, posterior/posterolateral)",
+        tag="RFUS",
+        # The 5 CPTs the paired billing article A56396 actually lists, and the
+        # instability-cause diagnoses used by the axes below. Both extracted at
+        # ingestion, not hand-typed.
+        covered_icd10=["M43.16", "S32.010A", "C79.51"],
+        # DISJUNCTIVE. This is the field the synthetic policies never needed.
+        combine=combine_any_of,
+        axes={
+            # First value of each axis is the baseline. The baseline satisfies
+            # indication 1 ONLY — every other indication is undocumented and
+            # therefore INDETERMINATE. Under any-of that is still APPROVE, which is
+            # the strong-OR short-circuit exercised on a real policy: a case the
+            # synthetic corpus is structurally incapable of producing.
+            "instability": ["present", "absent"],
+            "dx": ["degenerative", "fracture", "tumor", "tumor_secondary", "unlisted"],
+            "deformity": ["absent", "qualifying", "boundary_nonop", "short_nonop",
+                          "below_severity", "no_severity", "no_functional"],
+            "pseudarthrosis": ["absent", "qualifying", "too_recent"],
+            "compression": ["absent", "symptomatic", "incidental"],
+        },
+        build=_build_l37848, oracle=_oracle_l37848),
 }
 
 
@@ -561,13 +797,17 @@ def enumerate_specs(policy: PolicySpec) -> list[CaseSpec]:
 
 def run_oracle(policy: PolicySpec, spec: CaseSpec) -> OracleResult:
     verdicts, coding, reason = policy.oracle(spec.axes)
-    outcome, why = derive_outcome(verdicts, coding)
+    outcome, why = derive_outcome(verdicts, coding, combine=policy.combine)
     detail = f"{why}" + (f" — {reason}" if reason else "")
     return OracleResult(verdicts=verdicts, coding=coding, outcome=outcome, reason=detail)
 
 
-def all_specs() -> list[tuple[PolicySpec, CaseSpec]]:
+def all_specs(registry: dict[str, PolicySpec] | None = None
+              ) -> list[tuple[PolicySpec, CaseSpec]]:
+    """Every (policy, spec) pair for a registry. Defaults to the SYNTHETIC policies;
+    pass REAL_POLICIES for the authentic-CMS arm. The two are never merged — see the
+    note on REAL_POLICIES."""
     out: list[tuple[PolicySpec, CaseSpec]] = []
-    for policy in POLICIES.values():
+    for policy in (registry or POLICIES).values():
         out.extend((policy, s) for s in enumerate_specs(policy))
     return out

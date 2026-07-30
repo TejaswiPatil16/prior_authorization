@@ -36,6 +36,9 @@ from pa_system.eval.case_spec import (
 )
 
 DEFAULT_DIR = Path(settings.project_root) / "data" / "fhir_eval"
+# Authentic-CMS arm. Separate directory AND separate policy corpus:
+# these cases only route correctly against data/policies_real/.
+REAL_DIR = Path(settings.project_root) / "data" / "fhir_eval_real"
 
 
 @dataclass
@@ -76,12 +79,13 @@ def build_case(policy: PolicySpec, spec: CaseSpec) -> GeneratedCase:
     return GeneratedCase(spec.case_id, policy.policy_id, bundle, row)
 
 
-def generate() -> list[GeneratedCase]:
-    """All cases for all registered policies, in deterministic order."""
-    return [build_case(policy, spec) for policy, spec in all_specs()]
+def generate(registry: dict[str, PolicySpec] | None = None) -> list[GeneratedCase]:
+    """All cases for a registry, in deterministic order."""
+    return [build_case(policy, spec) for policy, spec in all_specs(registry)]
 
 
-def write(out_dir: Path | str | None = None) -> dict:
+def write(out_dir: Path | str | None = None,
+          registry: dict[str, PolicySpec] | None = None) -> dict:
     """Generate and write the dataset. Returns a summary dict for the CLI."""
     out = Path(out_dir or DEFAULT_DIR)
     out.mkdir(parents=True, exist_ok=True)
@@ -91,7 +95,7 @@ def write(out_dir: Path | str | None = None) -> dict:
     for stale in out.glob("EV-*.json"):
         stale.unlink()
 
-    cases = generate()
+    cases = generate(registry)
     for c in cases:
         (out / c.index_row["file"]).write_text(
             json.dumps(c.bundle, indent=2), encoding="utf-8")
@@ -135,12 +139,13 @@ def using_dataset(data_dir: Path | str | None = None):
         settings.fhir_dir = previous
 
 
-def coverage_report() -> list[str]:
+def coverage_report(registry: dict[str, PolicySpec] | None = None) -> list[str]:
     """Per-policy axis and case counts — the "what was actually covered" table for
     the dissertation's evaluation-design section."""
     lines = []
-    for pid, policy in POLICIES.items():
-        specs = [s for p, s in all_specs() if p.policy_id == pid]
+    reg = registry or POLICIES
+    for pid, policy in reg.items():
+        specs = [s for p, s in all_specs(reg) if p.policy_id == pid]
         axes = ", ".join(f"{k}({len(v)})" for k, v in policy.axes.items())
         lines.append(f"{pid} [{policy.tag}] cpt={policy.cpt}  cases={len(specs)}")
         lines.append(f"    axes: {axes}")

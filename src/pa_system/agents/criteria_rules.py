@@ -365,6 +365,216 @@ def _ncd003_c4(ev: FhirEvidence, as_of: date) -> RuleOutcome:
 
 # Registry: (policy_id, criterion_no) -> rule. This is the digitized criteria
 # table — the only place policy thresholds live.
+# ===========================================================================
+# REAL CMS POLICY — LCD L37848, Lumbar Spinal Fusion (Palmetto GBA)
+# ---------------------------------------------------------------------------
+# Digitised from data/policies_real/raw/L37848.pdf (retrieved 2026-07-30,
+# rev. eff. 2023-01-01), not from memory. Every threshold below appears verbatim
+# in the source; the quote is given above the rule that encodes it.
+#
+# WHAT MAKES THESE DIFFERENT FROM THE SYNTHETIC RULES
+# The synthetic criteria were written to be machine-checkable, so each maps to one
+# measurement. Real indications do not: each of these four is an ALTERNATIVE route
+# to coverage (see policy_logic.POLICY_LOGIC["LCD-L37848"] — the policy says "A
+# patient must have at least 1 of the following"), and each carries its own
+# internal and/or structure that the rule must evaluate as a unit.
+#
+# That internal logic lives HERE rather than in the criterion tree because the
+# chunker keeps a criterion's sub-items inside its chunk — splitting them into
+# separate retrievable criteria would destroy the one-criterion-per-chunk property
+# the retrieval design depends on. So: the tree combines criteria, a rule evaluates
+# one criterion including its sub-structure.
+#
+# HONESTY: real indications lean on clinical judgement that structured FHIR fields
+# do not capture ("symptomatic", "clear radiographic evidence"). Where a rule
+# cannot decide from coded/numeric evidence it returns INDETERMINATE and PENDs for
+# human review rather than guessing — the same contract as the synthetic rules, and
+# it fires far more often here. That rate is a finding, not a defect.
+# ===========================================================================
+
+# The nine causes L37848 lists under indication 1, with the ICD-10 chapters that
+# encode them. Transcribed from: "instability due to any 1 of the following:
+# a. Congenital deformities, b. Trauma, c. Fractures, d. Chronic degenerative
+# conditions, e. Tumor, f. Infection, g. Erosive conditions, h. Space-occupying
+# lesions, or i. Iatrogenic causes".
+_L37848_INSTABILITY_CAUSES = {
+    "congenital": (["Q76", "Q67"], ["congenital"]),
+    "trauma": (["S32", "S33"], ["trauma", "traumatic"]),
+    "fracture": (["S22", "S32", "M48.5", "M80"], ["fracture"]),
+    "degenerative": (["M43", "M47", "M51"], ["degenerative", "spondylolisthesis",
+                                             "spondylosis"]),
+    "tumor": (["C41", "C79", "D16"], ["tumor", "tumour", "neoplasm", "metasta"]),
+    "infection": (["M46", "M49"], ["infection", "osteomyelitis", "discitis"]),
+    "erosive": (["M45", "M46.9"], ["erosive"]),
+    "space_occupying": (["D32", "D33"], ["space-occupying", "lesion"]),
+    "iatrogenic": (["M96"], ["iatrogenic", "post-surgical", "postsurgical"]),
+}
+
+
+def _l37848_c1(ev: FhirEvidence, as_of: date) -> RuleOutcome:
+    """Indication 1: "Radiographic or clinical evidence of instability due to any 1
+    of the following" (nine causes, a-i).
+
+    TWO parts, both required: evidence OF instability, and a qualifying CAUSE. The
+    causes are disjunctive among themselves — this is the "any 1 of" nested inside
+    the criterion, evaluated here rather than by the criterion tree.
+    """
+    instability = (ev.find_observation("instability")
+                   or ev.find_observation("flexion", "extension")
+                   or ev.find_observation("translation"))
+    matched: list[str] = []
+    used: list[EvidenceItem] = []
+    for cause, (prefixes, keywords) in _L37848_INSTABILITY_CAUSES.items():
+        hits = ev.conditions_matching(code_prefixes=prefixes, keywords=keywords)
+        if hits:
+            matched.append(cause)
+            used.append(hits[0])
+
+    if instability is None:
+        return _indeterminate(
+            ["radiographic or clinical evidence of spinal instability"],
+            "no instability finding documented", method="text")
+    used.insert(0, instability)
+    if not matched:
+        return _not_met("coded", C_CODED, used,
+                        "instability documented but no qualifying cause among the nine "
+                        "listed (congenital/trauma/fracture/degenerative/tumor/"
+                        "infection/erosive/space-occupying/iatrogenic)")
+    return _met("coded", C_CODED, used,
+                f"instability documented with qualifying cause(s): {', '.join(matched)}")
+
+
+def _l37848_c2(ev: FhirEvidence, as_of: date) -> RuleOutcome:
+    """Indication 2: "Symptomatic spinal deformity (in the absence of instability or
+    neural compression) which meets the following criteria:
+        Both of the first 2 criteria must be met:
+          a. Functional limitation in daily activities due to back pain ... and
+          b. Nonresponse to at least 1 year of non-operative treatment
+        Any 1 of these 3 criteria must be met:
+          c. Sagittal or coronal imbalance by at least 5 cm ...
+          d. Progression of deformity by at least 10 degrees, or
+          e. Scoliotic curvature of greater than 30 degrees"
+
+    An all_of over (a AND b) combined with an any_of over (c OR d OR e) — the
+    mixed-operator nesting that flat criterion evaluation cannot express.
+    """
+    functional = ev.find_observation("functional limitation")
+    nonop = ev.find_observation("non-operative treatment") or ev.find_observation(
+        "nonoperative treatment")
+    imbalance = ev.find_observation("imbalance")
+    progression = ev.find_observation("deformity progression")
+    curvature = ev.find_observation("cobb") or ev.find_observation("scoliotic curvature")
+
+    missing: list[str] = []
+    if functional is None:
+        missing.append("functional limitation in daily activities")
+    if nonop is None or nonop.numeric_value is None:
+        missing.append("duration of non-operative treatment (months)")
+    if missing:
+        return _indeterminate(missing, "deformity indication: mandatory sub-criteria "
+                                       "(a, b) not documented", method="numeric")
+
+    used = [functional, nonop]
+    # "at least 1 year" -> 12 months.
+    if nonop.numeric_value < 12:
+        return _not_met("numeric", C_NUMERIC, used,
+                        f"non-operative treatment {nonop.numeric_value:g} months < 12 "
+                        f"('at least 1 year') required")
+
+    # Any 1 of c/d/e. Thresholds verbatim: >= 5 cm, >= 10 degrees, > 30 degrees.
+    severity: list[str] = []
+    if imbalance is not None and imbalance.numeric_value is not None:
+        used.append(imbalance)
+        if imbalance.numeric_value >= 5:
+            severity.append(f"imbalance {imbalance.numeric_value:g} cm >= 5")
+    if progression is not None and progression.numeric_value is not None:
+        used.append(progression)
+        if progression.numeric_value >= 10:
+            severity.append(f"progression {progression.numeric_value:g} deg >= 10")
+    if curvature is not None and curvature.numeric_value is not None:
+        used.append(curvature)
+        if curvature.numeric_value > 30:
+            severity.append(f"curvature {curvature.numeric_value:g} deg > 30")
+
+    documented = [o for o in (imbalance, progression, curvature)
+                  if o is not None and o.numeric_value is not None]
+    if severity:
+        return _met("numeric", C_NUMERIC, used,
+                    "functional limitation + >= 1 year non-operative treatment, with "
+                    + "; ".join(severity))
+    if not documented:
+        return _indeterminate(
+            ["sagittal/coronal imbalance (cm), deformity progression (degrees), or "
+             "scoliotic curvature (degrees)"],
+            "deformity indication: none of the three severity measures documented",
+            method="numeric")
+    return _not_met("numeric", C_NUMERIC, used,
+                    "no severity measure reaches its threshold (imbalance >= 5 cm, "
+                    "progression >= 10 deg, or curvature > 30 deg)")
+
+
+def _l37848_c3(ev: FhirEvidence, as_of: date) -> RuleOutcome:
+    """Indication 3: "Revision surgery for pseudarthrosis following an initial spine
+    surgery if the following conditions are all met.
+        a. The patient had a period of reduced pain initially following surgery and
+        b. The time since the prior surgery has been at least 1 year and
+        c. There is clear radiographic evidence of pseudarthrosis and
+        d. The patient has exhausted available conservative treatment measures"
+
+    All four required — an internal all_of.
+    """
+    reduced_pain = ev.find_observation("post-operative pain reduction") or \
+        ev.find_observation("postoperative pain reduction")
+    since_surgery = ev.find_observation("months since prior spine surgery") or \
+        ev.find_observation("since prior surgery")
+    pseudarthrosis = (ev.find_observation("pseudarthrosis")
+                      or (ev.conditions_matching(keywords=["pseudarthrosis"]) or [None])[0])
+    conservative = ev.find_observation("conservative treatment")
+
+    missing: list[str] = []
+    if reduced_pain is None:
+        missing.append("period of reduced pain following the initial surgery")
+    if since_surgery is None or since_surgery.numeric_value is None:
+        missing.append("time since prior spine surgery (months)")
+    if pseudarthrosis is None:
+        missing.append("radiographic evidence of pseudarthrosis")
+    if conservative is None:
+        missing.append("record of conservative treatment measures tried")
+    if missing:
+        return _indeterminate(missing, "pseudarthrosis revision: required conditions "
+                                       "not all documented", method="numeric")
+
+    used = [reduced_pain, since_surgery, pseudarthrosis, conservative]
+    if since_surgery.numeric_value < 12:
+        return _not_met("numeric", C_NUMERIC, used,
+                        f"{since_surgery.numeric_value:g} months since prior surgery "
+                        f"< 12 ('at least 1 year') required")
+    return _met("numeric", C_NUMERIC, used,
+                "reduced-pain interval, >= 1 year since prior surgery, radiographic "
+                "pseudarthrosis, and conservative measures exhausted")
+
+
+def _l37848_c4(ev: FhirEvidence, as_of: date) -> RuleOutcome:
+    """Indication 4: "Symptomatic compression of neural elements for which disc
+    excision is necessary for decompression." """
+    compression = (ev.find_observation("neural compression")
+                   or ev.find_observation("nerve root compression")
+                   or (ev.conditions_matching(
+                       code_prefixes=["M48.06", "M51.1", "G55"],
+                       keywords=["compression", "stenosis", "radiculopathy"]) or [None])[0])
+    if compression is None:
+        return _indeterminate(["symptomatic compression of neural elements"],
+                              "no neural compression documented", method="coded")
+    text = (compression.value or compression.label or "").lower()
+    # "Symptomatic" is load-bearing: the policy does not cover incidental findings.
+    if "asymptomatic" in text or "incidental" in text:
+        return _not_met("text", C_TEXT, [compression],
+                        "neural compression documented as asymptomatic/incidental; the "
+                        "indication requires SYMPTOMATIC compression")
+    return _met("coded", C_CODED, [compression],
+                "symptomatic compression of neural elements documented")
+
+
 RuleFn = Callable[[FhirEvidence, date], RuleOutcome]
 
 RULES: dict[tuple[str, int], RuleFn] = {
@@ -375,6 +585,18 @@ RULES: dict[tuple[str, int], RuleFn] = {
     ("LCD-PA-002", 1): _lcd002_c1,
     ("LCD-PA-002", 2): _lcd002_c2,
     ("LCD-PA-002", 3): _lcd002_c3,
+    # --- REAL CMS: LCD L37848, Lumbar Spinal Fusion ---
+    # Four ALTERNATIVE indications. The registry is keyed by (policy_id,
+    # criterion_no), which is safe here because L37848's numbering is unique —
+    # unlike L33822 and NCD 220.2, whose subsections restart at 1 and would collide
+    # in this dict exactly as they collided in the verdict map (see
+    # core/criteria_logic.collapse_duplicate_numbers). Those two are deliberately
+    # NOT registered until sub-policy scoping exists.
+    ("LCD-L37848", 1): _l37848_c1,
+    ("LCD-L37848", 2): _l37848_c2,
+    ("LCD-L37848", 3): _l37848_c3,
+    ("LCD-L37848", 4): _l37848_c4,
+
     ("NCD-PA-003", 1): _ncd003_c1,
     ("NCD-PA-003", 2): _ncd003_c2,
     ("NCD-PA-003", 3): _ncd003_c3,
