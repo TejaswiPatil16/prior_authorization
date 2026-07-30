@@ -1,0 +1,53 @@
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "id": "ev002",
+        "name": "Synthetic Eval",
+        "birthDate": "1970-01-01"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "code": {
+          "coding": [
+            {
+              "system": "ICD-10",
+              "code": "M54.5",
+              "display": "Low back pain"
+            }
+          ]
+        },
+        "onsetDateTime": "2026-05-01"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "Neurological exam"
+        },
+        "valueQuantity": {
+          "value": "left L5 motor weakness 4/5, decreased sensation"
+        },
+        "effectiveDateTime": "2026-06-01"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "Conservative therapy duration weeks"
+        },
+        "valueQuantity": {
+          "value": 2,
+          "unit": "weeks"
+        }
+      }
+    }
+  ]
+}

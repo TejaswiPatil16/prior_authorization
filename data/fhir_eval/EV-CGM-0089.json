@@ -1,0 +1,60 @@
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "id": "ev003",
+        "name": "Synthetic Eval",
+        "birthDate": "1970-01-01"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "code": {
+          "coding": [
+            {
+              "system": "ICD-10",
+              "code": "E10.9",
+              "display": "Type 1 diabetes mellitus"
+            }
+          ]
+        },
+        "onsetDateTime": "2024-01-01"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "medicationCodeableConcept": {
+          "text": "Insulin pump therapy"
+        },
+        "status": "active"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "Fingerstick tests per day"
+        },
+        "valueQuantity": {
+          "value": 2,
+          "unit": "count"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Encounter",
+        "class": "in-person",
+        "status": "finished",
+        "period": {
+          "start": "2026-01-01"
+        }
+      }
+    }
+  ]
+}

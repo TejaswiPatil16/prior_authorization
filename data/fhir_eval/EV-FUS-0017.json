@@ -1,0 +1,65 @@
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "id": "ev001",
+        "name": "Synthetic Eval",
+        "birthDate": "1970-01-01"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "code": {
+          "coding": [
+            {
+              "system": "ICD-10",
+              "code": "M43.16",
+              "display": "Spondylolisthesis, lumbar region"
+            }
+          ]
+        },
+        "onsetDateTime": "2025-11-01"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "MRI lumbar spine"
+        },
+        "valueQuantity": {
+          "value": "spondylolisthesis L4-L5 correlating with symptoms"
+        },
+        "effectiveDateTime": "2026-05-01"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "Conservative therapy duration months"
+        },
+        "valueQuantity": {
+          "value": 7,
+          "unit": "months"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "Oswestry Disability Index"
+        },
+        "valueQuantity": {
+          "value": 58,
+          "unit": "percent"
+        }
+      }
+    }
+  ]
+}

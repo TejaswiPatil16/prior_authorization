@@ -1,0 +1,27 @@
+{
+  "n": 20,
+  "seed": 4242,
+  "strategy": "stratified",
+  "case_ids": [
+    "EV-CGM-0013",
+    "EV-CGM-0044",
+    "EV-CGM-0053",
+    "EV-CGM-0060",
+    "EV-CGM-0076",
+    "EV-CGM-0078",
+    "EV-FUS-0003",
+    "EV-FUS-0007",
+    "EV-FUS-0008",
+    "EV-FUS-0018",
+    "EV-FUS-0025",
+    "EV-FUS-0034",
+    "EV-FUS-0042",
+    "EV-FUS-0069",
+    "EV-FUS-0089",
+    "EV-FUS-0102",
+    "EV-FUS-0133",
+    "EV-MRI-0008",
+    "EV-MRI-0017",
+    "EV-MRI-0020"
+  ]
+}

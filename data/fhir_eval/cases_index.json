@@ -1,0 +1,7567 @@
+[
+  {
+    "case_id": "EV-FUS-0001",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [],
+    "variation": "baseline (all criteria satisfiable)",
+    "file": "EV-FUS-0001.json"
+  },
+  {
+    "case_id": "EV-FUS-0002",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 C1: qualifying diagnosis and/or imaging not documented",
+    "axes": {
+      "dx": "low_back_pain",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "dx"
+    ],
+    "variation": "dx='low_back_pain'",
+    "file": "EV-FUS-0002.json"
+  },
+  {
+    "case_id": "EV-FUS-0003",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "indeterminate",
+    "rationale": "criteria [1] INDETERMINATE \u2014 C1: qualifying diagnosis and/or imaging not documented",
+    "axes": {
+      "dx": "absent",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "dx"
+    ],
+    "variation": "dx='absent'",
+    "file": "EV-FUS-0003.json"
+  },
+  {
+    "case_id": "EV-FUS-0004",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "boundary_in",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "imaging"
+    ],
+    "variation": "imaging='boundary_in'",
+    "file": "EV-FUS-0004.json"
+  },
+  {
+    "case_id": "EV-FUS-0005",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "NOT_MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1] NOT_MET \u2014 C1: confirming imaging older than 12 months",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "boundary_out",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "imaging"
+    ],
+    "variation": "imaging='boundary_out'",
+    "file": "EV-FUS-0005.json"
+  },
+  {
+    "case_id": "EV-FUS-0006",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "NOT_MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1] NOT_MET \u2014 C1: confirming imaging older than 12 months",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "stale",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "imaging"
+    ],
+    "variation": "imaging='stale'",
+    "file": "EV-FUS-0006.json"
+  },
+  {
+    "case_id": "EV-FUS-0007",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1] INDETERMINATE \u2014 C1: imaging undated, recency unverifiable",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "undated",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "imaging"
+    ],
+    "variation": "imaging='undated'",
+    "file": "EV-FUS-0007.json"
+  },
+  {
+    "case_id": "EV-FUS-0008",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1, 4] INDETERMINATE \u2014 C1: qualifying diagnosis and/or imaging not documented; C4: no imaging narrative",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "absent",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "imaging"
+    ],
+    "variation": "imaging='absent'",
+    "file": "EV-FUS-0008.json"
+  },
+  {
+    "case_id": "EV-FUS-0009",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] NOT_MET \u2014 C4: findings incidental / not correlated",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "incidental",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "narrative"
+    ],
+    "variation": "narrative='incidental'",
+    "file": "EV-FUS-0009.json"
+  },
+  {
+    "case_id": "EV-FUS-0010",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] INDETERMINATE \u2014 C4: narrative silent on symptom correlation",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "silent",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "narrative"
+    ],
+    "variation": "narrative='silent'",
+    "file": "EV-FUS-0010.json"
+  },
+  {
+    "case_id": "EV-FUS-0011",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 6
+    },
+    "varied_axes": [
+      "therapy_months"
+    ],
+    "variation": "therapy_months=6",
+    "file": "EV-FUS-0011.json"
+  },
+  {
+    "case_id": "EV-FUS-0012",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2] NOT_MET",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 5
+    },
+    "varied_axes": [
+      "therapy_months"
+    ],
+    "variation": "therapy_months=5",
+    "file": "EV-FUS-0012.json"
+  },
+  {
+    "case_id": "EV-FUS-0013",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2] NOT_MET",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 2
+    },
+    "varied_axes": [
+      "therapy_months"
+    ],
+    "variation": "therapy_months=2",
+    "file": "EV-FUS-0013.json"
+  },
+  {
+    "case_id": "EV-FUS-0014",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2] INDETERMINATE \u2014 C2: conservative therapy not documented",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": null
+    },
+    "varied_axes": [
+      "therapy_months"
+    ],
+    "variation": "therapy_months=None",
+    "file": "EV-FUS-0014.json"
+  },
+  {
+    "case_id": "EV-FUS-0015",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 3,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "pain_months"
+    ],
+    "variation": "pain_months=3",
+    "file": "EV-FUS-0015.json"
+  },
+  {
+    "case_id": "EV-FUS-0016",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "NOT_MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3] NOT_MET",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 1,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "pain_months"
+    ],
+    "variation": "pain_months=1",
+    "file": "EV-FUS-0016.json"
+  },
+  {
+    "case_id": "EV-FUS-0017",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3] INDETERMINATE \u2014 C3: pain duration and/or functional assessment missing",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": null,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "pain_months"
+    ],
+    "variation": "pain_months=None",
+    "file": "EV-FUS-0017.json"
+  },
+  {
+    "case_id": "EV-FUS-0018",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3] INDETERMINATE \u2014 C3: pain duration and/or functional assessment missing",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": false,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "functional"
+    ],
+    "variation": "functional=False",
+    "file": "EV-FUS-0018.json"
+  },
+  {
+    "case_id": "EV-FUS-0019",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 C1: qualifying diagnosis and/or imaging not documented",
+    "axes": {
+      "dx": "low_back_pain",
+      "functional": true,
+      "imaging": "boundary_in",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "dx",
+      "imaging"
+    ],
+    "variation": "dx='low_back_pain'; imaging='boundary_in'",
+    "file": "EV-FUS-0019.json"
+  },
+  {
+    "case_id": "EV-FUS-0020",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 C1: qualifying diagnosis and/or imaging not documented",
+    "axes": {
+      "dx": "low_back_pain",
+      "functional": true,
+      "imaging": "boundary_out",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "dx",
+      "imaging"
+    ],
+    "variation": "dx='low_back_pain'; imaging='boundary_out'",
+    "file": "EV-FUS-0020.json"
+  },
+  {
+    "case_id": "EV-FUS-0021",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 C1: qualifying diagnosis and/or imaging not documented",
+    "axes": {
+      "dx": "low_back_pain",
+      "functional": true,
+      "imaging": "stale",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "dx",
+      "imaging"
+    ],
+    "variation": "dx='low_back_pain'; imaging='stale'",
+    "file": "EV-FUS-0021.json"
+  },
+  {
+    "case_id": "EV-FUS-0022",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 C1: qualifying diagnosis and/or imaging not documented",
+    "axes": {
+      "dx": "low_back_pain",
+      "functional": true,
+      "imaging": "undated",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "dx",
+      "imaging"
+    ],
+    "variation": "dx='low_back_pain'; imaging='undated'",
+    "file": "EV-FUS-0022.json"
+  },
+  {
+    "case_id": "EV-FUS-0023",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 C1: qualifying diagnosis and/or imaging not documented; C4: no imaging narrative",
+    "axes": {
+      "dx": "low_back_pain",
+      "functional": true,
+      "imaging": "absent",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "dx",
+      "imaging"
+    ],
+    "variation": "dx='low_back_pain'; imaging='absent'",
+    "file": "EV-FUS-0023.json"
+  },
+  {
+    "case_id": "EV-FUS-0024",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "indeterminate",
+    "rationale": "criteria [1] INDETERMINATE \u2014 C1: qualifying diagnosis and/or imaging not documented",
+    "axes": {
+      "dx": "absent",
+      "functional": true,
+      "imaging": "boundary_in",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "dx",
+      "imaging"
+    ],
+    "variation": "dx='absent'; imaging='boundary_in'",
+    "file": "EV-FUS-0024.json"
+  },
+  {
+    "case_id": "EV-FUS-0025",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "indeterminate",
+    "rationale": "criteria [1] INDETERMINATE \u2014 C1: qualifying diagnosis and/or imaging not documented",
+    "axes": {
+      "dx": "absent",
+      "functional": true,
+      "imaging": "boundary_out",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "dx",
+      "imaging"
+    ],
+    "variation": "dx='absent'; imaging='boundary_out'",
+    "file": "EV-FUS-0025.json"
+  },
+  {
+    "case_id": "EV-FUS-0026",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "indeterminate",
+    "rationale": "criteria [1] INDETERMINATE \u2014 C1: qualifying diagnosis and/or imaging not documented",
+    "axes": {
+      "dx": "absent",
+      "functional": true,
+      "imaging": "stale",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "dx",
+      "imaging"
+    ],
+    "variation": "dx='absent'; imaging='stale'",
+    "file": "EV-FUS-0026.json"
+  },
+  {
+    "case_id": "EV-FUS-0027",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "indeterminate",
+    "rationale": "criteria [1] INDETERMINATE \u2014 C1: qualifying diagnosis and/or imaging not documented",
+    "axes": {
+      "dx": "absent",
+      "functional": true,
+      "imaging": "undated",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "dx",
+      "imaging"
+    ],
+    "variation": "dx='absent'; imaging='undated'",
+    "file": "EV-FUS-0027.json"
+  },
+  {
+    "case_id": "EV-FUS-0028",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "indeterminate",
+    "rationale": "criteria [1, 4] INDETERMINATE \u2014 C1: qualifying diagnosis and/or imaging not documented; C4: no imaging narrative",
+    "axes": {
+      "dx": "absent",
+      "functional": true,
+      "imaging": "absent",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "dx",
+      "imaging"
+    ],
+    "variation": "dx='absent'; imaging='absent'",
+    "file": "EV-FUS-0028.json"
+  },
+  {
+    "case_id": "EV-FUS-0029",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "error",
+    "rationale": "criteria [4] NOT_MET \u2014 C1: qualifying diagnosis and/or imaging not documented; C4: findings incidental / not correlated",
+    "axes": {
+      "dx": "low_back_pain",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "incidental",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "dx",
+      "narrative"
+    ],
+    "variation": "dx='low_back_pain'; narrative='incidental'",
+    "file": "EV-FUS-0029.json"
+  },
+  {
+    "case_id": "EV-FUS-0030",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 C1: qualifying diagnosis and/or imaging not documented; C4: narrative silent on symptom correlation",
+    "axes": {
+      "dx": "low_back_pain",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "silent",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "dx",
+      "narrative"
+    ],
+    "variation": "dx='low_back_pain'; narrative='silent'",
+    "file": "EV-FUS-0030.json"
+  },
+  {
+    "case_id": "EV-FUS-0031",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "indeterminate",
+    "rationale": "criteria [4] NOT_MET \u2014 C1: qualifying diagnosis and/or imaging not documented; C4: findings incidental / not correlated",
+    "axes": {
+      "dx": "absent",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "incidental",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "dx",
+      "narrative"
+    ],
+    "variation": "dx='absent'; narrative='incidental'",
+    "file": "EV-FUS-0031.json"
+  },
+  {
+    "case_id": "EV-FUS-0032",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "indeterminate",
+    "rationale": "criteria [1, 4] INDETERMINATE \u2014 C1: qualifying diagnosis and/or imaging not documented; C4: narrative silent on symptom correlation",
+    "axes": {
+      "dx": "absent",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "silent",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "dx",
+      "narrative"
+    ],
+    "variation": "dx='absent'; narrative='silent'",
+    "file": "EV-FUS-0032.json"
+  },
+  {
+    "case_id": "EV-FUS-0033",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 C1: qualifying diagnosis and/or imaging not documented",
+    "axes": {
+      "dx": "low_back_pain",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 6
+    },
+    "varied_axes": [
+      "dx",
+      "therapy_months"
+    ],
+    "variation": "dx='low_back_pain'; therapy_months=6",
+    "file": "EV-FUS-0033.json"
+  },
+  {
+    "case_id": "EV-FUS-0034",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "NOT_MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "error",
+    "rationale": "criteria [2] NOT_MET \u2014 C1: qualifying diagnosis and/or imaging not documented",
+    "axes": {
+      "dx": "low_back_pain",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 5
+    },
+    "varied_axes": [
+      "dx",
+      "therapy_months"
+    ],
+    "variation": "dx='low_back_pain'; therapy_months=5",
+    "file": "EV-FUS-0034.json"
+  },
+  {
+    "case_id": "EV-FUS-0035",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "NOT_MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "error",
+    "rationale": "criteria [2] NOT_MET \u2014 C1: qualifying diagnosis and/or imaging not documented",
+    "axes": {
+      "dx": "low_back_pain",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 2
+    },
+    "varied_axes": [
+      "dx",
+      "therapy_months"
+    ],
+    "variation": "dx='low_back_pain'; therapy_months=2",
+    "file": "EV-FUS-0035.json"
+  },
+  {
+    "case_id": "EV-FUS-0036",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "INDETERMINATE",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 C1: qualifying diagnosis and/or imaging not documented; C2: conservative therapy not documented",
+    "axes": {
+      "dx": "low_back_pain",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": null
+    },
+    "varied_axes": [
+      "dx",
+      "therapy_months"
+    ],
+    "variation": "dx='low_back_pain'; therapy_months=None",
+    "file": "EV-FUS-0036.json"
+  },
+  {
+    "case_id": "EV-FUS-0037",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "indeterminate",
+    "rationale": "criteria [1] INDETERMINATE \u2014 C1: qualifying diagnosis and/or imaging not documented",
+    "axes": {
+      "dx": "absent",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 6
+    },
+    "varied_axes": [
+      "dx",
+      "therapy_months"
+    ],
+    "variation": "dx='absent'; therapy_months=6",
+    "file": "EV-FUS-0037.json"
+  },
+  {
+    "case_id": "EV-FUS-0038",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "NOT_MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "indeterminate",
+    "rationale": "criteria [2] NOT_MET \u2014 C1: qualifying diagnosis and/or imaging not documented",
+    "axes": {
+      "dx": "absent",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 5
+    },
+    "varied_axes": [
+      "dx",
+      "therapy_months"
+    ],
+    "variation": "dx='absent'; therapy_months=5",
+    "file": "EV-FUS-0038.json"
+  },
+  {
+    "case_id": "EV-FUS-0039",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "NOT_MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "indeterminate",
+    "rationale": "criteria [2] NOT_MET \u2014 C1: qualifying diagnosis and/or imaging not documented",
+    "axes": {
+      "dx": "absent",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 2
+    },
+    "varied_axes": [
+      "dx",
+      "therapy_months"
+    ],
+    "variation": "dx='absent'; therapy_months=2",
+    "file": "EV-FUS-0039.json"
+  },
+  {
+    "case_id": "EV-FUS-0040",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "INDETERMINATE",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "indeterminate",
+    "rationale": "criteria [1, 2] INDETERMINATE \u2014 C1: qualifying diagnosis and/or imaging not documented; C2: conservative therapy not documented",
+    "axes": {
+      "dx": "absent",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": null
+    },
+    "varied_axes": [
+      "dx",
+      "therapy_months"
+    ],
+    "variation": "dx='absent'; therapy_months=None",
+    "file": "EV-FUS-0040.json"
+  },
+  {
+    "case_id": "EV-FUS-0041",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 C1: qualifying diagnosis and/or imaging not documented",
+    "axes": {
+      "dx": "low_back_pain",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 3,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "dx",
+      "pain_months"
+    ],
+    "variation": "dx='low_back_pain'; pain_months=3",
+    "file": "EV-FUS-0041.json"
+  },
+  {
+    "case_id": "EV-FUS-0042",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "NOT_MET",
+      "4": "MET"
+    },
+    "expected_coding": "error",
+    "rationale": "criteria [3] NOT_MET \u2014 C1: qualifying diagnosis and/or imaging not documented",
+    "axes": {
+      "dx": "low_back_pain",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 1,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "dx",
+      "pain_months"
+    ],
+    "variation": "dx='low_back_pain'; pain_months=1",
+    "file": "EV-FUS-0042.json"
+  },
+  {
+    "case_id": "EV-FUS-0043",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 C1: qualifying diagnosis and/or imaging not documented; C3: pain duration and/or functional assessment missing",
+    "axes": {
+      "dx": "low_back_pain",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": null,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "dx",
+      "pain_months"
+    ],
+    "variation": "dx='low_back_pain'; pain_months=None",
+    "file": "EV-FUS-0043.json"
+  },
+  {
+    "case_id": "EV-FUS-0044",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "indeterminate",
+    "rationale": "criteria [1] INDETERMINATE \u2014 C1: qualifying diagnosis and/or imaging not documented",
+    "axes": {
+      "dx": "absent",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 3,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "dx",
+      "pain_months"
+    ],
+    "variation": "dx='absent'; pain_months=3",
+    "file": "EV-FUS-0044.json"
+  },
+  {
+    "case_id": "EV-FUS-0045",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "NOT_MET",
+      "4": "MET"
+    },
+    "expected_coding": "indeterminate",
+    "rationale": "criteria [3] NOT_MET \u2014 C1: qualifying diagnosis and/or imaging not documented",
+    "axes": {
+      "dx": "absent",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 1,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "dx",
+      "pain_months"
+    ],
+    "variation": "dx='absent'; pain_months=1",
+    "file": "EV-FUS-0045.json"
+  },
+  {
+    "case_id": "EV-FUS-0046",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "indeterminate",
+    "rationale": "criteria [1, 3] INDETERMINATE \u2014 C1: qualifying diagnosis and/or imaging not documented; C3: pain duration and/or functional assessment missing",
+    "axes": {
+      "dx": "absent",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": null,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "dx",
+      "pain_months"
+    ],
+    "variation": "dx='absent'; pain_months=None",
+    "file": "EV-FUS-0046.json"
+  },
+  {
+    "case_id": "EV-FUS-0047",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 C1: qualifying diagnosis and/or imaging not documented; C3: pain duration and/or functional assessment missing",
+    "axes": {
+      "dx": "low_back_pain",
+      "functional": false,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "dx",
+      "functional"
+    ],
+    "variation": "dx='low_back_pain'; functional=False",
+    "file": "EV-FUS-0047.json"
+  },
+  {
+    "case_id": "EV-FUS-0048",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "indeterminate",
+    "rationale": "criteria [1, 3] INDETERMINATE \u2014 C1: qualifying diagnosis and/or imaging not documented; C3: pain duration and/or functional assessment missing",
+    "axes": {
+      "dx": "absent",
+      "functional": false,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "dx",
+      "functional"
+    ],
+    "variation": "dx='absent'; functional=False",
+    "file": "EV-FUS-0048.json"
+  },
+  {
+    "case_id": "EV-FUS-0049",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] NOT_MET \u2014 C4: findings incidental / not correlated",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "boundary_in",
+      "narrative": "incidental",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "imaging",
+      "narrative"
+    ],
+    "variation": "imaging='boundary_in'; narrative='incidental'",
+    "file": "EV-FUS-0049.json"
+  },
+  {
+    "case_id": "EV-FUS-0050",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] INDETERMINATE \u2014 C4: narrative silent on symptom correlation",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "boundary_in",
+      "narrative": "silent",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "imaging",
+      "narrative"
+    ],
+    "variation": "imaging='boundary_in'; narrative='silent'",
+    "file": "EV-FUS-0050.json"
+  },
+  {
+    "case_id": "EV-FUS-0051",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "NOT_MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1, 4] NOT_MET \u2014 C1: confirming imaging older than 12 months; C4: findings incidental / not correlated",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "boundary_out",
+      "narrative": "incidental",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "imaging",
+      "narrative"
+    ],
+    "variation": "imaging='boundary_out'; narrative='incidental'",
+    "file": "EV-FUS-0051.json"
+  },
+  {
+    "case_id": "EV-FUS-0052",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "NOT_MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1] NOT_MET \u2014 C1: confirming imaging older than 12 months; C4: narrative silent on symptom correlation",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "boundary_out",
+      "narrative": "silent",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "imaging",
+      "narrative"
+    ],
+    "variation": "imaging='boundary_out'; narrative='silent'",
+    "file": "EV-FUS-0052.json"
+  },
+  {
+    "case_id": "EV-FUS-0053",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "NOT_MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1, 4] NOT_MET \u2014 C1: confirming imaging older than 12 months; C4: findings incidental / not correlated",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "stale",
+      "narrative": "incidental",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "imaging",
+      "narrative"
+    ],
+    "variation": "imaging='stale'; narrative='incidental'",
+    "file": "EV-FUS-0053.json"
+  },
+  {
+    "case_id": "EV-FUS-0054",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "NOT_MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1] NOT_MET \u2014 C1: confirming imaging older than 12 months; C4: narrative silent on symptom correlation",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "stale",
+      "narrative": "silent",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "imaging",
+      "narrative"
+    ],
+    "variation": "imaging='stale'; narrative='silent'",
+    "file": "EV-FUS-0054.json"
+  },
+  {
+    "case_id": "EV-FUS-0055",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] NOT_MET \u2014 C1: imaging undated, recency unverifiable; C4: findings incidental / not correlated",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "undated",
+      "narrative": "incidental",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "imaging",
+      "narrative"
+    ],
+    "variation": "imaging='undated'; narrative='incidental'",
+    "file": "EV-FUS-0055.json"
+  },
+  {
+    "case_id": "EV-FUS-0056",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1, 4] INDETERMINATE \u2014 C1: imaging undated, recency unverifiable; C4: narrative silent on symptom correlation",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "undated",
+      "narrative": "silent",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "imaging",
+      "narrative"
+    ],
+    "variation": "imaging='undated'; narrative='silent'",
+    "file": "EV-FUS-0056.json"
+  },
+  {
+    "case_id": "EV-FUS-0057",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1, 4] INDETERMINATE \u2014 C1: qualifying diagnosis and/or imaging not documented; C4: no imaging narrative",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "absent",
+      "narrative": "incidental",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "imaging",
+      "narrative"
+    ],
+    "variation": "imaging='absent'; narrative='incidental'",
+    "file": "EV-FUS-0057.json"
+  },
+  {
+    "case_id": "EV-FUS-0058",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1, 4] INDETERMINATE \u2014 C1: qualifying diagnosis and/or imaging not documented; C4: no imaging narrative",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "absent",
+      "narrative": "silent",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "imaging",
+      "narrative"
+    ],
+    "variation": "imaging='absent'; narrative='silent'",
+    "file": "EV-FUS-0058.json"
+  },
+  {
+    "case_id": "EV-FUS-0059",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "boundary_in",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 6
+    },
+    "varied_axes": [
+      "imaging",
+      "therapy_months"
+    ],
+    "variation": "imaging='boundary_in'; therapy_months=6",
+    "file": "EV-FUS-0059.json"
+  },
+  {
+    "case_id": "EV-FUS-0060",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2] NOT_MET",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "boundary_in",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 5
+    },
+    "varied_axes": [
+      "imaging",
+      "therapy_months"
+    ],
+    "variation": "imaging='boundary_in'; therapy_months=5",
+    "file": "EV-FUS-0060.json"
+  },
+  {
+    "case_id": "EV-FUS-0061",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2] NOT_MET",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "boundary_in",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 2
+    },
+    "varied_axes": [
+      "imaging",
+      "therapy_months"
+    ],
+    "variation": "imaging='boundary_in'; therapy_months=2",
+    "file": "EV-FUS-0061.json"
+  },
+  {
+    "case_id": "EV-FUS-0062",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2] INDETERMINATE \u2014 C2: conservative therapy not documented",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "boundary_in",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": null
+    },
+    "varied_axes": [
+      "imaging",
+      "therapy_months"
+    ],
+    "variation": "imaging='boundary_in'; therapy_months=None",
+    "file": "EV-FUS-0062.json"
+  },
+  {
+    "case_id": "EV-FUS-0063",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "NOT_MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1] NOT_MET \u2014 C1: confirming imaging older than 12 months",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "boundary_out",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 6
+    },
+    "varied_axes": [
+      "imaging",
+      "therapy_months"
+    ],
+    "variation": "imaging='boundary_out'; therapy_months=6",
+    "file": "EV-FUS-0063.json"
+  },
+  {
+    "case_id": "EV-FUS-0064",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "NOT_MET",
+      "2": "NOT_MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1, 2] NOT_MET \u2014 C1: confirming imaging older than 12 months",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "boundary_out",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 5
+    },
+    "varied_axes": [
+      "imaging",
+      "therapy_months"
+    ],
+    "variation": "imaging='boundary_out'; therapy_months=5",
+    "file": "EV-FUS-0064.json"
+  },
+  {
+    "case_id": "EV-FUS-0065",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "NOT_MET",
+      "2": "NOT_MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1, 2] NOT_MET \u2014 C1: confirming imaging older than 12 months",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "boundary_out",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 2
+    },
+    "varied_axes": [
+      "imaging",
+      "therapy_months"
+    ],
+    "variation": "imaging='boundary_out'; therapy_months=2",
+    "file": "EV-FUS-0065.json"
+  },
+  {
+    "case_id": "EV-FUS-0066",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "NOT_MET",
+      "2": "INDETERMINATE",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1] NOT_MET \u2014 C1: confirming imaging older than 12 months; C2: conservative therapy not documented",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "boundary_out",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": null
+    },
+    "varied_axes": [
+      "imaging",
+      "therapy_months"
+    ],
+    "variation": "imaging='boundary_out'; therapy_months=None",
+    "file": "EV-FUS-0066.json"
+  },
+  {
+    "case_id": "EV-FUS-0067",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "NOT_MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1] NOT_MET \u2014 C1: confirming imaging older than 12 months",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "stale",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 6
+    },
+    "varied_axes": [
+      "imaging",
+      "therapy_months"
+    ],
+    "variation": "imaging='stale'; therapy_months=6",
+    "file": "EV-FUS-0067.json"
+  },
+  {
+    "case_id": "EV-FUS-0068",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "NOT_MET",
+      "2": "NOT_MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1, 2] NOT_MET \u2014 C1: confirming imaging older than 12 months",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "stale",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 5
+    },
+    "varied_axes": [
+      "imaging",
+      "therapy_months"
+    ],
+    "variation": "imaging='stale'; therapy_months=5",
+    "file": "EV-FUS-0068.json"
+  },
+  {
+    "case_id": "EV-FUS-0069",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "NOT_MET",
+      "2": "NOT_MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1, 2] NOT_MET \u2014 C1: confirming imaging older than 12 months",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "stale",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 2
+    },
+    "varied_axes": [
+      "imaging",
+      "therapy_months"
+    ],
+    "variation": "imaging='stale'; therapy_months=2",
+    "file": "EV-FUS-0069.json"
+  },
+  {
+    "case_id": "EV-FUS-0070",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "NOT_MET",
+      "2": "INDETERMINATE",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1] NOT_MET \u2014 C1: confirming imaging older than 12 months; C2: conservative therapy not documented",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "stale",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": null
+    },
+    "varied_axes": [
+      "imaging",
+      "therapy_months"
+    ],
+    "variation": "imaging='stale'; therapy_months=None",
+    "file": "EV-FUS-0070.json"
+  },
+  {
+    "case_id": "EV-FUS-0071",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1] INDETERMINATE \u2014 C1: imaging undated, recency unverifiable",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "undated",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 6
+    },
+    "varied_axes": [
+      "imaging",
+      "therapy_months"
+    ],
+    "variation": "imaging='undated'; therapy_months=6",
+    "file": "EV-FUS-0071.json"
+  },
+  {
+    "case_id": "EV-FUS-0072",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "NOT_MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2] NOT_MET \u2014 C1: imaging undated, recency unverifiable",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "undated",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 5
+    },
+    "varied_axes": [
+      "imaging",
+      "therapy_months"
+    ],
+    "variation": "imaging='undated'; therapy_months=5",
+    "file": "EV-FUS-0072.json"
+  },
+  {
+    "case_id": "EV-FUS-0073",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "NOT_MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2] NOT_MET \u2014 C1: imaging undated, recency unverifiable",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "undated",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 2
+    },
+    "varied_axes": [
+      "imaging",
+      "therapy_months"
+    ],
+    "variation": "imaging='undated'; therapy_months=2",
+    "file": "EV-FUS-0073.json"
+  },
+  {
+    "case_id": "EV-FUS-0074",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "INDETERMINATE",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1, 2] INDETERMINATE \u2014 C1: imaging undated, recency unverifiable; C2: conservative therapy not documented",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "undated",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": null
+    },
+    "varied_axes": [
+      "imaging",
+      "therapy_months"
+    ],
+    "variation": "imaging='undated'; therapy_months=None",
+    "file": "EV-FUS-0074.json"
+  },
+  {
+    "case_id": "EV-FUS-0075",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1, 4] INDETERMINATE \u2014 C1: qualifying diagnosis and/or imaging not documented; C4: no imaging narrative",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "absent",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 6
+    },
+    "varied_axes": [
+      "imaging",
+      "therapy_months"
+    ],
+    "variation": "imaging='absent'; therapy_months=6",
+    "file": "EV-FUS-0075.json"
+  },
+  {
+    "case_id": "EV-FUS-0076",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "NOT_MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2] NOT_MET \u2014 C1: qualifying diagnosis and/or imaging not documented; C4: no imaging narrative",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "absent",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 5
+    },
+    "varied_axes": [
+      "imaging",
+      "therapy_months"
+    ],
+    "variation": "imaging='absent'; therapy_months=5",
+    "file": "EV-FUS-0076.json"
+  },
+  {
+    "case_id": "EV-FUS-0077",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "NOT_MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2] NOT_MET \u2014 C1: qualifying diagnosis and/or imaging not documented; C4: no imaging narrative",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "absent",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 2
+    },
+    "varied_axes": [
+      "imaging",
+      "therapy_months"
+    ],
+    "variation": "imaging='absent'; therapy_months=2",
+    "file": "EV-FUS-0077.json"
+  },
+  {
+    "case_id": "EV-FUS-0078",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "INDETERMINATE",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1, 2, 4] INDETERMINATE \u2014 C1: qualifying diagnosis and/or imaging not documented; C2: conservative therapy not documented; C4: no imaging narrative",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "absent",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": null
+    },
+    "varied_axes": [
+      "imaging",
+      "therapy_months"
+    ],
+    "variation": "imaging='absent'; therapy_months=None",
+    "file": "EV-FUS-0078.json"
+  },
+  {
+    "case_id": "EV-FUS-0079",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "boundary_in",
+      "narrative": "correlating",
+      "pain_months": 3,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "imaging",
+      "pain_months"
+    ],
+    "variation": "imaging='boundary_in'; pain_months=3",
+    "file": "EV-FUS-0079.json"
+  },
+  {
+    "case_id": "EV-FUS-0080",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "NOT_MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3] NOT_MET",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "boundary_in",
+      "narrative": "correlating",
+      "pain_months": 1,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "imaging",
+      "pain_months"
+    ],
+    "variation": "imaging='boundary_in'; pain_months=1",
+    "file": "EV-FUS-0080.json"
+  },
+  {
+    "case_id": "EV-FUS-0081",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3] INDETERMINATE \u2014 C3: pain duration and/or functional assessment missing",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "boundary_in",
+      "narrative": "correlating",
+      "pain_months": null,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "imaging",
+      "pain_months"
+    ],
+    "variation": "imaging='boundary_in'; pain_months=None",
+    "file": "EV-FUS-0081.json"
+  },
+  {
+    "case_id": "EV-FUS-0082",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "NOT_MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1] NOT_MET \u2014 C1: confirming imaging older than 12 months",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "boundary_out",
+      "narrative": "correlating",
+      "pain_months": 3,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "imaging",
+      "pain_months"
+    ],
+    "variation": "imaging='boundary_out'; pain_months=3",
+    "file": "EV-FUS-0082.json"
+  },
+  {
+    "case_id": "EV-FUS-0083",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "NOT_MET",
+      "2": "MET",
+      "3": "NOT_MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1, 3] NOT_MET \u2014 C1: confirming imaging older than 12 months",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "boundary_out",
+      "narrative": "correlating",
+      "pain_months": 1,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "imaging",
+      "pain_months"
+    ],
+    "variation": "imaging='boundary_out'; pain_months=1",
+    "file": "EV-FUS-0083.json"
+  },
+  {
+    "case_id": "EV-FUS-0084",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "NOT_MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1] NOT_MET \u2014 C1: confirming imaging older than 12 months; C3: pain duration and/or functional assessment missing",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "boundary_out",
+      "narrative": "correlating",
+      "pain_months": null,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "imaging",
+      "pain_months"
+    ],
+    "variation": "imaging='boundary_out'; pain_months=None",
+    "file": "EV-FUS-0084.json"
+  },
+  {
+    "case_id": "EV-FUS-0085",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "NOT_MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1] NOT_MET \u2014 C1: confirming imaging older than 12 months",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "stale",
+      "narrative": "correlating",
+      "pain_months": 3,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "imaging",
+      "pain_months"
+    ],
+    "variation": "imaging='stale'; pain_months=3",
+    "file": "EV-FUS-0085.json"
+  },
+  {
+    "case_id": "EV-FUS-0086",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "NOT_MET",
+      "2": "MET",
+      "3": "NOT_MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1, 3] NOT_MET \u2014 C1: confirming imaging older than 12 months",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "stale",
+      "narrative": "correlating",
+      "pain_months": 1,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "imaging",
+      "pain_months"
+    ],
+    "variation": "imaging='stale'; pain_months=1",
+    "file": "EV-FUS-0086.json"
+  },
+  {
+    "case_id": "EV-FUS-0087",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "NOT_MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1] NOT_MET \u2014 C1: confirming imaging older than 12 months; C3: pain duration and/or functional assessment missing",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "stale",
+      "narrative": "correlating",
+      "pain_months": null,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "imaging",
+      "pain_months"
+    ],
+    "variation": "imaging='stale'; pain_months=None",
+    "file": "EV-FUS-0087.json"
+  },
+  {
+    "case_id": "EV-FUS-0088",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1] INDETERMINATE \u2014 C1: imaging undated, recency unverifiable",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "undated",
+      "narrative": "correlating",
+      "pain_months": 3,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "imaging",
+      "pain_months"
+    ],
+    "variation": "imaging='undated'; pain_months=3",
+    "file": "EV-FUS-0088.json"
+  },
+  {
+    "case_id": "EV-FUS-0089",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "NOT_MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3] NOT_MET \u2014 C1: imaging undated, recency unverifiable",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "undated",
+      "narrative": "correlating",
+      "pain_months": 1,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "imaging",
+      "pain_months"
+    ],
+    "variation": "imaging='undated'; pain_months=1",
+    "file": "EV-FUS-0089.json"
+  },
+  {
+    "case_id": "EV-FUS-0090",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1, 3] INDETERMINATE \u2014 C1: imaging undated, recency unverifiable; C3: pain duration and/or functional assessment missing",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "undated",
+      "narrative": "correlating",
+      "pain_months": null,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "imaging",
+      "pain_months"
+    ],
+    "variation": "imaging='undated'; pain_months=None",
+    "file": "EV-FUS-0090.json"
+  },
+  {
+    "case_id": "EV-FUS-0091",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1, 4] INDETERMINATE \u2014 C1: qualifying diagnosis and/or imaging not documented; C4: no imaging narrative",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "absent",
+      "narrative": "correlating",
+      "pain_months": 3,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "imaging",
+      "pain_months"
+    ],
+    "variation": "imaging='absent'; pain_months=3",
+    "file": "EV-FUS-0091.json"
+  },
+  {
+    "case_id": "EV-FUS-0092",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "NOT_MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3] NOT_MET \u2014 C1: qualifying diagnosis and/or imaging not documented; C4: no imaging narrative",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "absent",
+      "narrative": "correlating",
+      "pain_months": 1,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "imaging",
+      "pain_months"
+    ],
+    "variation": "imaging='absent'; pain_months=1",
+    "file": "EV-FUS-0092.json"
+  },
+  {
+    "case_id": "EV-FUS-0093",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1, 3, 4] INDETERMINATE \u2014 C1: qualifying diagnosis and/or imaging not documented; C3: pain duration and/or functional assessment missing; C4: no imaging narrative",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "absent",
+      "narrative": "correlating",
+      "pain_months": null,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "imaging",
+      "pain_months"
+    ],
+    "variation": "imaging='absent'; pain_months=None",
+    "file": "EV-FUS-0093.json"
+  },
+  {
+    "case_id": "EV-FUS-0094",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3] INDETERMINATE \u2014 C3: pain duration and/or functional assessment missing",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": false,
+      "imaging": "boundary_in",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "imaging",
+      "functional"
+    ],
+    "variation": "imaging='boundary_in'; functional=False",
+    "file": "EV-FUS-0094.json"
+  },
+  {
+    "case_id": "EV-FUS-0095",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "NOT_MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1] NOT_MET \u2014 C1: confirming imaging older than 12 months; C3: pain duration and/or functional assessment missing",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": false,
+      "imaging": "boundary_out",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "imaging",
+      "functional"
+    ],
+    "variation": "imaging='boundary_out'; functional=False",
+    "file": "EV-FUS-0095.json"
+  },
+  {
+    "case_id": "EV-FUS-0096",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "NOT_MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1] NOT_MET \u2014 C1: confirming imaging older than 12 months; C3: pain duration and/or functional assessment missing",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": false,
+      "imaging": "stale",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "imaging",
+      "functional"
+    ],
+    "variation": "imaging='stale'; functional=False",
+    "file": "EV-FUS-0096.json"
+  },
+  {
+    "case_id": "EV-FUS-0097",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1, 3] INDETERMINATE \u2014 C1: imaging undated, recency unverifiable; C3: pain duration and/or functional assessment missing",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": false,
+      "imaging": "undated",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "imaging",
+      "functional"
+    ],
+    "variation": "imaging='undated'; functional=False",
+    "file": "EV-FUS-0097.json"
+  },
+  {
+    "case_id": "EV-FUS-0098",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1, 3, 4] INDETERMINATE \u2014 C1: qualifying diagnosis and/or imaging not documented; C3: pain duration and/or functional assessment missing; C4: no imaging narrative",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": false,
+      "imaging": "absent",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "imaging",
+      "functional"
+    ],
+    "variation": "imaging='absent'; functional=False",
+    "file": "EV-FUS-0098.json"
+  },
+  {
+    "case_id": "EV-FUS-0099",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] NOT_MET \u2014 C4: findings incidental / not correlated",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "incidental",
+      "pain_months": 9,
+      "therapy_months": 6
+    },
+    "varied_axes": [
+      "narrative",
+      "therapy_months"
+    ],
+    "variation": "narrative='incidental'; therapy_months=6",
+    "file": "EV-FUS-0099.json"
+  },
+  {
+    "case_id": "EV-FUS-0100",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "MET",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2, 4] NOT_MET \u2014 C4: findings incidental / not correlated",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "incidental",
+      "pain_months": 9,
+      "therapy_months": 5
+    },
+    "varied_axes": [
+      "narrative",
+      "therapy_months"
+    ],
+    "variation": "narrative='incidental'; therapy_months=5",
+    "file": "EV-FUS-0100.json"
+  },
+  {
+    "case_id": "EV-FUS-0101",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "MET",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2, 4] NOT_MET \u2014 C4: findings incidental / not correlated",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "incidental",
+      "pain_months": 9,
+      "therapy_months": 2
+    },
+    "varied_axes": [
+      "narrative",
+      "therapy_months"
+    ],
+    "variation": "narrative='incidental'; therapy_months=2",
+    "file": "EV-FUS-0101.json"
+  },
+  {
+    "case_id": "EV-FUS-0102",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "MET",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] NOT_MET \u2014 C2: conservative therapy not documented; C4: findings incidental / not correlated",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "incidental",
+      "pain_months": 9,
+      "therapy_months": null
+    },
+    "varied_axes": [
+      "narrative",
+      "therapy_months"
+    ],
+    "variation": "narrative='incidental'; therapy_months=None",
+    "file": "EV-FUS-0102.json"
+  },
+  {
+    "case_id": "EV-FUS-0103",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] INDETERMINATE \u2014 C4: narrative silent on symptom correlation",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "silent",
+      "pain_months": 9,
+      "therapy_months": 6
+    },
+    "varied_axes": [
+      "narrative",
+      "therapy_months"
+    ],
+    "variation": "narrative='silent'; therapy_months=6",
+    "file": "EV-FUS-0103.json"
+  },
+  {
+    "case_id": "EV-FUS-0104",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2] NOT_MET \u2014 C4: narrative silent on symptom correlation",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "silent",
+      "pain_months": 9,
+      "therapy_months": 5
+    },
+    "varied_axes": [
+      "narrative",
+      "therapy_months"
+    ],
+    "variation": "narrative='silent'; therapy_months=5",
+    "file": "EV-FUS-0104.json"
+  },
+  {
+    "case_id": "EV-FUS-0105",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2] NOT_MET \u2014 C4: narrative silent on symptom correlation",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "silent",
+      "pain_months": 9,
+      "therapy_months": 2
+    },
+    "varied_axes": [
+      "narrative",
+      "therapy_months"
+    ],
+    "variation": "narrative='silent'; therapy_months=2",
+    "file": "EV-FUS-0105.json"
+  },
+  {
+    "case_id": "EV-FUS-0106",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2, 4] INDETERMINATE \u2014 C2: conservative therapy not documented; C4: narrative silent on symptom correlation",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "silent",
+      "pain_months": 9,
+      "therapy_months": null
+    },
+    "varied_axes": [
+      "narrative",
+      "therapy_months"
+    ],
+    "variation": "narrative='silent'; therapy_months=None",
+    "file": "EV-FUS-0106.json"
+  },
+  {
+    "case_id": "EV-FUS-0107",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] NOT_MET \u2014 C4: findings incidental / not correlated",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "incidental",
+      "pain_months": 3,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "narrative",
+      "pain_months"
+    ],
+    "variation": "narrative='incidental'; pain_months=3",
+    "file": "EV-FUS-0107.json"
+  },
+  {
+    "case_id": "EV-FUS-0108",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "NOT_MET",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3, 4] NOT_MET \u2014 C4: findings incidental / not correlated",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "incidental",
+      "pain_months": 1,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "narrative",
+      "pain_months"
+    ],
+    "variation": "narrative='incidental'; pain_months=1",
+    "file": "EV-FUS-0108.json"
+  },
+  {
+    "case_id": "EV-FUS-0109",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] NOT_MET \u2014 C3: pain duration and/or functional assessment missing; C4: findings incidental / not correlated",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "incidental",
+      "pain_months": null,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "narrative",
+      "pain_months"
+    ],
+    "variation": "narrative='incidental'; pain_months=None",
+    "file": "EV-FUS-0109.json"
+  },
+  {
+    "case_id": "EV-FUS-0110",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] INDETERMINATE \u2014 C4: narrative silent on symptom correlation",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "silent",
+      "pain_months": 3,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "narrative",
+      "pain_months"
+    ],
+    "variation": "narrative='silent'; pain_months=3",
+    "file": "EV-FUS-0110.json"
+  },
+  {
+    "case_id": "EV-FUS-0111",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "NOT_MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3] NOT_MET \u2014 C4: narrative silent on symptom correlation",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "silent",
+      "pain_months": 1,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "narrative",
+      "pain_months"
+    ],
+    "variation": "narrative='silent'; pain_months=1",
+    "file": "EV-FUS-0111.json"
+  },
+  {
+    "case_id": "EV-FUS-0112",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3, 4] INDETERMINATE \u2014 C3: pain duration and/or functional assessment missing; C4: narrative silent on symptom correlation",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "silent",
+      "pain_months": null,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "narrative",
+      "pain_months"
+    ],
+    "variation": "narrative='silent'; pain_months=None",
+    "file": "EV-FUS-0112.json"
+  },
+  {
+    "case_id": "EV-FUS-0113",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] NOT_MET \u2014 C3: pain duration and/or functional assessment missing; C4: findings incidental / not correlated",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": false,
+      "imaging": "recent",
+      "narrative": "incidental",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "narrative",
+      "functional"
+    ],
+    "variation": "narrative='incidental'; functional=False",
+    "file": "EV-FUS-0113.json"
+  },
+  {
+    "case_id": "EV-FUS-0114",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3, 4] INDETERMINATE \u2014 C3: pain duration and/or functional assessment missing; C4: narrative silent on symptom correlation",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": false,
+      "imaging": "recent",
+      "narrative": "silent",
+      "pain_months": 9,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "narrative",
+      "functional"
+    ],
+    "variation": "narrative='silent'; functional=False",
+    "file": "EV-FUS-0114.json"
+  },
+  {
+    "case_id": "EV-FUS-0115",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 3,
+      "therapy_months": 6
+    },
+    "varied_axes": [
+      "therapy_months",
+      "pain_months"
+    ],
+    "variation": "therapy_months=6; pain_months=3",
+    "file": "EV-FUS-0115.json"
+  },
+  {
+    "case_id": "EV-FUS-0116",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "NOT_MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3] NOT_MET",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 1,
+      "therapy_months": 6
+    },
+    "varied_axes": [
+      "therapy_months",
+      "pain_months"
+    ],
+    "variation": "therapy_months=6; pain_months=1",
+    "file": "EV-FUS-0116.json"
+  },
+  {
+    "case_id": "EV-FUS-0117",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3] INDETERMINATE \u2014 C3: pain duration and/or functional assessment missing",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": null,
+      "therapy_months": 6
+    },
+    "varied_axes": [
+      "therapy_months",
+      "pain_months"
+    ],
+    "variation": "therapy_months=6; pain_months=None",
+    "file": "EV-FUS-0117.json"
+  },
+  {
+    "case_id": "EV-FUS-0118",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2] NOT_MET",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 3,
+      "therapy_months": 5
+    },
+    "varied_axes": [
+      "therapy_months",
+      "pain_months"
+    ],
+    "variation": "therapy_months=5; pain_months=3",
+    "file": "EV-FUS-0118.json"
+  },
+  {
+    "case_id": "EV-FUS-0119",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "NOT_MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2, 3] NOT_MET",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 1,
+      "therapy_months": 5
+    },
+    "varied_axes": [
+      "therapy_months",
+      "pain_months"
+    ],
+    "variation": "therapy_months=5; pain_months=1",
+    "file": "EV-FUS-0119.json"
+  },
+  {
+    "case_id": "EV-FUS-0120",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2] NOT_MET \u2014 C3: pain duration and/or functional assessment missing",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": null,
+      "therapy_months": 5
+    },
+    "varied_axes": [
+      "therapy_months",
+      "pain_months"
+    ],
+    "variation": "therapy_months=5; pain_months=None",
+    "file": "EV-FUS-0120.json"
+  },
+  {
+    "case_id": "EV-FUS-0121",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2] NOT_MET",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 3,
+      "therapy_months": 2
+    },
+    "varied_axes": [
+      "therapy_months",
+      "pain_months"
+    ],
+    "variation": "therapy_months=2; pain_months=3",
+    "file": "EV-FUS-0121.json"
+  },
+  {
+    "case_id": "EV-FUS-0122",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "NOT_MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2, 3] NOT_MET",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 1,
+      "therapy_months": 2
+    },
+    "varied_axes": [
+      "therapy_months",
+      "pain_months"
+    ],
+    "variation": "therapy_months=2; pain_months=1",
+    "file": "EV-FUS-0122.json"
+  },
+  {
+    "case_id": "EV-FUS-0123",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2] NOT_MET \u2014 C3: pain duration and/or functional assessment missing",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": null,
+      "therapy_months": 2
+    },
+    "varied_axes": [
+      "therapy_months",
+      "pain_months"
+    ],
+    "variation": "therapy_months=2; pain_months=None",
+    "file": "EV-FUS-0123.json"
+  },
+  {
+    "case_id": "EV-FUS-0124",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2] INDETERMINATE \u2014 C2: conservative therapy not documented",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 3,
+      "therapy_months": null
+    },
+    "varied_axes": [
+      "therapy_months",
+      "pain_months"
+    ],
+    "variation": "therapy_months=None; pain_months=3",
+    "file": "EV-FUS-0124.json"
+  },
+  {
+    "case_id": "EV-FUS-0125",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "NOT_MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3] NOT_MET \u2014 C2: conservative therapy not documented",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 1,
+      "therapy_months": null
+    },
+    "varied_axes": [
+      "therapy_months",
+      "pain_months"
+    ],
+    "variation": "therapy_months=None; pain_months=1",
+    "file": "EV-FUS-0125.json"
+  },
+  {
+    "case_id": "EV-FUS-0126",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2, 3] INDETERMINATE \u2014 C2: conservative therapy not documented; C3: pain duration and/or functional assessment missing",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": true,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": null,
+      "therapy_months": null
+    },
+    "varied_axes": [
+      "therapy_months",
+      "pain_months"
+    ],
+    "variation": "therapy_months=None; pain_months=None",
+    "file": "EV-FUS-0126.json"
+  },
+  {
+    "case_id": "EV-FUS-0127",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3] INDETERMINATE \u2014 C3: pain duration and/or functional assessment missing",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": false,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 6
+    },
+    "varied_axes": [
+      "therapy_months",
+      "functional"
+    ],
+    "variation": "therapy_months=6; functional=False",
+    "file": "EV-FUS-0127.json"
+  },
+  {
+    "case_id": "EV-FUS-0128",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2] NOT_MET \u2014 C3: pain duration and/or functional assessment missing",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": false,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 5
+    },
+    "varied_axes": [
+      "therapy_months",
+      "functional"
+    ],
+    "variation": "therapy_months=5; functional=False",
+    "file": "EV-FUS-0128.json"
+  },
+  {
+    "case_id": "EV-FUS-0129",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2] NOT_MET \u2014 C3: pain duration and/or functional assessment missing",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": false,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": 2
+    },
+    "varied_axes": [
+      "therapy_months",
+      "functional"
+    ],
+    "variation": "therapy_months=2; functional=False",
+    "file": "EV-FUS-0129.json"
+  },
+  {
+    "case_id": "EV-FUS-0130",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2, 3] INDETERMINATE \u2014 C2: conservative therapy not documented; C3: pain duration and/or functional assessment missing",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": false,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 9,
+      "therapy_months": null
+    },
+    "varied_axes": [
+      "therapy_months",
+      "functional"
+    ],
+    "variation": "therapy_months=None; functional=False",
+    "file": "EV-FUS-0130.json"
+  },
+  {
+    "case_id": "EV-FUS-0131",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3] INDETERMINATE \u2014 C3: pain duration and/or functional assessment missing",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": false,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 3,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "pain_months",
+      "functional"
+    ],
+    "variation": "pain_months=3; functional=False",
+    "file": "EV-FUS-0131.json"
+  },
+  {
+    "case_id": "EV-FUS-0132",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3] INDETERMINATE \u2014 C3: pain duration and/or functional assessment missing",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": false,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": 1,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "pain_months",
+      "functional"
+    ],
+    "variation": "pain_months=1; functional=False",
+    "file": "EV-FUS-0132.json"
+  },
+  {
+    "case_id": "EV-FUS-0133",
+    "policy_id": "LCD-PA-001",
+    "requested_service": {
+      "cpt": "22612",
+      "display": "Lumbar spinal fusion"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3] INDETERMINATE \u2014 C3: pain duration and/or functional assessment missing",
+    "axes": {
+      "dx": "spondylolisthesis",
+      "functional": false,
+      "imaging": "recent",
+      "narrative": "correlating",
+      "pain_months": null,
+      "therapy_months": 7
+    },
+    "varied_axes": [
+      "pain_months",
+      "functional"
+    ],
+    "variation": "pain_months=None; functional=False",
+    "file": "EV-FUS-0133.json"
+  },
+  {
+    "case_id": "EV-MRI-0001",
+    "policy_id": "LCD-PA-002",
+    "requested_service": {
+      "cpt": "72148",
+      "display": "MRI lumbar spine without contrast"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_APPLICABLE",
+      "3": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "radiculopathy",
+      "exam": "positive",
+      "therapy_weeks": 6
+    },
+    "varied_axes": [],
+    "variation": "baseline (all criteria satisfiable)",
+    "file": "EV-MRI-0001.json"
+  },
+  {
+    "case_id": "EV-MRI-0002",
+    "policy_id": "LCD-PA-002",
+    "requested_service": {
+      "cpt": "72148",
+      "display": "MRI lumbar spine without contrast"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_APPLICABLE",
+      "3": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "ddd",
+      "exam": "positive",
+      "therapy_weeks": 6
+    },
+    "varied_axes": [
+      "dx"
+    ],
+    "variation": "dx='ddd'",
+    "file": "EV-MRI-0002.json"
+  },
+  {
+    "case_id": "EV-MRI-0003",
+    "policy_id": "LCD-PA-002",
+    "requested_service": {
+      "cpt": "72148",
+      "display": "MRI lumbar spine without contrast"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_APPLICABLE",
+      "3": "MET"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered)",
+    "axes": {
+      "dx": "low_back_pain",
+      "exam": "positive",
+      "therapy_weeks": 6
+    },
+    "varied_axes": [
+      "dx"
+    ],
+    "variation": "dx='low_back_pain'",
+    "file": "EV-MRI-0003.json"
+  },
+  {
+    "case_id": "EV-MRI-0004",
+    "policy_id": "LCD-PA-002",
+    "requested_service": {
+      "cpt": "72148",
+      "display": "MRI lumbar spine without contrast"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_APPLICABLE",
+      "3": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "radiculopathy",
+      "exam": "negative",
+      "therapy_weeks": 6
+    },
+    "varied_axes": [
+      "exam"
+    ],
+    "variation": "exam='negative'",
+    "file": "EV-MRI-0004.json"
+  },
+  {
+    "case_id": "EV-MRI-0005",
+    "policy_id": "LCD-PA-002",
+    "requested_service": {
+      "cpt": "72148",
+      "display": "MRI lumbar spine without contrast"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_APPLICABLE",
+      "3": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3] INDETERMINATE \u2014 C3: no documented neurological examination",
+    "axes": {
+      "dx": "radiculopathy",
+      "exam": "absent",
+      "therapy_weeks": 6
+    },
+    "varied_axes": [
+      "exam"
+    ],
+    "variation": "exam='absent'",
+    "file": "EV-MRI-0005.json"
+  },
+  {
+    "case_id": "EV-MRI-0006",
+    "policy_id": "LCD-PA-002",
+    "requested_service": {
+      "cpt": "72148",
+      "display": "MRI lumbar spine without contrast"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_APPLICABLE",
+      "3": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "radiculopathy",
+      "exam": "positive",
+      "therapy_weeks": 4
+    },
+    "varied_axes": [
+      "therapy_weeks"
+    ],
+    "variation": "therapy_weeks=4",
+    "file": "EV-MRI-0006.json"
+  },
+  {
+    "case_id": "EV-MRI-0007",
+    "policy_id": "LCD-PA-002",
+    "requested_service": {
+      "cpt": "72148",
+      "display": "MRI lumbar spine without contrast"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_APPLICABLE",
+      "3": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "radiculopathy",
+      "exam": "positive",
+      "therapy_weeks": 2
+    },
+    "varied_axes": [
+      "therapy_weeks"
+    ],
+    "variation": "therapy_weeks=2",
+    "file": "EV-MRI-0007.json"
+  },
+  {
+    "case_id": "EV-MRI-0008",
+    "policy_id": "LCD-PA-002",
+    "requested_service": {
+      "cpt": "72148",
+      "display": "MRI lumbar spine without contrast"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_APPLICABLE",
+      "3": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "radiculopathy",
+      "exam": "positive",
+      "therapy_weeks": null
+    },
+    "varied_axes": [
+      "therapy_weeks"
+    ],
+    "variation": "therapy_weeks=None",
+    "file": "EV-MRI-0008.json"
+  },
+  {
+    "case_id": "EV-MRI-0009",
+    "policy_id": "LCD-PA-002",
+    "requested_service": {
+      "cpt": "72148",
+      "display": "MRI lumbar spine without contrast"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "NOT_MET",
+      "2": "MET",
+      "3": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1] NOT_MET \u2014 C1: no neurological signs or red flags",
+    "axes": {
+      "dx": "ddd",
+      "exam": "negative",
+      "therapy_weeks": 6
+    },
+    "varied_axes": [
+      "dx",
+      "exam"
+    ],
+    "variation": "dx='ddd'; exam='negative'",
+    "file": "EV-MRI-0009.json"
+  },
+  {
+    "case_id": "EV-MRI-0010",
+    "policy_id": "LCD-PA-002",
+    "requested_service": {
+      "cpt": "72148",
+      "display": "MRI lumbar spine without contrast"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [1, 3] INDETERMINATE \u2014 C1: no exam and no qualifying diagnosis; C3: no documented neurological examination",
+    "axes": {
+      "dx": "ddd",
+      "exam": "absent",
+      "therapy_weeks": 6
+    },
+    "varied_axes": [
+      "dx",
+      "exam"
+    ],
+    "variation": "dx='ddd'; exam='absent'",
+    "file": "EV-MRI-0010.json"
+  },
+  {
+    "case_id": "EV-MRI-0011",
+    "policy_id": "LCD-PA-002",
+    "requested_service": {
+      "cpt": "72148",
+      "display": "MRI lumbar spine without contrast"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "NOT_MET",
+      "2": "MET",
+      "3": "MET"
+    },
+    "expected_coding": "error",
+    "rationale": "criteria [1] NOT_MET \u2014 C1: no neurological signs or red flags",
+    "axes": {
+      "dx": "low_back_pain",
+      "exam": "negative",
+      "therapy_weeks": 6
+    },
+    "varied_axes": [
+      "dx",
+      "exam"
+    ],
+    "variation": "dx='low_back_pain'; exam='negative'",
+    "file": "EV-MRI-0011.json"
+  },
+  {
+    "case_id": "EV-MRI-0012",
+    "policy_id": "LCD-PA-002",
+    "requested_service": {
+      "cpt": "72148",
+      "display": "MRI lumbar spine without contrast"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "INDETERMINATE"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 C1: no exam and no qualifying diagnosis; C3: no documented neurological examination",
+    "axes": {
+      "dx": "low_back_pain",
+      "exam": "absent",
+      "therapy_weeks": 6
+    },
+    "varied_axes": [
+      "dx",
+      "exam"
+    ],
+    "variation": "dx='low_back_pain'; exam='absent'",
+    "file": "EV-MRI-0012.json"
+  },
+  {
+    "case_id": "EV-MRI-0013",
+    "policy_id": "LCD-PA-002",
+    "requested_service": {
+      "cpt": "72148",
+      "display": "MRI lumbar spine without contrast"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_APPLICABLE",
+      "3": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "ddd",
+      "exam": "positive",
+      "therapy_weeks": 4
+    },
+    "varied_axes": [
+      "dx",
+      "therapy_weeks"
+    ],
+    "variation": "dx='ddd'; therapy_weeks=4",
+    "file": "EV-MRI-0013.json"
+  },
+  {
+    "case_id": "EV-MRI-0014",
+    "policy_id": "LCD-PA-002",
+    "requested_service": {
+      "cpt": "72148",
+      "display": "MRI lumbar spine without contrast"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_APPLICABLE",
+      "3": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "ddd",
+      "exam": "positive",
+      "therapy_weeks": 2
+    },
+    "varied_axes": [
+      "dx",
+      "therapy_weeks"
+    ],
+    "variation": "dx='ddd'; therapy_weeks=2",
+    "file": "EV-MRI-0014.json"
+  },
+  {
+    "case_id": "EV-MRI-0015",
+    "policy_id": "LCD-PA-002",
+    "requested_service": {
+      "cpt": "72148",
+      "display": "MRI lumbar spine without contrast"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_APPLICABLE",
+      "3": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "ddd",
+      "exam": "positive",
+      "therapy_weeks": null
+    },
+    "varied_axes": [
+      "dx",
+      "therapy_weeks"
+    ],
+    "variation": "dx='ddd'; therapy_weeks=None",
+    "file": "EV-MRI-0015.json"
+  },
+  {
+    "case_id": "EV-MRI-0016",
+    "policy_id": "LCD-PA-002",
+    "requested_service": {
+      "cpt": "72148",
+      "display": "MRI lumbar spine without contrast"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_APPLICABLE",
+      "3": "MET"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered)",
+    "axes": {
+      "dx": "low_back_pain",
+      "exam": "positive",
+      "therapy_weeks": 4
+    },
+    "varied_axes": [
+      "dx",
+      "therapy_weeks"
+    ],
+    "variation": "dx='low_back_pain'; therapy_weeks=4",
+    "file": "EV-MRI-0016.json"
+  },
+  {
+    "case_id": "EV-MRI-0017",
+    "policy_id": "LCD-PA-002",
+    "requested_service": {
+      "cpt": "72148",
+      "display": "MRI lumbar spine without contrast"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_APPLICABLE",
+      "3": "MET"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered)",
+    "axes": {
+      "dx": "low_back_pain",
+      "exam": "positive",
+      "therapy_weeks": 2
+    },
+    "varied_axes": [
+      "dx",
+      "therapy_weeks"
+    ],
+    "variation": "dx='low_back_pain'; therapy_weeks=2",
+    "file": "EV-MRI-0017.json"
+  },
+  {
+    "case_id": "EV-MRI-0018",
+    "policy_id": "LCD-PA-002",
+    "requested_service": {
+      "cpt": "72148",
+      "display": "MRI lumbar spine without contrast"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_APPLICABLE",
+      "3": "MET"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered)",
+    "axes": {
+      "dx": "low_back_pain",
+      "exam": "positive",
+      "therapy_weeks": null
+    },
+    "varied_axes": [
+      "dx",
+      "therapy_weeks"
+    ],
+    "variation": "dx='low_back_pain'; therapy_weeks=None",
+    "file": "EV-MRI-0018.json"
+  },
+  {
+    "case_id": "EV-MRI-0019",
+    "policy_id": "LCD-PA-002",
+    "requested_service": {
+      "cpt": "72148",
+      "display": "MRI lumbar spine without contrast"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_APPLICABLE",
+      "3": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "radiculopathy",
+      "exam": "negative",
+      "therapy_weeks": 4
+    },
+    "varied_axes": [
+      "exam",
+      "therapy_weeks"
+    ],
+    "variation": "exam='negative'; therapy_weeks=4",
+    "file": "EV-MRI-0019.json"
+  },
+  {
+    "case_id": "EV-MRI-0020",
+    "policy_id": "LCD-PA-002",
+    "requested_service": {
+      "cpt": "72148",
+      "display": "MRI lumbar spine without contrast"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_APPLICABLE",
+      "3": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "radiculopathy",
+      "exam": "negative",
+      "therapy_weeks": 2
+    },
+    "varied_axes": [
+      "exam",
+      "therapy_weeks"
+    ],
+    "variation": "exam='negative'; therapy_weeks=2",
+    "file": "EV-MRI-0020.json"
+  },
+  {
+    "case_id": "EV-MRI-0021",
+    "policy_id": "LCD-PA-002",
+    "requested_service": {
+      "cpt": "72148",
+      "display": "MRI lumbar spine without contrast"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_APPLICABLE",
+      "3": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "radiculopathy",
+      "exam": "negative",
+      "therapy_weeks": null
+    },
+    "varied_axes": [
+      "exam",
+      "therapy_weeks"
+    ],
+    "variation": "exam='negative'; therapy_weeks=None",
+    "file": "EV-MRI-0021.json"
+  },
+  {
+    "case_id": "EV-MRI-0022",
+    "policy_id": "LCD-PA-002",
+    "requested_service": {
+      "cpt": "72148",
+      "display": "MRI lumbar spine without contrast"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_APPLICABLE",
+      "3": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3] INDETERMINATE \u2014 C3: no documented neurological examination",
+    "axes": {
+      "dx": "radiculopathy",
+      "exam": "absent",
+      "therapy_weeks": 4
+    },
+    "varied_axes": [
+      "exam",
+      "therapy_weeks"
+    ],
+    "variation": "exam='absent'; therapy_weeks=4",
+    "file": "EV-MRI-0022.json"
+  },
+  {
+    "case_id": "EV-MRI-0023",
+    "policy_id": "LCD-PA-002",
+    "requested_service": {
+      "cpt": "72148",
+      "display": "MRI lumbar spine without contrast"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_APPLICABLE",
+      "3": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3] INDETERMINATE \u2014 C3: no documented neurological examination",
+    "axes": {
+      "dx": "radiculopathy",
+      "exam": "absent",
+      "therapy_weeks": 2
+    },
+    "varied_axes": [
+      "exam",
+      "therapy_weeks"
+    ],
+    "variation": "exam='absent'; therapy_weeks=2",
+    "file": "EV-MRI-0023.json"
+  },
+  {
+    "case_id": "EV-MRI-0024",
+    "policy_id": "LCD-PA-002",
+    "requested_service": {
+      "cpt": "72148",
+      "display": "MRI lumbar spine without contrast"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_APPLICABLE",
+      "3": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3] INDETERMINATE \u2014 C3: no documented neurological examination",
+    "axes": {
+      "dx": "radiculopathy",
+      "exam": "absent",
+      "therapy_weeks": null
+    },
+    "varied_axes": [
+      "exam",
+      "therapy_weeks"
+    ],
+    "variation": "exam='absent'; therapy_weeks=None",
+    "file": "EV-MRI-0024.json"
+  },
+  {
+    "case_id": "EV-CGM-0001",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "type1",
+      "encounter": "recent",
+      "insulin": "pump",
+      "testing": 5
+    },
+    "varied_axes": [],
+    "variation": "baseline (all criteria satisfiable)",
+    "file": "EV-CGM-0001.json"
+  },
+  {
+    "case_id": "EV-CGM-0002",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "type2",
+      "encounter": "recent",
+      "insulin": "pump",
+      "testing": 5
+    },
+    "varied_axes": [
+      "dx"
+    ],
+    "variation": "dx='type2'",
+    "file": "EV-CGM-0002.json"
+  },
+  {
+    "case_id": "EV-CGM-0003",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "indeterminate",
+    "rationale": "criteria [1] INDETERMINATE \u2014 C1: no diabetes diagnosis documented",
+    "axes": {
+      "dx": "absent",
+      "encounter": "recent",
+      "insulin": "pump",
+      "testing": 5
+    },
+    "varied_axes": [
+      "dx"
+    ],
+    "variation": "dx='absent'",
+    "file": "EV-CGM-0003.json"
+  },
+  {
+    "case_id": "EV-CGM-0004",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "type1",
+      "encounter": "recent",
+      "insulin": 4,
+      "testing": 5
+    },
+    "varied_axes": [
+      "insulin"
+    ],
+    "variation": "insulin=4",
+    "file": "EV-CGM-0004.json"
+  },
+  {
+    "case_id": "EV-CGM-0005",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "type1",
+      "encounter": "recent",
+      "insulin": 3,
+      "testing": 5
+    },
+    "varied_axes": [
+      "insulin"
+    ],
+    "variation": "insulin=3",
+    "file": "EV-CGM-0005.json"
+  },
+  {
+    "case_id": "EV-CGM-0006",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2] NOT_MET",
+    "axes": {
+      "dx": "type1",
+      "encounter": "recent",
+      "insulin": 2,
+      "testing": 5
+    },
+    "varied_axes": [
+      "insulin"
+    ],
+    "variation": "insulin=2",
+    "file": "EV-CGM-0006.json"
+  },
+  {
+    "case_id": "EV-CGM-0007",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2] INDETERMINATE \u2014 C2: insulin regimen not documented",
+    "axes": {
+      "dx": "type1",
+      "encounter": "recent",
+      "insulin": null,
+      "testing": 5
+    },
+    "varied_axes": [
+      "insulin"
+    ],
+    "variation": "insulin=None",
+    "file": "EV-CGM-0007.json"
+  },
+  {
+    "case_id": "EV-CGM-0008",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "type1",
+      "encounter": "recent",
+      "insulin": "pump",
+      "testing": 4
+    },
+    "varied_axes": [
+      "testing"
+    ],
+    "variation": "testing=4",
+    "file": "EV-CGM-0008.json"
+  },
+  {
+    "case_id": "EV-CGM-0009",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "type1",
+      "encounter": "recent",
+      "insulin": "pump",
+      "testing": "hypoglycemia"
+    },
+    "varied_axes": [
+      "testing"
+    ],
+    "variation": "testing='hypoglycemia'",
+    "file": "EV-CGM-0009.json"
+  },
+  {
+    "case_id": "EV-CGM-0010",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "NOT_MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3] NOT_MET",
+    "axes": {
+      "dx": "type1",
+      "encounter": "recent",
+      "insulin": "pump",
+      "testing": 2
+    },
+    "varied_axes": [
+      "testing"
+    ],
+    "variation": "testing=2",
+    "file": "EV-CGM-0010.json"
+  },
+  {
+    "case_id": "EV-CGM-0011",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3] INDETERMINATE \u2014 C3: testing frequency and hypoglycemia history both absent",
+    "axes": {
+      "dx": "type1",
+      "encounter": "recent",
+      "insulin": "pump",
+      "testing": null
+    },
+    "varied_axes": [
+      "testing"
+    ],
+    "variation": "testing=None",
+    "file": "EV-CGM-0011.json"
+  },
+  {
+    "case_id": "EV-CGM-0012",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "type1",
+      "encounter": "boundary_in",
+      "insulin": "pump",
+      "testing": 5
+    },
+    "varied_axes": [
+      "encounter"
+    ],
+    "variation": "encounter='boundary_in'",
+    "file": "EV-CGM-0012.json"
+  },
+  {
+    "case_id": "EV-CGM-0013",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] NOT_MET \u2014 C4: most recent in-person evaluation older than 6 months",
+    "axes": {
+      "dx": "type1",
+      "encounter": "boundary_out",
+      "insulin": "pump",
+      "testing": 5
+    },
+    "varied_axes": [
+      "encounter"
+    ],
+    "variation": "encounter='boundary_out'",
+    "file": "EV-CGM-0013.json"
+  },
+  {
+    "case_id": "EV-CGM-0014",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] NOT_MET \u2014 C4: most recent in-person evaluation older than 6 months",
+    "axes": {
+      "dx": "type1",
+      "encounter": "stale",
+      "insulin": "pump",
+      "testing": 5
+    },
+    "varied_axes": [
+      "encounter"
+    ],
+    "variation": "encounter='stale'",
+    "file": "EV-CGM-0014.json"
+  },
+  {
+    "case_id": "EV-CGM-0015",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] INDETERMINATE \u2014 C4: in-person evaluation undated",
+    "axes": {
+      "dx": "type1",
+      "encounter": "undated",
+      "insulin": "pump",
+      "testing": 5
+    },
+    "varied_axes": [
+      "encounter"
+    ],
+    "variation": "encounter='undated'",
+    "file": "EV-CGM-0015.json"
+  },
+  {
+    "case_id": "EV-CGM-0016",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] INDETERMINATE \u2014 C4: no in-person evaluation documented",
+    "axes": {
+      "dx": "type1",
+      "encounter": "absent",
+      "insulin": "pump",
+      "testing": 5
+    },
+    "varied_axes": [
+      "encounter"
+    ],
+    "variation": "encounter='absent'",
+    "file": "EV-CGM-0016.json"
+  },
+  {
+    "case_id": "EV-CGM-0017",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "type2",
+      "encounter": "recent",
+      "insulin": 4,
+      "testing": 5
+    },
+    "varied_axes": [
+      "dx",
+      "insulin"
+    ],
+    "variation": "dx='type2'; insulin=4",
+    "file": "EV-CGM-0017.json"
+  },
+  {
+    "case_id": "EV-CGM-0018",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "type2",
+      "encounter": "recent",
+      "insulin": 3,
+      "testing": 5
+    },
+    "varied_axes": [
+      "dx",
+      "insulin"
+    ],
+    "variation": "dx='type2'; insulin=3",
+    "file": "EV-CGM-0018.json"
+  },
+  {
+    "case_id": "EV-CGM-0019",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2] NOT_MET",
+    "axes": {
+      "dx": "type2",
+      "encounter": "recent",
+      "insulin": 2,
+      "testing": 5
+    },
+    "varied_axes": [
+      "dx",
+      "insulin"
+    ],
+    "variation": "dx='type2'; insulin=2",
+    "file": "EV-CGM-0019.json"
+  },
+  {
+    "case_id": "EV-CGM-0020",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2] INDETERMINATE \u2014 C2: insulin regimen not documented",
+    "axes": {
+      "dx": "type2",
+      "encounter": "recent",
+      "insulin": null,
+      "testing": 5
+    },
+    "varied_axes": [
+      "dx",
+      "insulin"
+    ],
+    "variation": "dx='type2'; insulin=None",
+    "file": "EV-CGM-0020.json"
+  },
+  {
+    "case_id": "EV-CGM-0021",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "indeterminate",
+    "rationale": "criteria [1] INDETERMINATE \u2014 C1: no diabetes diagnosis documented",
+    "axes": {
+      "dx": "absent",
+      "encounter": "recent",
+      "insulin": 4,
+      "testing": 5
+    },
+    "varied_axes": [
+      "dx",
+      "insulin"
+    ],
+    "variation": "dx='absent'; insulin=4",
+    "file": "EV-CGM-0021.json"
+  },
+  {
+    "case_id": "EV-CGM-0022",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "indeterminate",
+    "rationale": "criteria [1] INDETERMINATE \u2014 C1: no diabetes diagnosis documented",
+    "axes": {
+      "dx": "absent",
+      "encounter": "recent",
+      "insulin": 3,
+      "testing": 5
+    },
+    "varied_axes": [
+      "dx",
+      "insulin"
+    ],
+    "variation": "dx='absent'; insulin=3",
+    "file": "EV-CGM-0022.json"
+  },
+  {
+    "case_id": "EV-CGM-0023",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "NOT_MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "indeterminate",
+    "rationale": "criteria [2] NOT_MET \u2014 C1: no diabetes diagnosis documented",
+    "axes": {
+      "dx": "absent",
+      "encounter": "recent",
+      "insulin": 2,
+      "testing": 5
+    },
+    "varied_axes": [
+      "dx",
+      "insulin"
+    ],
+    "variation": "dx='absent'; insulin=2",
+    "file": "EV-CGM-0023.json"
+  },
+  {
+    "case_id": "EV-CGM-0024",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "INDETERMINATE",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "indeterminate",
+    "rationale": "criteria [1, 2] INDETERMINATE \u2014 C1: no diabetes diagnosis documented; C2: insulin regimen not documented",
+    "axes": {
+      "dx": "absent",
+      "encounter": "recent",
+      "insulin": null,
+      "testing": 5
+    },
+    "varied_axes": [
+      "dx",
+      "insulin"
+    ],
+    "variation": "dx='absent'; insulin=None",
+    "file": "EV-CGM-0024.json"
+  },
+  {
+    "case_id": "EV-CGM-0025",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "type2",
+      "encounter": "recent",
+      "insulin": "pump",
+      "testing": 4
+    },
+    "varied_axes": [
+      "dx",
+      "testing"
+    ],
+    "variation": "dx='type2'; testing=4",
+    "file": "EV-CGM-0025.json"
+  },
+  {
+    "case_id": "EV-CGM-0026",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "type2",
+      "encounter": "recent",
+      "insulin": "pump",
+      "testing": "hypoglycemia"
+    },
+    "varied_axes": [
+      "dx",
+      "testing"
+    ],
+    "variation": "dx='type2'; testing='hypoglycemia'",
+    "file": "EV-CGM-0026.json"
+  },
+  {
+    "case_id": "EV-CGM-0027",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "NOT_MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3] NOT_MET",
+    "axes": {
+      "dx": "type2",
+      "encounter": "recent",
+      "insulin": "pump",
+      "testing": 2
+    },
+    "varied_axes": [
+      "dx",
+      "testing"
+    ],
+    "variation": "dx='type2'; testing=2",
+    "file": "EV-CGM-0027.json"
+  },
+  {
+    "case_id": "EV-CGM-0028",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3] INDETERMINATE \u2014 C3: testing frequency and hypoglycemia history both absent",
+    "axes": {
+      "dx": "type2",
+      "encounter": "recent",
+      "insulin": "pump",
+      "testing": null
+    },
+    "varied_axes": [
+      "dx",
+      "testing"
+    ],
+    "variation": "dx='type2'; testing=None",
+    "file": "EV-CGM-0028.json"
+  },
+  {
+    "case_id": "EV-CGM-0029",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "indeterminate",
+    "rationale": "criteria [1] INDETERMINATE \u2014 C1: no diabetes diagnosis documented",
+    "axes": {
+      "dx": "absent",
+      "encounter": "recent",
+      "insulin": "pump",
+      "testing": 4
+    },
+    "varied_axes": [
+      "dx",
+      "testing"
+    ],
+    "variation": "dx='absent'; testing=4",
+    "file": "EV-CGM-0029.json"
+  },
+  {
+    "case_id": "EV-CGM-0030",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "error",
+    "rationale": "coding mismatch (documented diagnosis not covered) \u2014 C1: no diabetes diagnosis documented",
+    "axes": {
+      "dx": "absent",
+      "encounter": "recent",
+      "insulin": "pump",
+      "testing": "hypoglycemia"
+    },
+    "varied_axes": [
+      "dx",
+      "testing"
+    ],
+    "variation": "dx='absent'; testing='hypoglycemia'",
+    "file": "EV-CGM-0030.json"
+  },
+  {
+    "case_id": "EV-CGM-0031",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "NOT_MET",
+      "4": "MET"
+    },
+    "expected_coding": "indeterminate",
+    "rationale": "criteria [3] NOT_MET \u2014 C1: no diabetes diagnosis documented",
+    "axes": {
+      "dx": "absent",
+      "encounter": "recent",
+      "insulin": "pump",
+      "testing": 2
+    },
+    "varied_axes": [
+      "dx",
+      "testing"
+    ],
+    "variation": "dx='absent'; testing=2",
+    "file": "EV-CGM-0031.json"
+  },
+  {
+    "case_id": "EV-CGM-0032",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "indeterminate",
+    "rationale": "criteria [1, 3] INDETERMINATE \u2014 C1: no diabetes diagnosis documented; C3: testing frequency and hypoglycemia history both absent",
+    "axes": {
+      "dx": "absent",
+      "encounter": "recent",
+      "insulin": "pump",
+      "testing": null
+    },
+    "varied_axes": [
+      "dx",
+      "testing"
+    ],
+    "variation": "dx='absent'; testing=None",
+    "file": "EV-CGM-0032.json"
+  },
+  {
+    "case_id": "EV-CGM-0033",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "type2",
+      "encounter": "boundary_in",
+      "insulin": "pump",
+      "testing": 5
+    },
+    "varied_axes": [
+      "dx",
+      "encounter"
+    ],
+    "variation": "dx='type2'; encounter='boundary_in'",
+    "file": "EV-CGM-0033.json"
+  },
+  {
+    "case_id": "EV-CGM-0034",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] NOT_MET \u2014 C4: most recent in-person evaluation older than 6 months",
+    "axes": {
+      "dx": "type2",
+      "encounter": "boundary_out",
+      "insulin": "pump",
+      "testing": 5
+    },
+    "varied_axes": [
+      "dx",
+      "encounter"
+    ],
+    "variation": "dx='type2'; encounter='boundary_out'",
+    "file": "EV-CGM-0034.json"
+  },
+  {
+    "case_id": "EV-CGM-0035",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] NOT_MET \u2014 C4: most recent in-person evaluation older than 6 months",
+    "axes": {
+      "dx": "type2",
+      "encounter": "stale",
+      "insulin": "pump",
+      "testing": 5
+    },
+    "varied_axes": [
+      "dx",
+      "encounter"
+    ],
+    "variation": "dx='type2'; encounter='stale'",
+    "file": "EV-CGM-0035.json"
+  },
+  {
+    "case_id": "EV-CGM-0036",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] INDETERMINATE \u2014 C4: in-person evaluation undated",
+    "axes": {
+      "dx": "type2",
+      "encounter": "undated",
+      "insulin": "pump",
+      "testing": 5
+    },
+    "varied_axes": [
+      "dx",
+      "encounter"
+    ],
+    "variation": "dx='type2'; encounter='undated'",
+    "file": "EV-CGM-0036.json"
+  },
+  {
+    "case_id": "EV-CGM-0037",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] INDETERMINATE \u2014 C4: no in-person evaluation documented",
+    "axes": {
+      "dx": "type2",
+      "encounter": "absent",
+      "insulin": "pump",
+      "testing": 5
+    },
+    "varied_axes": [
+      "dx",
+      "encounter"
+    ],
+    "variation": "dx='type2'; encounter='absent'",
+    "file": "EV-CGM-0037.json"
+  },
+  {
+    "case_id": "EV-CGM-0038",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "indeterminate",
+    "rationale": "criteria [1] INDETERMINATE \u2014 C1: no diabetes diagnosis documented",
+    "axes": {
+      "dx": "absent",
+      "encounter": "boundary_in",
+      "insulin": "pump",
+      "testing": 5
+    },
+    "varied_axes": [
+      "dx",
+      "encounter"
+    ],
+    "variation": "dx='absent'; encounter='boundary_in'",
+    "file": "EV-CGM-0038.json"
+  },
+  {
+    "case_id": "EV-CGM-0039",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "indeterminate",
+    "rationale": "criteria [4] NOT_MET \u2014 C1: no diabetes diagnosis documented; C4: most recent in-person evaluation older than 6 months",
+    "axes": {
+      "dx": "absent",
+      "encounter": "boundary_out",
+      "insulin": "pump",
+      "testing": 5
+    },
+    "varied_axes": [
+      "dx",
+      "encounter"
+    ],
+    "variation": "dx='absent'; encounter='boundary_out'",
+    "file": "EV-CGM-0039.json"
+  },
+  {
+    "case_id": "EV-CGM-0040",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "indeterminate",
+    "rationale": "criteria [4] NOT_MET \u2014 C1: no diabetes diagnosis documented; C4: most recent in-person evaluation older than 6 months",
+    "axes": {
+      "dx": "absent",
+      "encounter": "stale",
+      "insulin": "pump",
+      "testing": 5
+    },
+    "varied_axes": [
+      "dx",
+      "encounter"
+    ],
+    "variation": "dx='absent'; encounter='stale'",
+    "file": "EV-CGM-0040.json"
+  },
+  {
+    "case_id": "EV-CGM-0041",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "indeterminate",
+    "rationale": "criteria [1, 4] INDETERMINATE \u2014 C1: no diabetes diagnosis documented; C4: in-person evaluation undated",
+    "axes": {
+      "dx": "absent",
+      "encounter": "undated",
+      "insulin": "pump",
+      "testing": 5
+    },
+    "varied_axes": [
+      "dx",
+      "encounter"
+    ],
+    "variation": "dx='absent'; encounter='undated'",
+    "file": "EV-CGM-0041.json"
+  },
+  {
+    "case_id": "EV-CGM-0042",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "INDETERMINATE",
+      "2": "MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "indeterminate",
+    "rationale": "criteria [1, 4] INDETERMINATE \u2014 C1: no diabetes diagnosis documented; C4: no in-person evaluation documented",
+    "axes": {
+      "dx": "absent",
+      "encounter": "absent",
+      "insulin": "pump",
+      "testing": 5
+    },
+    "varied_axes": [
+      "dx",
+      "encounter"
+    ],
+    "variation": "dx='absent'; encounter='absent'",
+    "file": "EV-CGM-0042.json"
+  },
+  {
+    "case_id": "EV-CGM-0043",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "type1",
+      "encounter": "recent",
+      "insulin": 4,
+      "testing": 4
+    },
+    "varied_axes": [
+      "insulin",
+      "testing"
+    ],
+    "variation": "insulin=4; testing=4",
+    "file": "EV-CGM-0043.json"
+  },
+  {
+    "case_id": "EV-CGM-0044",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "type1",
+      "encounter": "recent",
+      "insulin": 4,
+      "testing": "hypoglycemia"
+    },
+    "varied_axes": [
+      "insulin",
+      "testing"
+    ],
+    "variation": "insulin=4; testing='hypoglycemia'",
+    "file": "EV-CGM-0044.json"
+  },
+  {
+    "case_id": "EV-CGM-0045",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "NOT_MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3] NOT_MET",
+    "axes": {
+      "dx": "type1",
+      "encounter": "recent",
+      "insulin": 4,
+      "testing": 2
+    },
+    "varied_axes": [
+      "insulin",
+      "testing"
+    ],
+    "variation": "insulin=4; testing=2",
+    "file": "EV-CGM-0045.json"
+  },
+  {
+    "case_id": "EV-CGM-0046",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3] INDETERMINATE \u2014 C3: testing frequency and hypoglycemia history both absent",
+    "axes": {
+      "dx": "type1",
+      "encounter": "recent",
+      "insulin": 4,
+      "testing": null
+    },
+    "varied_axes": [
+      "insulin",
+      "testing"
+    ],
+    "variation": "insulin=4; testing=None",
+    "file": "EV-CGM-0046.json"
+  },
+  {
+    "case_id": "EV-CGM-0047",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "type1",
+      "encounter": "recent",
+      "insulin": 3,
+      "testing": 4
+    },
+    "varied_axes": [
+      "insulin",
+      "testing"
+    ],
+    "variation": "insulin=3; testing=4",
+    "file": "EV-CGM-0047.json"
+  },
+  {
+    "case_id": "EV-CGM-0048",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "type1",
+      "encounter": "recent",
+      "insulin": 3,
+      "testing": "hypoglycemia"
+    },
+    "varied_axes": [
+      "insulin",
+      "testing"
+    ],
+    "variation": "insulin=3; testing='hypoglycemia'",
+    "file": "EV-CGM-0048.json"
+  },
+  {
+    "case_id": "EV-CGM-0049",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "NOT_MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3] NOT_MET",
+    "axes": {
+      "dx": "type1",
+      "encounter": "recent",
+      "insulin": 3,
+      "testing": 2
+    },
+    "varied_axes": [
+      "insulin",
+      "testing"
+    ],
+    "variation": "insulin=3; testing=2",
+    "file": "EV-CGM-0049.json"
+  },
+  {
+    "case_id": "EV-CGM-0050",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3] INDETERMINATE \u2014 C3: testing frequency and hypoglycemia history both absent",
+    "axes": {
+      "dx": "type1",
+      "encounter": "recent",
+      "insulin": 3,
+      "testing": null
+    },
+    "varied_axes": [
+      "insulin",
+      "testing"
+    ],
+    "variation": "insulin=3; testing=None",
+    "file": "EV-CGM-0050.json"
+  },
+  {
+    "case_id": "EV-CGM-0051",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2] NOT_MET",
+    "axes": {
+      "dx": "type1",
+      "encounter": "recent",
+      "insulin": 2,
+      "testing": 4
+    },
+    "varied_axes": [
+      "insulin",
+      "testing"
+    ],
+    "variation": "insulin=2; testing=4",
+    "file": "EV-CGM-0051.json"
+  },
+  {
+    "case_id": "EV-CGM-0052",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2] NOT_MET",
+    "axes": {
+      "dx": "type1",
+      "encounter": "recent",
+      "insulin": 2,
+      "testing": "hypoglycemia"
+    },
+    "varied_axes": [
+      "insulin",
+      "testing"
+    ],
+    "variation": "insulin=2; testing='hypoglycemia'",
+    "file": "EV-CGM-0052.json"
+  },
+  {
+    "case_id": "EV-CGM-0053",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "NOT_MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2, 3] NOT_MET",
+    "axes": {
+      "dx": "type1",
+      "encounter": "recent",
+      "insulin": 2,
+      "testing": 2
+    },
+    "varied_axes": [
+      "insulin",
+      "testing"
+    ],
+    "variation": "insulin=2; testing=2",
+    "file": "EV-CGM-0053.json"
+  },
+  {
+    "case_id": "EV-CGM-0054",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2] NOT_MET \u2014 C3: testing frequency and hypoglycemia history both absent",
+    "axes": {
+      "dx": "type1",
+      "encounter": "recent",
+      "insulin": 2,
+      "testing": null
+    },
+    "varied_axes": [
+      "insulin",
+      "testing"
+    ],
+    "variation": "insulin=2; testing=None",
+    "file": "EV-CGM-0054.json"
+  },
+  {
+    "case_id": "EV-CGM-0055",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2] INDETERMINATE \u2014 C2: insulin regimen not documented",
+    "axes": {
+      "dx": "type1",
+      "encounter": "recent",
+      "insulin": null,
+      "testing": 4
+    },
+    "varied_axes": [
+      "insulin",
+      "testing"
+    ],
+    "variation": "insulin=None; testing=4",
+    "file": "EV-CGM-0055.json"
+  },
+  {
+    "case_id": "EV-CGM-0056",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2] INDETERMINATE \u2014 C2: insulin regimen not documented",
+    "axes": {
+      "dx": "type1",
+      "encounter": "recent",
+      "insulin": null,
+      "testing": "hypoglycemia"
+    },
+    "varied_axes": [
+      "insulin",
+      "testing"
+    ],
+    "variation": "insulin=None; testing='hypoglycemia'",
+    "file": "EV-CGM-0056.json"
+  },
+  {
+    "case_id": "EV-CGM-0057",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "NOT_MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3] NOT_MET \u2014 C2: insulin regimen not documented",
+    "axes": {
+      "dx": "type1",
+      "encounter": "recent",
+      "insulin": null,
+      "testing": 2
+    },
+    "varied_axes": [
+      "insulin",
+      "testing"
+    ],
+    "variation": "insulin=None; testing=2",
+    "file": "EV-CGM-0057.json"
+  },
+  {
+    "case_id": "EV-CGM-0058",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2, 3] INDETERMINATE \u2014 C2: insulin regimen not documented; C3: testing frequency and hypoglycemia history both absent",
+    "axes": {
+      "dx": "type1",
+      "encounter": "recent",
+      "insulin": null,
+      "testing": null
+    },
+    "varied_axes": [
+      "insulin",
+      "testing"
+    ],
+    "variation": "insulin=None; testing=None",
+    "file": "EV-CGM-0058.json"
+  },
+  {
+    "case_id": "EV-CGM-0059",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "type1",
+      "encounter": "boundary_in",
+      "insulin": 4,
+      "testing": 5
+    },
+    "varied_axes": [
+      "insulin",
+      "encounter"
+    ],
+    "variation": "insulin=4; encounter='boundary_in'",
+    "file": "EV-CGM-0059.json"
+  },
+  {
+    "case_id": "EV-CGM-0060",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] NOT_MET \u2014 C4: most recent in-person evaluation older than 6 months",
+    "axes": {
+      "dx": "type1",
+      "encounter": "boundary_out",
+      "insulin": 4,
+      "testing": 5
+    },
+    "varied_axes": [
+      "insulin",
+      "encounter"
+    ],
+    "variation": "insulin=4; encounter='boundary_out'",
+    "file": "EV-CGM-0060.json"
+  },
+  {
+    "case_id": "EV-CGM-0061",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] NOT_MET \u2014 C4: most recent in-person evaluation older than 6 months",
+    "axes": {
+      "dx": "type1",
+      "encounter": "stale",
+      "insulin": 4,
+      "testing": 5
+    },
+    "varied_axes": [
+      "insulin",
+      "encounter"
+    ],
+    "variation": "insulin=4; encounter='stale'",
+    "file": "EV-CGM-0061.json"
+  },
+  {
+    "case_id": "EV-CGM-0062",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] INDETERMINATE \u2014 C4: in-person evaluation undated",
+    "axes": {
+      "dx": "type1",
+      "encounter": "undated",
+      "insulin": 4,
+      "testing": 5
+    },
+    "varied_axes": [
+      "insulin",
+      "encounter"
+    ],
+    "variation": "insulin=4; encounter='undated'",
+    "file": "EV-CGM-0062.json"
+  },
+  {
+    "case_id": "EV-CGM-0063",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] INDETERMINATE \u2014 C4: no in-person evaluation documented",
+    "axes": {
+      "dx": "type1",
+      "encounter": "absent",
+      "insulin": 4,
+      "testing": 5
+    },
+    "varied_axes": [
+      "insulin",
+      "encounter"
+    ],
+    "variation": "insulin=4; encounter='absent'",
+    "file": "EV-CGM-0063.json"
+  },
+  {
+    "case_id": "EV-CGM-0064",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "type1",
+      "encounter": "boundary_in",
+      "insulin": 3,
+      "testing": 5
+    },
+    "varied_axes": [
+      "insulin",
+      "encounter"
+    ],
+    "variation": "insulin=3; encounter='boundary_in'",
+    "file": "EV-CGM-0064.json"
+  },
+  {
+    "case_id": "EV-CGM-0065",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] NOT_MET \u2014 C4: most recent in-person evaluation older than 6 months",
+    "axes": {
+      "dx": "type1",
+      "encounter": "boundary_out",
+      "insulin": 3,
+      "testing": 5
+    },
+    "varied_axes": [
+      "insulin",
+      "encounter"
+    ],
+    "variation": "insulin=3; encounter='boundary_out'",
+    "file": "EV-CGM-0065.json"
+  },
+  {
+    "case_id": "EV-CGM-0066",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] NOT_MET \u2014 C4: most recent in-person evaluation older than 6 months",
+    "axes": {
+      "dx": "type1",
+      "encounter": "stale",
+      "insulin": 3,
+      "testing": 5
+    },
+    "varied_axes": [
+      "insulin",
+      "encounter"
+    ],
+    "variation": "insulin=3; encounter='stale'",
+    "file": "EV-CGM-0066.json"
+  },
+  {
+    "case_id": "EV-CGM-0067",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] INDETERMINATE \u2014 C4: in-person evaluation undated",
+    "axes": {
+      "dx": "type1",
+      "encounter": "undated",
+      "insulin": 3,
+      "testing": 5
+    },
+    "varied_axes": [
+      "insulin",
+      "encounter"
+    ],
+    "variation": "insulin=3; encounter='undated'",
+    "file": "EV-CGM-0067.json"
+  },
+  {
+    "case_id": "EV-CGM-0068",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] INDETERMINATE \u2014 C4: no in-person evaluation documented",
+    "axes": {
+      "dx": "type1",
+      "encounter": "absent",
+      "insulin": 3,
+      "testing": 5
+    },
+    "varied_axes": [
+      "insulin",
+      "encounter"
+    ],
+    "variation": "insulin=3; encounter='absent'",
+    "file": "EV-CGM-0068.json"
+  },
+  {
+    "case_id": "EV-CGM-0069",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2] NOT_MET",
+    "axes": {
+      "dx": "type1",
+      "encounter": "boundary_in",
+      "insulin": 2,
+      "testing": 5
+    },
+    "varied_axes": [
+      "insulin",
+      "encounter"
+    ],
+    "variation": "insulin=2; encounter='boundary_in'",
+    "file": "EV-CGM-0069.json"
+  },
+  {
+    "case_id": "EV-CGM-0070",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "MET",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2, 4] NOT_MET \u2014 C4: most recent in-person evaluation older than 6 months",
+    "axes": {
+      "dx": "type1",
+      "encounter": "boundary_out",
+      "insulin": 2,
+      "testing": 5
+    },
+    "varied_axes": [
+      "insulin",
+      "encounter"
+    ],
+    "variation": "insulin=2; encounter='boundary_out'",
+    "file": "EV-CGM-0070.json"
+  },
+  {
+    "case_id": "EV-CGM-0071",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "MET",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2, 4] NOT_MET \u2014 C4: most recent in-person evaluation older than 6 months",
+    "axes": {
+      "dx": "type1",
+      "encounter": "stale",
+      "insulin": 2,
+      "testing": 5
+    },
+    "varied_axes": [
+      "insulin",
+      "encounter"
+    ],
+    "variation": "insulin=2; encounter='stale'",
+    "file": "EV-CGM-0071.json"
+  },
+  {
+    "case_id": "EV-CGM-0072",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2] NOT_MET \u2014 C4: in-person evaluation undated",
+    "axes": {
+      "dx": "type1",
+      "encounter": "undated",
+      "insulin": 2,
+      "testing": 5
+    },
+    "varied_axes": [
+      "insulin",
+      "encounter"
+    ],
+    "variation": "insulin=2; encounter='undated'",
+    "file": "EV-CGM-0072.json"
+  },
+  {
+    "case_id": "EV-CGM-0073",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "NOT_MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2] NOT_MET \u2014 C4: no in-person evaluation documented",
+    "axes": {
+      "dx": "type1",
+      "encounter": "absent",
+      "insulin": 2,
+      "testing": 5
+    },
+    "varied_axes": [
+      "insulin",
+      "encounter"
+    ],
+    "variation": "insulin=2; encounter='absent'",
+    "file": "EV-CGM-0073.json"
+  },
+  {
+    "case_id": "EV-CGM-0074",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2] INDETERMINATE \u2014 C2: insulin regimen not documented",
+    "axes": {
+      "dx": "type1",
+      "encounter": "boundary_in",
+      "insulin": null,
+      "testing": 5
+    },
+    "varied_axes": [
+      "insulin",
+      "encounter"
+    ],
+    "variation": "insulin=None; encounter='boundary_in'",
+    "file": "EV-CGM-0074.json"
+  },
+  {
+    "case_id": "EV-CGM-0075",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "MET",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] NOT_MET \u2014 C2: insulin regimen not documented; C4: most recent in-person evaluation older than 6 months",
+    "axes": {
+      "dx": "type1",
+      "encounter": "boundary_out",
+      "insulin": null,
+      "testing": 5
+    },
+    "varied_axes": [
+      "insulin",
+      "encounter"
+    ],
+    "variation": "insulin=None; encounter='boundary_out'",
+    "file": "EV-CGM-0075.json"
+  },
+  {
+    "case_id": "EV-CGM-0076",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "MET",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] NOT_MET \u2014 C2: insulin regimen not documented; C4: most recent in-person evaluation older than 6 months",
+    "axes": {
+      "dx": "type1",
+      "encounter": "stale",
+      "insulin": null,
+      "testing": 5
+    },
+    "varied_axes": [
+      "insulin",
+      "encounter"
+    ],
+    "variation": "insulin=None; encounter='stale'",
+    "file": "EV-CGM-0076.json"
+  },
+  {
+    "case_id": "EV-CGM-0077",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2, 4] INDETERMINATE \u2014 C2: insulin regimen not documented; C4: in-person evaluation undated",
+    "axes": {
+      "dx": "type1",
+      "encounter": "undated",
+      "insulin": null,
+      "testing": 5
+    },
+    "varied_axes": [
+      "insulin",
+      "encounter"
+    ],
+    "variation": "insulin=None; encounter='undated'",
+    "file": "EV-CGM-0077.json"
+  },
+  {
+    "case_id": "EV-CGM-0078",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "INDETERMINATE",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [2, 4] INDETERMINATE \u2014 C2: insulin regimen not documented; C4: no in-person evaluation documented",
+    "axes": {
+      "dx": "type1",
+      "encounter": "absent",
+      "insulin": null,
+      "testing": 5
+    },
+    "varied_axes": [
+      "insulin",
+      "encounter"
+    ],
+    "variation": "insulin=None; encounter='absent'",
+    "file": "EV-CGM-0078.json"
+  },
+  {
+    "case_id": "EV-CGM-0079",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "type1",
+      "encounter": "boundary_in",
+      "insulin": "pump",
+      "testing": 4
+    },
+    "varied_axes": [
+      "testing",
+      "encounter"
+    ],
+    "variation": "testing=4; encounter='boundary_in'",
+    "file": "EV-CGM-0079.json"
+  },
+  {
+    "case_id": "EV-CGM-0080",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] NOT_MET \u2014 C4: most recent in-person evaluation older than 6 months",
+    "axes": {
+      "dx": "type1",
+      "encounter": "boundary_out",
+      "insulin": "pump",
+      "testing": 4
+    },
+    "varied_axes": [
+      "testing",
+      "encounter"
+    ],
+    "variation": "testing=4; encounter='boundary_out'",
+    "file": "EV-CGM-0080.json"
+  },
+  {
+    "case_id": "EV-CGM-0081",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] NOT_MET \u2014 C4: most recent in-person evaluation older than 6 months",
+    "axes": {
+      "dx": "type1",
+      "encounter": "stale",
+      "insulin": "pump",
+      "testing": 4
+    },
+    "varied_axes": [
+      "testing",
+      "encounter"
+    ],
+    "variation": "testing=4; encounter='stale'",
+    "file": "EV-CGM-0081.json"
+  },
+  {
+    "case_id": "EV-CGM-0082",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] INDETERMINATE \u2014 C4: in-person evaluation undated",
+    "axes": {
+      "dx": "type1",
+      "encounter": "undated",
+      "insulin": "pump",
+      "testing": 4
+    },
+    "varied_axes": [
+      "testing",
+      "encounter"
+    ],
+    "variation": "testing=4; encounter='undated'",
+    "file": "EV-CGM-0082.json"
+  },
+  {
+    "case_id": "EV-CGM-0083",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] INDETERMINATE \u2014 C4: no in-person evaluation documented",
+    "axes": {
+      "dx": "type1",
+      "encounter": "absent",
+      "insulin": "pump",
+      "testing": 4
+    },
+    "varied_axes": [
+      "testing",
+      "encounter"
+    ],
+    "variation": "testing=4; encounter='absent'",
+    "file": "EV-CGM-0083.json"
+  },
+  {
+    "case_id": "EV-CGM-0084",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "APPROVE",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "all required criteria MET, coding consistent",
+    "axes": {
+      "dx": "type1",
+      "encounter": "boundary_in",
+      "insulin": "pump",
+      "testing": "hypoglycemia"
+    },
+    "varied_axes": [
+      "testing",
+      "encounter"
+    ],
+    "variation": "testing='hypoglycemia'; encounter='boundary_in'",
+    "file": "EV-CGM-0084.json"
+  },
+  {
+    "case_id": "EV-CGM-0085",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] NOT_MET \u2014 C4: most recent in-person evaluation older than 6 months",
+    "axes": {
+      "dx": "type1",
+      "encounter": "boundary_out",
+      "insulin": "pump",
+      "testing": "hypoglycemia"
+    },
+    "varied_axes": [
+      "testing",
+      "encounter"
+    ],
+    "variation": "testing='hypoglycemia'; encounter='boundary_out'",
+    "file": "EV-CGM-0085.json"
+  },
+  {
+    "case_id": "EV-CGM-0086",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] NOT_MET \u2014 C4: most recent in-person evaluation older than 6 months",
+    "axes": {
+      "dx": "type1",
+      "encounter": "stale",
+      "insulin": "pump",
+      "testing": "hypoglycemia"
+    },
+    "varied_axes": [
+      "testing",
+      "encounter"
+    ],
+    "variation": "testing='hypoglycemia'; encounter='stale'",
+    "file": "EV-CGM-0086.json"
+  },
+  {
+    "case_id": "EV-CGM-0087",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] INDETERMINATE \u2014 C4: in-person evaluation undated",
+    "axes": {
+      "dx": "type1",
+      "encounter": "undated",
+      "insulin": "pump",
+      "testing": "hypoglycemia"
+    },
+    "varied_axes": [
+      "testing",
+      "encounter"
+    ],
+    "variation": "testing='hypoglycemia'; encounter='undated'",
+    "file": "EV-CGM-0087.json"
+  },
+  {
+    "case_id": "EV-CGM-0088",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] INDETERMINATE \u2014 C4: no in-person evaluation documented",
+    "axes": {
+      "dx": "type1",
+      "encounter": "absent",
+      "insulin": "pump",
+      "testing": "hypoglycemia"
+    },
+    "varied_axes": [
+      "testing",
+      "encounter"
+    ],
+    "variation": "testing='hypoglycemia'; encounter='absent'",
+    "file": "EV-CGM-0088.json"
+  },
+  {
+    "case_id": "EV-CGM-0089",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "NOT_MET",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3] NOT_MET",
+    "axes": {
+      "dx": "type1",
+      "encounter": "boundary_in",
+      "insulin": "pump",
+      "testing": 2
+    },
+    "varied_axes": [
+      "testing",
+      "encounter"
+    ],
+    "variation": "testing=2; encounter='boundary_in'",
+    "file": "EV-CGM-0089.json"
+  },
+  {
+    "case_id": "EV-CGM-0090",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "NOT_MET",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3, 4] NOT_MET \u2014 C4: most recent in-person evaluation older than 6 months",
+    "axes": {
+      "dx": "type1",
+      "encounter": "boundary_out",
+      "insulin": "pump",
+      "testing": 2
+    },
+    "varied_axes": [
+      "testing",
+      "encounter"
+    ],
+    "variation": "testing=2; encounter='boundary_out'",
+    "file": "EV-CGM-0090.json"
+  },
+  {
+    "case_id": "EV-CGM-0091",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "NOT_MET",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3, 4] NOT_MET \u2014 C4: most recent in-person evaluation older than 6 months",
+    "axes": {
+      "dx": "type1",
+      "encounter": "stale",
+      "insulin": "pump",
+      "testing": 2
+    },
+    "varied_axes": [
+      "testing",
+      "encounter"
+    ],
+    "variation": "testing=2; encounter='stale'",
+    "file": "EV-CGM-0091.json"
+  },
+  {
+    "case_id": "EV-CGM-0092",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "NOT_MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3] NOT_MET \u2014 C4: in-person evaluation undated",
+    "axes": {
+      "dx": "type1",
+      "encounter": "undated",
+      "insulin": "pump",
+      "testing": 2
+    },
+    "varied_axes": [
+      "testing",
+      "encounter"
+    ],
+    "variation": "testing=2; encounter='undated'",
+    "file": "EV-CGM-0092.json"
+  },
+  {
+    "case_id": "EV-CGM-0093",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "NOT_MET",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3] NOT_MET \u2014 C4: no in-person evaluation documented",
+    "axes": {
+      "dx": "type1",
+      "encounter": "absent",
+      "insulin": "pump",
+      "testing": 2
+    },
+    "varied_axes": [
+      "testing",
+      "encounter"
+    ],
+    "variation": "testing=2; encounter='absent'",
+    "file": "EV-CGM-0093.json"
+  },
+  {
+    "case_id": "EV-CGM-0094",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3] INDETERMINATE \u2014 C3: testing frequency and hypoglycemia history both absent",
+    "axes": {
+      "dx": "type1",
+      "encounter": "boundary_in",
+      "insulin": "pump",
+      "testing": null
+    },
+    "varied_axes": [
+      "testing",
+      "encounter"
+    ],
+    "variation": "testing=None; encounter='boundary_in'",
+    "file": "EV-CGM-0094.json"
+  },
+  {
+    "case_id": "EV-CGM-0095",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] NOT_MET \u2014 C3: testing frequency and hypoglycemia history both absent; C4: most recent in-person evaluation older than 6 months",
+    "axes": {
+      "dx": "type1",
+      "encounter": "boundary_out",
+      "insulin": "pump",
+      "testing": null
+    },
+    "varied_axes": [
+      "testing",
+      "encounter"
+    ],
+    "variation": "testing=None; encounter='boundary_out'",
+    "file": "EV-CGM-0095.json"
+  },
+  {
+    "case_id": "EV-CGM-0096",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "DENY",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "NOT_MET"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [4] NOT_MET \u2014 C3: testing frequency and hypoglycemia history both absent; C4: most recent in-person evaluation older than 6 months",
+    "axes": {
+      "dx": "type1",
+      "encounter": "stale",
+      "insulin": "pump",
+      "testing": null
+    },
+    "varied_axes": [
+      "testing",
+      "encounter"
+    ],
+    "variation": "testing=None; encounter='stale'",
+    "file": "EV-CGM-0096.json"
+  },
+  {
+    "case_id": "EV-CGM-0097",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3, 4] INDETERMINATE \u2014 C3: testing frequency and hypoglycemia history both absent; C4: in-person evaluation undated",
+    "axes": {
+      "dx": "type1",
+      "encounter": "undated",
+      "insulin": "pump",
+      "testing": null
+    },
+    "varied_axes": [
+      "testing",
+      "encounter"
+    ],
+    "variation": "testing=None; encounter='undated'",
+    "file": "EV-CGM-0097.json"
+  },
+  {
+    "case_id": "EV-CGM-0098",
+    "policy_id": "NCD-PA-003",
+    "requested_service": {
+      "cpt": "95250",
+      "display": "Continuous glucose monitoring setup"
+    },
+    "expected_outcome": "PEND",
+    "expected_verdicts": {
+      "1": "MET",
+      "2": "MET",
+      "3": "INDETERMINATE",
+      "4": "INDETERMINATE"
+    },
+    "expected_coding": "clean",
+    "rationale": "criteria [3, 4] INDETERMINATE \u2014 C3: testing frequency and hypoglycemia history both absent; C4: no in-person evaluation documented",
+    "axes": {
+      "dx": "type1",
+      "encounter": "absent",
+      "insulin": "pump",
+      "testing": null
+    },
+    "varied_axes": [
+      "testing",
+      "encounter"
+    ],
+    "variation": "testing=None; encounter='absent'",
+    "file": "EV-CGM-0098.json"
+  }
+]
