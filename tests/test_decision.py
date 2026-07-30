@@ -6,7 +6,11 @@ heuristic exactly, including the three-way outcome and NOT_APPLICABLE handling.
 
 from pa_system.agents.decision import DecisionAgent
 from pa_system.core.contracts import (
-    CodingFlag, CodingResult, CriterionValidation, Outcome, Verdict,
+    CodingFlag,
+    CodingResult,
+    CriterionValidation,
+    Outcome,
+    Verdict,
 )
 
 
@@ -58,15 +62,29 @@ def test_not_applicable_excluded_from_required_set():
     assert DecisionAgent().decide(crits, _coding()).outcome == Outcome.APPROVE
 
 
-def test_confidence_is_mean_certainty_and_uncalibrated():
+def test_evidence_completeness_is_mean_certainty_and_uncalibrated():
     crits = [_crit(1, Verdict.MET, certainty=1.0), _crit(2, Verdict.MET, certainty=0.75)]
     d = DecisionAgent().decide(crits, _coding())
-    assert d.confidence == 0.88  # round((1.0 + 0.75)/2, 2)
+    assert d.evidence_completeness == 0.88  # round((1.0 + 0.75)/2, 2)
     assert d.calibrated is False
 
 
-def test_indeterminate_lowers_confidence():
-    high = DecisionAgent().decide([_crit(1, Verdict.MET), _crit(2, Verdict.MET)], _coding()).confidence
+def test_indeterminate_lowers_evidence_completeness():
+    high = DecisionAgent().decide(
+        [_crit(1, Verdict.MET), _crit(2, Verdict.MET)], _coding()).evidence_completeness
     low = DecisionAgent().decide(
-        [_crit(1, Verdict.MET), _crit(2, Verdict.INDETERMINATE, certainty=0.0)], _coding()).confidence
+        [_crit(1, Verdict.MET), _crit(2, Verdict.INDETERMINATE, certainty=0.0)],
+        _coding()).evidence_completeness
     assert low < high
+
+
+def test_decision_has_no_confidence_attribute():
+    """The field is deliberately NOT called `confidence`.
+
+    The calibration study measured AUROC = 0.472 against correctness — chance — so
+    the score does not predict whether a decision is right and must not be named as
+    though it does. Asserting the absence keeps a future "helpful" alias from
+    quietly reintroducing the misreading."""
+    d = DecisionAgent().decide([_crit(1, Verdict.MET)], _coding())
+    assert not hasattr(d, "confidence")
+    assert "confidence" not in d.model_dump()

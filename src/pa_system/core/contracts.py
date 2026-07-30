@@ -14,8 +14,10 @@ WHY THIS MATTERS FOR THE DISSERTATION
   here instead of silently corrupting a downstream agent.
 """
 
+import hashlib
 from enum import Enum
 from typing import Optional
+
 from pydantic import BaseModel, Field
 
 
@@ -54,9 +56,28 @@ class PolicyChunk(BaseModel):
     has_conditional_logic: bool = False # heuristic: contains if/unless/except/and-or
 
     def chunk_id(self) -> str:
-        """Stable, unique primary key in the vector store."""
+        """Stable, unique primary key in the vector store.
+
+        Uses SHA-1 of the chunk text, NOT Python's builtin `hash()`. `hash()` on a
+        str is salted per interpreter process (PEP 456), so the previous
+        implementation produced a DIFFERENT id for the same chunk on every run —
+        directly contradicting the word "stable" above it. Consequences that were
+        latent rather than theoretical:
+
+          * an incremental re-index would insert duplicates instead of upserting,
+            because the same chunk arrived under a new key;
+          * a chunk id quoted in the dissertation (or in an audit trail) could not
+            be resolved again afterwards;
+          * two processes sharing one Chroma collection would disagree about
+            identity.
+
+        SHA-1 is used as a content fingerprint only — no security property is
+        claimed or needed. 8 hex chars gives ~4 billion values, ample for a policy
+        corpus, and the policy_id + section prefix keeps ids human-readable.
+        """
         suffix = f"crit{self.criterion_no}" if self.criterion_no is not None else self.section
-        return f"{self.policy_id}::{suffix}::{abs(hash(self.text)) % 100000}"
+        digest = hashlib.sha1(self.text.encode("utf-8")).hexdigest()[:8]
+        return f"{self.policy_id}::{suffix}::{digest}"
 
     def label(self) -> str:
         """Human label for citations/printing, e.g. 'Criterion 2'."""
@@ -289,7 +310,13 @@ class CodingResult(BaseModel):
     because a coding mismatch can independently cause denial (diss. 1.5, 2.3.3).
     A typed list of flags, not a pass/fail blob."""
 
-    policy_id: Optional[str] = None
+    policy_id: Optional[str] = None      # top candidate, for display/back-compat
+    # Every candidate policy coverage was assessed against. `policy_cpts` and
+    # `policy_covered_icd10` are the UNION across these, because the retriever does
+    # not promise exactly one governing policy (see PolicyCandidate) and judging a
+    # code against whichever policy sorted first could flag something a sibling
+    # candidate plainly covers.
+    policy_ids: list[str] = Field(default_factory=list)
     requested_cpts: list[str] = Field(default_factory=list)
     request_icd10: list[str] = Field(default_factory=list)
     policy_cpts: list[str] = Field(default_factory=list)
@@ -316,12 +343,43 @@ class Decision(BaseModel):
     UNCALIBRATED heuristic (see decision.py) — calibration is a later phase."""
 
     outcome: Outcome
-    confidence: float                   # [0,1], uncalibrated heuristic
-    confidence_basis: str               # one line stating exactly how it was computed
+
+    # NOT "confidence". This was renamed on the strength of a measurement, not
+    # taste: the calibration study (eval/calibration.py, scripts/run_calibration.py)
+    # found AUROC = 0.472 against decision correctness — i.e. CHANCE. The score does
+    # not predict whether the decision is right, and isotonic recalibration cannot
+    # make it do so; it can only collapse the score to the base rate.
+    #
+    # The reason is structural. The value is the mean per-criterion certainty over
+    # the criteria that were RETRIEVED, so it measures how much of the decision
+    # rests on determinate evidence — and it is blind to whether the correct
+    # criteria were retrieved at all. In the retrieval ablation, where mis-routing
+    # is the dominant error mode, a wrong policy still yields criteria that evaluate
+    # determinately and the score stays high while the answer is wrong.
+    #
+    # Calling that "confidence" invites a reader (or a clinician) to treat it as
+    # P(correct). It is an evidence-completeness measure and is named as one.
+    # `calibrated` is retained and stays False: nothing here is a probability.
+    evidence_completeness: float        # [0,1], uncalibrated; NOT P(correct)
+    completeness_basis: str             # one line stating exactly how it was computed
     precedence_rule: str                # which rule in the precedence ladder fired
     driving_criteria: list[int] = Field(default_factory=list)   # criterion_no(s) that determined it
     rationale: str = ""
     calibrated: bool = False            # explicit: this is NOT a calibrated probability
+
+    # --- Coverage STRUCTURE (criterion groups; see core/criteria_logic.py) ---
+    # Criteria are combined by a per-policy all_of/any_of tree, not a flat "every
+    # criterion must pass". These three fields record how that came out, because
+    # on a disjunctive policy the structure — not any single criterion — is what
+    # carries the decision, and an auditor has to be able to see which.
+    #
+    # NOTE: typed as plain str/list rather than importing LogicEvaluation, which
+    # would make contracts <-> criteria_logic a circular import. criteria_logic
+    # depends on the contracts, never the reverse.
+    structure_rule: str = ""            # e.g. "any_of:satisfied" | "all_of:failed"
+    structure_declared: bool = False    # True = transcribed from the policy text;
+                                        # False = conjunctive all_of default
+    logic_outline: list[str] = Field(default_factory=list)  # indented tree trace
 
 
 class Explanation(BaseModel):
@@ -334,6 +392,15 @@ class Explanation(BaseModel):
     criterion_lines: list[str] = Field(default_factory=list)
     citations: list[str] = Field(default_factory=list)
     generated_by: str = "template"      # "template" | "llm"
+
+    # --- Rephrase audit (see agents/explanation_guard.py) ---
+    # A rephrase is only accepted if it provably adds nothing. When the guard
+    # rejects one, `generated_by` stays "template" and the proven violations are
+    # recorded here — so a suppressed hallucination leaves evidence rather than
+    # vanishing silently. Non-empty `guard_violations` with generated_by ==
+    # "template" is the signature of a caught fabrication attempt.
+    rephrase_attempted: bool = False
+    guard_violations: list[str] = Field(default_factory=list)
 
 
 class InformationRequest(BaseModel):
