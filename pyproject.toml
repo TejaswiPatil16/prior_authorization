@@ -1,0 +1,152 @@
+#
+# Project metadata + tooling config for the Prior Authorization Automation
+# Agent System.
+#
+# WHY THIS FILE EXISTS (reproducibility, dissertation §3.5 / appendix):
+#   1. It makes `pa_system` an INSTALLABLE package (src layout), so every script,
+#      test, and notebook imports it the same way. Before this file, ten separate
+#      modules each did `sys.path.insert(0, ROOT / "src")` — a fragile hack that
+#      silently breaks the moment a file moves to a different directory depth.
+#   2. It pins the interpreter range. The original .venv broke when Homebrew
+#      moved its default `python3` from 3.12 to 3.13, because the pinned
+#      dependency set below predates 3.13 wheels. Recording the supported range
+#      here means "it worked on my machine" is a checkable claim, not a hope.
+#   3. It centralises pytest / ruff / coverage config so CI and a local run
+#      execute IDENTICALLY — no flags to remember, no drift.
+#
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pa-system"
+version = "0.4.0"
+description = "Multi-agent prior-authorization automation over synthetic FHIR data and CMS-style coverage policies"
+readme = "README.md"
+# 3.12 and 3.13 are both supported. The lower bound is real (the codebase uses
+# PEP 604 `X | Y` annotations and `list[str]` generics throughout); there is no
+# upper bound because the dependency set was verified against 3.13 — pydantic
+# 2.8.2, sentence-transformers 3.0.1, langgraph 0.2.14 and onnxruntime all ship
+# cp313 wheels. The one exception was chromadb 0.5.3, whose chroma-hnswlib 0.7.3
+# dependency has no cp313 wheel; requirements.txt pins 0.5.23 instead.
+requires-python = ">=3.12"
+
+[project.optional-dependencies]
+# Demo UI only. Kept OUT of requirements.txt because the pipeline, the API, and
+# every evaluation script run without it — a viva demo tool should not be a
+# dependency of the thing being demonstrated.
+#   pip install -e ".[ui]"   then   streamlit run ui/app.py
+# UPPER BOUND IS LOAD-BEARING, not caution. Streamlit >= ~1.51 replaced tornado
+# with starlette and requires a version far newer than fastapi 0.111.1 permits
+# (<0.38). Installing streamlit 1.60 silently upgraded starlette to 1.3.1 and broke
+# the API with "Router.__init__() got an unexpected keyword argument" — the whole
+# API test module failed to even import. Streamlit <= 1.50 is tornado-based and
+# declares no starlette dependency at all, so the two coexist cleanly.
+# Raising this bound means bumping fastapi and re-running tests/test_api.py.
+ui = ["streamlit>=1.38,<1.51"]
+
+# Developer tooling, kept OUT of requirements.txt so the runtime install stays
+# lean on an 8GB machine. Install with:  pip install -e ".[dev]"
+dev = [
+    "pytest==8.3.2",
+    "pytest-cov==5.0.0",
+    "ruff==0.6.2",
+    "httpx==0.28.1",
+    # TEST-ONLY reference implementation. eval/metrics.py computes P/R/F1, macro
+    # averages and Cohen's kappa by hand — the formulas belong in the dissertation,
+    # and a metrics module you cannot audit is worse than no metrics module. This
+    # pins scikit-learn purely so tests can assert the hand-rolled versions match a
+    # trusted implementation. It is deliberately NOT a runtime dependency.
+    "scikit-learn>=1.5",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# =============================================================================
+# pytest
+# =============================================================================
+[tool.pytest.ini_options]
+# `pythonpath` is what retires the sys.path.insert hack in conftest.py and every
+# script: pytest puts src/ on the path before collection, so `import pa_system`
+# resolves whether or not the package has been pip-installed.
+pythonpath = ["src"]
+testpaths = ["tests"]
+# -ra shows a summary of skips at the end. That matters here: the pipeline tests
+# SKIP (not fail) when the embedding model or Chroma is unavailable, and a silent
+# skip is how a suite quietly stops testing the thing it claims to test.
+addopts = "-ra --strict-markers"
+markers = [
+    "slow: needs the embedding model + a built Chroma index (skipped when unavailable)",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning:chromadb.*",
+    "ignore::DeprecationWarning:pydantic.*",
+]
+
+# =============================================================================
+# coverage
+# =============================================================================
+[tool.coverage.run]
+source = ["src/pa_system"]
+branch = true
+omit = [
+    # Data generators are one-shot authoring tools, not runtime code paths.
+    "*/scripts/*",
+]
+
+[tool.coverage.report]
+# Deliberately NOT set to a passing threshold yet: the LLM-assist paths in
+# clinical_validation.py and explanation.py are currently uncovered (they need a
+# live key), and hiding that behind a low bar would misrepresent the suite.
+# Raising this to a real gate is part of the FakeLLMProvider work.
+show_missing = true
+exclude_lines = [
+    "pragma: no cover",
+    "if __name__ == .__main__.:",
+    "raise NotImplementedError",
+]
+
+# =============================================================================
+# ruff  (lint only — no autoformatting, to keep diffs reviewable)
+# =============================================================================
+[tool.ruff]
+line-length = 100
+target-version = "py312"   # lowest supported; keeps pyupgrade from emitting 3.13-only syntax
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "F",    # pyflakes (unused imports/names — catches real dead code)
+    "I",    # import sorting
+    "B",    # flake8-bugbear (mutable defaults, loop-variable capture, ...)
+    "UP",   # pyupgrade (modern syntax for the pinned Python)
+    "C4",   # comprehension simplifications
+]
+ignore = [
+    "E501",  # line length: the long explanatory docstrings are intentional
+    "B008",  # function call in default arg: FastAPI's Depends() idiom
+    # UP007 would rewrite `Optional[int]` as `int | None` across core/contracts.py.
+    # Both are correct on the supported interpreters and pydantic treats them
+    # identically, so the change is pure churn on the most safety-critical file in
+    # the project — and it would touch ~30 field declarations that the dissertation
+    # quotes. Left as-is deliberately; new code uses `X | None`.
+    "UP007",
+]
+
+[tool.ruff.lint.isort]
+# `_bootstrap` MUST be imported before `pa_system` — it is what puts src/ on the
+# path for a bare `python scripts/X.py`. Classifying it as third-party is a small
+# fiction that buys a real guarantee: isort then sorts it into the section ABOVE
+# first-party, so `ruff check --fix` can never reorder the two and silently break
+# every script. (A `known-local-folder` classification would sort it below
+# pa_system, which is exactly the breakage we are preventing.)
+known-third-party = ["_bootstrap"]
+known-first-party = ["pa_system"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests legitimately import fixtures they don't reference directly, and the
+# narrated demo script prints rather than returns.
+"tests/*" = ["F401"]
+"scripts/demo.py" = ["E402"]

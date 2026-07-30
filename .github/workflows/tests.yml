@@ -1,0 +1,85 @@
+# Continuous integration for the Prior Authorization Automation Agent System.
+#
+# WHY THIS MATTERS FOR THE DISSERTATION (reproducibility, §3.5):
+# The claim "the pipeline is deterministic and reproducible with LLM_PROVIDER=none"
+# is only credible if something other than the author's laptop verifies it. This
+# workflow re-runs the whole suite on a clean machine on every push — so a green
+# badge is evidence, and a broken environment (like the dead .venv this project
+# accumulated) surfaces in minutes rather than at submission time.
+#
+# NOTE ON COST/TIME: the pipeline tests need sentence-transformers, which pulls
+# PyTorch. We install the CPU-only wheel explicitly (the CUDA build is multi-GB
+# and pointless on a CI runner) and cache it, so a warm run is ~2 minutes.
+
+name: tests
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+# Cancel superseded runs on the same branch — no point burning minutes on a
+# commit that has already been replaced.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Force the rules-only path. The suite must never depend on an API key, and CI
+  # has none — this makes that explicit rather than incidental.
+  LLM_PROVIDER: none
+  # Keep HF from trying to phone home for telemetry on a sandboxed runner.
+  HF_HUB_DISABLE_TELEMETRY: "1"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          # Matches the development interpreter. pyproject allows >=3.12; if you
+          # want CI to prove both, turn this into a matrix over ["3.12", "3.13"].
+          python-version: "3.13"
+          cache: pip
+
+      - name: Cache the sentence-transformers model
+        # ~80MB for all-MiniLM-L6-v2. Without this every run re-downloads it,
+        # which is both slow and a network flake waiting to happen.
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-${{ runner.os }}-all-MiniLM-L6-v2
+
+      - name: Install CPU-only PyTorch
+        # Must precede requirements.txt so pip does not resolve the CUDA wheel.
+        run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install -e ".[dev]"
+
+      - name: Lint
+        # BLOCKING. This was `|| true` while the pre-existing findings were cleared
+        # (83 of them, all cosmetic); the repository is now clean, so a new finding
+        # means a new problem and CI should say so. Two rules are ignored on purpose
+        # with reasons recorded in pyproject.toml — read those before adding a third.
+        run: ruff check .
+
+      - name: Run tests with coverage
+        run: pytest --cov --cov-report=term-missing --cov-report=xml
+
+      - name: Upload coverage artifact
+        # Kept as an artifact rather than pushed to a third-party service: this
+        # repo carries a dissertation's worth of design notes and does not need
+        # an external integration to read them.
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage.xml
+          if-no-files-found: warn

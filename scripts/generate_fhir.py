@@ -27,8 +27,8 @@ plus a cases_index.json describing each case + its expected outcome (ground
 truth you will use later for evaluation: precision / recall / F1).
 """
 
-import os
 import json
+import os
 from datetime import date, timedelta
 
 TODAY = date(2026, 6, 1)

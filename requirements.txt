@@ -11,7 +11,12 @@
 
 # --- Core RAG / embeddings (all run locally, free) ---
 sentence-transformers==3.0.1     # local embedding models, no API needed
-chromadb==0.5.3                  # local vector database
+chromadb==0.5.23                 # local vector database
+# Pinned to the LAST 0.5.x rather than 0.5.3: 0.5.3 depends on
+# chroma-hnswlib==0.7.3, which has no CPython 3.13 wheel and would have to
+# compile from source against a C API it predates. 0.5.23 is the same minor line,
+# so the API surface this project uses (PersistentClient, get_or_create_collection,
+# add/query/get, delete_collection — see rag/vector_store.py) is unchanged.
 
 # --- LLM provider (swappable) ---
 google-generativeai==0.7.2       # Gemini Flash free tier
@@ -26,6 +31,13 @@ uvicorn==0.30.3                  # ASGI server to run FastAPI
 python-dotenv==1.0.1             # load API keys from a .env file
 pydantic==2.8.2                  # typed data contracts between agents
 pydantic-settings==2.4.0         # settings loaded from env
+
+# --- Optional extras (NOT installed by this file) ---
+# Declared in pyproject.toml so the runtime install stays lean on an 8GB machine:
+#   pip install -e ".[dev]"   pytest, pytest-cov, ruff, httpx, scikit-learn
+#   pip install -e ".[ui]"    streamlit, for the demo page at ui/app.py
+# The ui extra pins streamlit<1.51 on purpose — newer releases pull a starlette
+# version fastapi forbids and break the API. See tests/test_dependency_compat.py.
 
 # --- Testing ---
 pytest==8.3.2

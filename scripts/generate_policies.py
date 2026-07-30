@@ -18,8 +18,8 @@ downstream coding agent has something realistic to match against.
 Output: writes one .txt file per policy into ../data/policies/
 """
 
-import os
 import json
+import os
 
 POLICIES = [
     {

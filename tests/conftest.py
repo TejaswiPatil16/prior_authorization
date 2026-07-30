@@ -13,13 +13,12 @@ Everything runs with the LLM forced OFF (rules-only) so results are deterministi
 and free regardless of the developer's .env.
 """
 
-import sys
-from pathlib import Path
-
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+# NOTE: src/ is put on the path by pyproject.toml's `[tool.pytest.ini_options]
+# pythonpath = ["src"]`, not by a sys.path hack here. pytest applies that before
+# collection, so `import pa_system` works in every test module whether or not the
+# package has been pip-installed.
 
 # NOTE: the pinned reference "now" for temporal criteria lives in the agent as
 # CORPUS_AS_OF (date 2026-07-08). Tests import it from there so there is a single
@@ -34,9 +33,10 @@ def none_llm():
 
 
 @pytest.fixture(scope="session")
-def built_index():
-    """Build the vector index once for the session; skip dependent tests if the
-    model or Chroma isn't available (offline first run)."""
+def _index_built():
+    """Build the vector index ONCE per session (the expensive part: embedding 17
+    chunks with a model that must first be downloaded). Skips dependent tests if
+    the model or Chroma is unavailable, rather than failing them."""
     try:
         from pa_system.rag import vector_store
         from pa_system.rag.chunker import chunk_policy
@@ -49,6 +49,26 @@ def built_index():
         embeddings = embed_texts([c.embedding_text() for c in chunks])
         coll = vector_store.reset_collection()
         vector_store.add_chunks(coll, chunks, embeddings)
-        return coll
+        return True
     except Exception as e:  # pragma: no cover - environment dependent
         pytest.skip(f"index build unavailable (model/network?): {e}")
+
+
+@pytest.fixture
+def built_index(_index_built):
+    """A LIVE Chroma collection handle, fetched fresh for each test.
+
+    Deliberately function-scoped even though the build behind it is session-scoped.
+    The fixture used to be session-scoped and hand out the same Collection OBJECT to
+    every test — but `reset_collection()` (called by conftest itself and by
+    tests/test_retrieval.py) drops and recreates the collection, which invalidates
+    every previously-issued handle. Tests that went through `retrieve()` never
+    noticed, because that fetches its own handle; the first test to use the
+    fixture's object directly failed with "Collection <uuid> does not exist", and
+    only when the suite ran in full order.
+
+    Returning a fresh handle per test removes the ordering dependency entirely
+    while keeping the one-build-per-session cost.
+    """
+    from pa_system.rag import vector_store
+    return vector_store.get_collection()

@@ -9,10 +9,8 @@ so the dissertation figure is the actual compiled pipeline, not a hand drawing.
 """
 
 import sys
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+from _bootstrap import ROOT  # also puts src/ on sys.path when not pip-installed
 
 from pa_system.graph import export_mermaid  # noqa: E402
 

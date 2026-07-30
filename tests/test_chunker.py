@@ -4,12 +4,6 @@ Tests for the semantic chunker — including a REALISTIC messy policy snippet
 kind of structure real CMS LCD/NCD documents actually use.
 """
 
-import sys
-from pathlib import Path
-
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
-
 from pa_system.core.contracts import RawPolicy
 from pa_system.rag.chunker import AutoChunkStrategy, MarkerChunkStrategy
 from pa_system.rag.loaders import SyntheticTxtLoader

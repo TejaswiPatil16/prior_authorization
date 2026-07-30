@@ -12,18 +12,16 @@ Run from the project root (after build_index.py):
 """
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+import _bootstrap  # noqa: F401  — puts src/ on sys.path when not pip-installed
 
-from pa_system.core.config import settings
 from pa_system.agents.policy_retrieval import request_from_case, retrieve
+from pa_system.core.config import settings
 from pa_system.rag import evaluation
 from pa_system.rag.loaders import SyntheticTxtLoader
-
-import json
 
 
 def _case_ids() -> list[str]:
