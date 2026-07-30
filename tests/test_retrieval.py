@@ -6,16 +6,10 @@ suite green in environments without network while still exercising the path
 wherever the model is cached.
 """
 
-import sys
-from pathlib import Path
-
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
-
-from pa_system.rag.routing import _policy_index, route  # noqa: E402
-from pa_system.core.contracts import PARequest  # noqa: E402
+from pa_system.core.contracts import PARequest
+from pa_system.rag.routing import _policy_index, route
 
 
 @pytest.fixture(scope="module")

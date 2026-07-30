@@ -33,14 +33,20 @@ from fastapi import FastAPI, HTTPException
 
 from pa_system.agents.policy_retrieval import request_from_bundle
 from pa_system.api.schemas import (
-    AuthorizeRequest, CaseSummary, ErrorResponse, HealthResponse,
+    AuthorizeRequest,
+    CaseSummary,
+    ErrorResponse,
+    HealthResponse,
 )
 from pa_system.core.config import settings
 from pa_system.core.contracts import AuthorizationResult
 from pa_system.core.llm import get_llm_provider
 from pa_system.fhir.extractor import extract_evidence
 from pa_system.graph.workflow import (
-    PipelineFailure, build_graph, run_case_graph, run_request_graph,
+    PipelineFailure,
+    build_graph,
+    run_case_graph,
+    run_request_graph,
 )
 
 log = logging.getLogger("pa_system.api")
@@ -122,7 +128,11 @@ def create_app(llm=None) -> FastAPI:
                 req.bundle, requested_service=req.requested_service, cpts=req.cpts)
             evidence = extract_evidence(req.bundle, case_id=request.case_id)
         except (ValueError, KeyError, TypeError) as exc:
-            raise HTTPException(status_code=422, detail=f"Invalid FHIR bundle: {exc}")
+            # `from exc` keeps the parse failure as the __cause__ so the server log
+            # shows WHERE the bundle was malformed. The 422 body still carries only
+            # the message — no traceback reaches the client.
+            raise HTTPException(
+                status_code=422, detail=f"Invalid FHIR bundle: {exc}") from exc
         return _guard(lambda: run_request_graph(request, evidence, llm=provider, graph=app.state.graph))
 
     return app
@@ -139,7 +149,7 @@ def _guard(run):
             status_code=500,
             detail={"error": "pipeline_failed", "node": fail.error.node,
                     "error_type": fail.error.error_type, "message": fail.error.message},
-        )
+        ) from fail
 
 
 # Module-level app for uvicorn: `uvicorn pa_system.api.main:app`

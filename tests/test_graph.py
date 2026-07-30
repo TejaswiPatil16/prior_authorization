@@ -29,7 +29,7 @@ def _cases():
 
 
 def _decision(outcome: Outcome) -> Decision:
-    return Decision(outcome=outcome, confidence=0.5, confidence_basis="x", precedence_rule="x")
+    return Decision(outcome=outcome, evidence_completeness=0.5, completeness_basis="x", precedence_rule="x")
 
 
 # ---- pure conditional-edge logic (no index, no agents) --------------------

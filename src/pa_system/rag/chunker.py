@@ -206,11 +206,13 @@ class RecursiveChunkStrategy(ChunkStrategy):
             # Long paragraph: break into sentence-bounded pieces.
             if len(para) > settings.chunk_max_chars:
                 if buf:
-                    units.append(buf); buf = ""
+                    units.append(buf)
+                    buf = ""
                 piece = ""
                 for sent in SENTENCE_SPLIT_RE.split(para):
                     if len(piece) + len(sent) + 1 > settings.chunk_max_chars and piece:
-                        units.append(piece); piece = sent
+                        units.append(piece)
+                        piece = sent
                     else:
                         piece = (piece + " " + sent).strip()
                 if piece:

@@ -17,12 +17,11 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+import _bootstrap  # noqa: F401  — puts src/ on sys.path when not pip-installed
 
-from pa_system.agents.pipeline import run_case          # noqa: E402
-from pa_system.core.config import settings              # noqa: E402
-from pa_system.core.llm import get_llm_provider         # noqa: E402
+from pa_system.agents.pipeline import run_case  # noqa: E402
+from pa_system.core.config import settings  # noqa: E402
+from pa_system.core.llm import get_llm_provider  # noqa: E402
 
 
 def main(show_explain: bool = False) -> int:
@@ -30,7 +29,7 @@ def main(show_explain: bool = False) -> int:
     llm = get_llm_provider("none")  # deterministic, free
 
     print("\n=== Prior Authorization — full pipeline on synthetic cases ===")
-    print(f"    LLM provider: none (rules-only, deterministic)\n")
+    print("    LLM provider: none (rules-only, deterministic)\n")
     header = f"  {'CASE':10} {'EXPECTED':9} {'ACTUAL':9} {'CONF':6} {'RULE':28} MATCH"
     print(header)
     print("  " + "-" * (len(header) - 2))
@@ -44,7 +43,7 @@ def main(show_explain: bool = False) -> int:
         ok = actual == expected
         passed += ok
         print(f"  {cid:10} {expected:9} {actual:9} "
-              f"{result.decision.confidence:<6.2f} {result.decision.precedence_rule:28} "
+              f"{result.decision.evidence_completeness:<6.2f} {result.decision.precedence_rule:28} "
               f"{'OK' if ok else 'MISMATCH'}")
         if show_explain:
             print("\n" + "\n".join("      " + ln for ln in result.explanation.text.splitlines()) + "\n")

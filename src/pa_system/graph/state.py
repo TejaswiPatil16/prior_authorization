@@ -21,8 +21,15 @@ from datetime import date
 from typing import Annotated, Optional, TypedDict
 
 from pa_system.core.contracts import (
-    CodingResult, CriterionValidation, Decision, Explanation, FhirEvidence,
-    InformationRequest, PARequest, PipelineError, RetrievalResult,
+    CodingResult,
+    CriterionValidation,
+    Decision,
+    Explanation,
+    FhirEvidence,
+    InformationRequest,
+    PARequest,
+    PipelineError,
+    RetrievalResult,
 )
 
 

@@ -14,21 +14,29 @@ Tiers (the firing tier is recorded for audit/metrics):
 We never assume exactly one governing policy: callers get a scored list.
 """
 
-import json
-from pathlib import Path
-
 from pa_system.core.config import settings
 from pa_system.core.contracts import PARequest, PolicyCandidate
+from pa_system.core.policy_index import load_policy_index
 from pa_system.rag import vector_store
 
+# Backwards-compatible alias. The catalogue lookup now lives in
+# core/policy_index.py so agents no longer import a private helper out of a
+# retrieval module — see that file for why. Kept as a name here because routing is
+# where the concept was first introduced.
+_policy_index = load_policy_index
 
-def _policy_index() -> list[dict]:
-    path = Path(settings.policies_dir) / "policy_index.json"
-    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
 
+def _semantic_candidates(collection, query_vec, limit: int = 3,
+                         tier: str = "semantic") -> list[PolicyCandidate]:
+    """Rank policies by the best-scoring chunk each contributes to the top hits.
 
-def _semantic_candidates(collection, query_vec, limit: int = 3) -> list[PolicyCandidate]:
-    """Rank policies by the best-scoring chunk each contributes to the top hits."""
+    `tier` is passed in rather than hardcoded so each candidate records the tier
+    that ACTUALLY produced it. Previously every candidate was stamped "semantic"
+    even when `route()` reported "semantic_fallback", so the per-candidate audit
+    trail silently lost the distinction between "semantic search was the configured
+    strategy" and "CPT routing found nothing and we fell back" — which are very
+    different things when analysing a retrieval failure.
+    """
     hits = vector_store.query(collection, query_vec, top_k=max(limit * 3, settings.top_k))
     best: dict[str, float] = {}
     titles: dict[str, str] = {}
@@ -38,7 +46,7 @@ def _semantic_candidates(collection, query_vec, limit: int = 3) -> list[PolicyCa
         if h.score > best.get(pid, -2.0):
             best[pid] = h.score
     ranked = sorted(best.items(), key=lambda kv: kv[1], reverse=True)[:limit]
-    return [PolicyCandidate(policy_id=p, title=titles.get(p), score=s, tier="semantic")
+    return [PolicyCandidate(policy_id=p, title=titles.get(p), score=s, tier=tier)
             for p, s in ranked]
 
 
@@ -48,10 +56,10 @@ def route(request: PARequest, collection, query_vec, mode: str | None = None
 
     # Pure-semantic mode (ablation): skip CPT routing entirely.
     if mode == "semantic":
-        return _semantic_candidates(collection, query_vec), "semantic"
+        return _semantic_candidates(collection, query_vec, tier="semantic"), "semantic"
 
     # Hybrid mode: try deterministic CPT routing first.
-    index = _policy_index()
+    index = load_policy_index()
     matches = [p for p in index if any(c in p.get("cpt_codes", []) for c in request.cpts)]
 
     if len(matches) == 1:
@@ -64,4 +72,5 @@ def route(request: PARequest, collection, query_vec, mode: str | None = None
         return cands, "cpt_multi"
 
     # No CPT match: fall back to semantic search across all policies.
-    return _semantic_candidates(collection, query_vec), "semantic_fallback"
+    return (_semantic_candidates(collection, query_vec, tier="semantic_fallback"),
+            "semantic_fallback")

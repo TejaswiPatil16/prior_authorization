@@ -28,22 +28,14 @@ Deterministic and LLM-free by design: code equality is not a judgement call.
 from __future__ import annotations
 
 from pa_system.core.contracts import (
-    CodingFlag, CodingResult, FhirEvidence, PARequest, RetrievalResult,
+    CodingFlag,
+    CodingResult,
+    FhirEvidence,
+    PARequest,
+    RetrievalResult,
 )
+from pa_system.core.policy_index import codes_for_policies
 from pa_system.fhir.extractor import evidence_for_case
-from pa_system.rag.routing import _policy_index
-
-
-def _policy_codes(policy_id: str | None) -> tuple[list[str], list[str]]:
-    """(covered_cpts, covered_icd10) for a policy from the policy index. The
-    index is the same source Phase-2 routing uses, so coverage stays consistent
-    across agents."""
-    if not policy_id:
-        return [], []
-    for p in _policy_index():
-        if p.get("policy_id") == policy_id:
-            return p.get("cpt_codes", []), p.get("covered_icd10", [])
-    return [], []
 
 
 class MedicalCodingAgent:
@@ -51,8 +43,22 @@ class MedicalCodingAgent:
 
     def validate(self, request: PARequest, retrieval: RetrievalResult,
                  evidence: FhirEvidence) -> CodingResult:
+        # Assess coverage against EVERY candidate policy, not just the top one.
+        # contracts.PolicyCandidate states explicitly that we never assume exactly
+        # one policy governs a request, but this agent used to read only
+        # `governing_policy_id` — so on a cpt_multi routing decision it silently
+        # judged the request against whichever policy sorted first and could flag a
+        # code that a different candidate plainly covers. A code covered by ANY
+        # candidate is covered; that is both the correct reading of the contract and
+        # the conservative direction (it cannot invent a denial).
+        #
+        # No behaviour change on the current corpus: hybrid routing resolves to
+        # cpt_exact with a single candidate, so the union equals that policy's codes.
+        candidate_ids = [c.policy_id for c in retrieval.candidate_policies]
         policy_id = retrieval.governing_policy_id
-        policy_cpts, covered_icd10 = _policy_codes(policy_id)
+        policy_cpts, covered_icd10, per_policy = codes_for_policies(candidate_ids)
+        scope = (f"policy {policy_id}" if len(candidate_ids) <= 1
+                 else f"candidate policies {', '.join(candidate_ids)}")
         flags: list[CodingFlag] = []
 
         # (a) requested CPT must be covered by the policy.
@@ -60,8 +66,8 @@ class MedicalCodingAgent:
             if policy_cpts and cpt not in policy_cpts:
                 flags.append(CodingFlag(
                     type="cpt_not_covered", severity="error", codes=[cpt], policy_id=policy_id,
-                    message=(f"Requested CPT {cpt} is not among policy {policy_id} covered "
-                             f"procedure codes ({', '.join(policy_cpts)}).")))
+                    message=(f"Requested CPT {cpt} is not among the covered procedure "
+                             f"codes of {scope} ({', '.join(policy_cpts)}).")))
 
         # (b) each diagnosis code on the REQUEST must be documented in the record.
         documented = {c.code for c in evidence.conditions if c.code}
@@ -73,18 +79,36 @@ class MedicalCodingAgent:
                              f"bundle — cannot confirm the coded diagnosis.")))
 
         # (c) at least one DOCUMENTED diagnosis must fall in the policy's covered set.
+        #
+        # ABSENCE AND MISMATCH ARE DIFFERENT FAILURES and must not collapse into
+        # one flag. `not any(...)` over an EMPTY set is trivially True, so an
+        # earlier version raised `icd_not_covered` (error -> DENY) for a bundle
+        # with no Condition at all. That denied a request for missing paperwork
+        # instead of asking for it — the wrong direction clinically, and the
+        # opposite of this project's PEND-is-first-class design.
+        #
+        # Found by the generated evaluation set: all 21 of its disagreements with
+        # the independent oracle were this single case (axis dx='absent').
         if covered_icd10:
             documented_list = sorted(documented)
-            if not any(code in covered_icd10 for code in documented):
+            if not documented:
+                flags.append(CodingFlag(
+                    type="icd_not_documented", severity="warning",
+                    codes=[], policy_id=policy_id,
+                    message=(f"No diagnosis is documented as a Condition in the bundle, so "
+                             f"coverage against {scope} cannot be confirmed "
+                             f"(expected one of {', '.join(covered_icd10)}).")))
+            elif not any(code in covered_icd10 for code in documented):
                 flags.append(CodingFlag(
                     type="icd_not_covered", severity="error",
                     codes=documented_list, policy_id=policy_id,
-                    message=(f"No documented diagnosis ({', '.join(documented_list) or 'none'}) "
-                             f"is in policy {policy_id} covered ICD-10 set "
+                    message=(f"No documented diagnosis ({', '.join(documented_list)}) "
+                             f"is in the covered ICD-10 set of {scope} "
                              f"({', '.join(covered_icd10)}).")))
 
         return CodingResult(
             policy_id=policy_id,
+            policy_ids=candidate_ids,
             requested_cpts=list(request.cpts),
             request_icd10=list(request.icd10),
             policy_cpts=policy_cpts,

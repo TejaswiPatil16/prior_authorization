@@ -21,8 +21,8 @@ later score messy real-CMS cases without code changes.
 import json
 from pathlib import Path
 
-from pa_system.core.config import settings
 from pa_system.agents.policy_retrieval import request_from_case, retrieve
+from pa_system.core.config import settings
 
 SYNTHETIC_CAVEAT = "SYNTHETIC DATA — results likely optimistic (dissertation §4.6)."
 

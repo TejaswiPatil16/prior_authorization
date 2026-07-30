@@ -35,13 +35,12 @@ import os
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+import _bootstrap  # noqa: F401  — puts src/ on sys.path when not pip-installed
 
+from pa_system.agents.policy_retrieval import request_from_case, retrieve
 from pa_system.core.config import settings
 from pa_system.core.contracts import RawPolicy, Verdict
 from pa_system.core.llm import get_llm_provider
-from pa_system.agents.policy_retrieval import request_from_case, retrieve
 from pa_system.graph import build_graph, run_case_graph
 from pa_system.rag import evaluation, vector_store
 from pa_system.rag.chunker import MarkerChunkStrategy, chunk_policy
@@ -256,10 +255,10 @@ def beat_decision(result):
     banner("ACT II · Beat 8 — Agent 4: Decision (rule-based APPROVE / DENY / PEND)")
     d = result.decision
     drivers = ", ".join(f"Criterion {n}" for n in d.driving_criteria) or "—"
-    print(f"   {BOLD}OUTCOME: {d.outcome.value}{RESET}   confidence {d.confidence:.2f} (uncalibrated)")
+    print(f"   {BOLD}OUTCOME: {d.outcome.value}{RESET}   confidence {d.evidence_completeness:.2f} (uncalibrated)")
     print(f"   rule fired : {d.precedence_rule}")
     print(f"   driven by  : {drivers}")
-    print(f"   basis      : {d.confidence_basis}")
+    print(f"   basis      : {d.completeness_basis}")
     say("A fixed precedence ladder (DENY > PEND > APPROVE) fires the first matching")
     say("rule and RECORDS which one — auditable, never a free-form LLM verdict.")
     say("Confidence is an explicit, uncalibrated proxy for how grounded the call is.")
@@ -288,7 +287,7 @@ def beat_pend_branch(llm, graph, case_id="CASE-003"):
     say("'pend_review' node that turns the evidence gaps into a concrete request.")
     r = run_case_graph(case_id, llm=llm, graph=graph)
     print(f"\n   path : {' > '.join(r.trace)}")
-    print(f"   {BOLD}{r.decision.outcome.value}{RESET}  (confidence {r.decision.confidence:.2f})")
+    print(f"   {BOLD}{r.decision.outcome.value}{RESET}  (confidence {r.decision.evidence_completeness:.2f})")
     info = r.information_request
     if info:
         print(f"   {BOLD}Information request:{RESET} {info.reason}")
@@ -317,7 +316,7 @@ def beat_graph_all(llm, graph):
         passed += ok
         color = GREEN if ok else ""
         print(f"   {color}{c['case_id']:10} {exp:8} {actual:8}{RESET} "
-              f"{r.decision.confidence:<5.2f} {' > '.join(r.trace)}")
+              f"{r.decision.evidence_completeness:<5.2f} {' > '.join(r.trace)}")
     print(f"\n   {GREEN}→ {passed}/{len(cases)} match the expected outcome (ground truth).{RESET}")
     say("Every decision carries its node path (trace) and its citations — the whole")
     say("authorization packet is auditable end to end. That is the system.")

@@ -10,7 +10,10 @@ duplicates agent logic — each node is a thin adapter. Public surface:
 """
 
 from pa_system.graph.workflow import (
-    build_graph, export_mermaid, run_case_graph, run_request_graph,
+    build_graph,
+    export_mermaid,
+    run_case_graph,
+    run_request_graph,
 )
 
 __all__ = ["build_graph", "export_mermaid", "run_case_graph", "run_request_graph"]

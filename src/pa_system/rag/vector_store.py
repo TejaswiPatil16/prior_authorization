@@ -88,7 +88,7 @@ def add_chunks(collection, chunks: list[PolicyChunk], embeddings: list[list[floa
 def query(collection, query_vec: list[float], top_k: int, where: dict | None = None) -> list[RetrievedChunk]:
     res = collection.query(query_embeddings=[query_vec], n_results=top_k, where=where)
     out = []
-    for meta, doc, dist in zip(res["metadatas"][0], res["documents"][0], res["distances"][0]):
+    for meta, doc, dist in zip(res["metadatas"][0], res["documents"][0], res["distances"][0], strict=False):
         # Chroma cosine "distance" = 1 - cosine_similarity → recover similarity.
         out.append(RetrievedChunk(chunk=_from_meta(meta, doc), score=1.0 - dist))
     return out
@@ -101,7 +101,7 @@ def get_chunks(collection, policy_id: str, sections: list[str] | None = None) ->
     if sections:
         where = {"$and": [{"policy_id": policy_id}, {"section": {"$in": sections}}]}
     res = collection.get(where=where)
-    chunks = [_from_meta(m, d) for m, d in zip(res["metadatas"], res["documents"])]
+    chunks = [_from_meta(m, d) for m, d in zip(res["metadatas"], res["documents"], strict=False)]
     # Stable order: criteria by number first, then other sections.
     chunks.sort(key=lambda c: (c.criterion_no if c.criterion_no is not None else 999, c.section))
     return chunks

@@ -86,7 +86,7 @@ def test_run_case_endpoint_matches_expected(case, client, built_index):
     body = r.json()
     assert body["decision"]["outcome"] == case["expected_outcome"]
     # well-formed packet: decision + confidence + grounded explanation + criteria
-    assert 0.0 <= body["decision"]["confidence"] <= 1.0
+    assert 0.0 <= body["decision"]["evidence_completeness"] <= 1.0
     assert body["explanation"]["text"]
     assert body["explanation"]["citations"]
     assert body["criteria"]

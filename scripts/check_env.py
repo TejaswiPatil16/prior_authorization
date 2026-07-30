@@ -12,14 +12,11 @@ Run from the project root:
     python scripts/check_env.py
 """
 
-import sys
-import os
 import importlib
-from pathlib import Path
+import os
+import sys
 
-# Make 'pa_system' importable when running from project root
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+from _bootstrap import ROOT  # also puts src/ on sys.path when not pip-installed
 
 
 def _enable_colors():

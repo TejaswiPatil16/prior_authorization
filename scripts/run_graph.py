@@ -12,11 +12,10 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+import _bootstrap  # noqa: F401  — puts src/ on sys.path when not pip-installed
 
-from pa_system.core.config import settings          # noqa: E402
-from pa_system.core.llm import get_llm_provider      # noqa: E402
+from pa_system.core.config import settings  # noqa: E402
+from pa_system.core.llm import get_llm_provider  # noqa: E402
 from pa_system.graph import build_graph, run_case_graph  # noqa: E402
 
 
@@ -39,7 +38,7 @@ def main() -> int:
         passed += ok
         pend = "yes" if "pend_review" in r.trace else "no"
         print(f"  {c['case_id']:10} {c['expected_outcome']:9} {actual:9} "
-              f"{r.decision.confidence:<6.2f} {pend:10} {'>'.join(r.trace)}"
+              f"{r.decision.evidence_completeness:<6.2f} {pend:10} {'>'.join(r.trace)}"
               f"  {'OK' if ok else 'MISMATCH'}")
 
     total = len(cases)

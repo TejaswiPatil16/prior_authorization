@@ -22,8 +22,8 @@ reference date via closures, so those never have to live in (serializable) state
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from datetime import date
-from typing import Callable
 
 from pa_system.agents.clinical_validation import ClinicalValidationAgent
 from pa_system.agents.decision import DecisionAgent
@@ -74,7 +74,14 @@ def make_nodes(llm: LLMProvider, as_of: date) -> dict[str, NodeFn]:
 
     # -- (2) Clinical Validation --------------------------------------------
     def validate_node(state: GraphState) -> dict:
-        criteria = ClinicalValidationAgent(llm=llm, as_of=as_of).validate(
+        # `as_of` is read from STATE, falling back to the value bound at build
+        # time. Previously the state field existed but nothing read it — the
+        # closure always won — so a per-request reference date passed by a caller
+        # was silently ignored. Reading it here makes the field live, which matters
+        # because a real deployment evaluates recency against the REQUEST date, not
+        # a constant fixed when the graph was compiled.
+        reference_date = state.get("as_of") or as_of
+        criteria = ClinicalValidationAgent(llm=llm, as_of=reference_date).validate(
             state["retrieval"], state["evidence"])
         return {"criteria": criteria, "trace": ["validate"]}
 

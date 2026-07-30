@@ -39,7 +39,7 @@ def _coerce_number(value: Any) -> Optional[float]:
     valueQuantity.value (e.g. an MRI narrative) — that correctly yields None."""
     if isinstance(value, bool):
         return None
-    if isinstance(value, (int, float)):
+    if isinstance(value, int | float):
         return float(value)
     if isinstance(value, str):
         try:
