@@ -15,8 +15,8 @@ from datetime import date
 
 import pytest
 
-from pa_system.agents.clinical_validation import CORPUS_AS_OF as AS_OF
 from pa_system.agents import criteria_rules
+from pa_system.agents.clinical_validation import CORPUS_AS_OF as AS_OF
 from pa_system.core.contracts import Verdict
 from pa_system.fhir.extractor import evidence_for_case
 

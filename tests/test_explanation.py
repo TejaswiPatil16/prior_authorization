@@ -7,8 +7,13 @@ decision and (uncalibrated) confidence are stated; nothing else is invented.
 
 from pa_system.agents.explanation import ExplanationAgent
 from pa_system.core.contracts import (
-    CodingResult, CriterionValidation, Decision, EvidenceItem, Explanation,
-    Outcome, Verdict,
+    CodingResult,
+    CriterionValidation,
+    Decision,
+    EvidenceItem,
+    Explanation,
+    Outcome,
+    Verdict,
 )
 from pa_system.core.llm import get_llm_provider
 
@@ -30,7 +35,7 @@ def _sample():
             rationale="qualifying diagnosis confirmed by imaging within 12 months"),
     ]
     decision = Decision(
-        outcome=Outcome.PEND, confidence=0.44, confidence_basis="mean certainty (uncalibrated)",
+        outcome=Outcome.PEND, evidence_completeness=0.44, completeness_basis="mean certainty (uncalibrated)",
         precedence_rule="indeterminate_evidence", driving_criteria=[2],
         rationale="Pended because evidence is missing.")
     coding = CodingResult(policy_id="LCD-PA-001")

@@ -16,17 +16,33 @@ source of truth:
 
 LLM ROLE IS STRICTLY REPHRASING: when an LLM is enabled it may only rewrite the
 already-grounded lines into smoother prose. We hand it the finished template and
-forbid new facts; if it errors or is off, we return the template verbatim. Thus
-the explanation can never "hallucinate" a justification — the worst case is
-plainer wording. (We do not, and cannot, let the LLM add or change a citation.)
+forbid new facts; if it errors or is off, we return the template verbatim.
+
+...AND THAT RESTRICTION IS ENFORCED, NOT REQUESTED. Earlier versions of this file
+told the model "do not add, infer, soften, or invent anything" and then returned
+whatever came back — meaning the single point where a fabrication could enter the
+system's output was protected by a polite instruction. Every rephrase is now
+checked by agents/explanation_guard.py and discarded unless it provably adds
+nothing (no new numbers, no altered verdict, no dropped criterion, no invented
+citation). The worst case is therefore plainer wording, and a rejected rephrase
+records WHY in Explanation.guard_violations rather than disappearing quietly.
 """
 
 from __future__ import annotations
 
+import logging
+
+from pa_system.agents import explanation_guard as guard
 from pa_system.core.contracts import (
-    CodingResult, CriterionValidation, Decision, Explanation, Verdict,
+    CodingResult,
+    CriterionValidation,
+    Decision,
+    Explanation,
+    Verdict,
 )
 from pa_system.core.llm import LLMProvider, get_llm_provider
+
+log = logging.getLogger("pa_system.agents.explanation")
 
 
 _VERDICT_GLYPH = {
@@ -55,24 +71,38 @@ class ExplanationAgent:
         body_lines += ["", coding_line]
         template_text = "\n".join(body_lines)
 
-        # Optional: LLM may only REPHRASE the grounded template.
+        # Optional: LLM may only REPHRASE the grounded template — and the result
+        # is MECHANICALLY VERIFIED before it is accepted. A rephrase that adds a
+        # number, flips a verdict, drops a criterion, or invents a citation is
+        # discarded in favour of the template. The instruction in the system
+        # prompt is not trusted; it is checked.
         text, generated_by = template_text, "template"
+        attempted, violations = False, []
         if self.llm.enabled:
+            attempted = True
             rephrased = self._rephrase(template_text)
             if rephrased:
-                text, generated_by = rephrased, "llm"
+                result = guard.verify(template_text, rephrased, decision.outcome.value)
+                if result.ok:
+                    text, generated_by = rephrased, "llm"
+                else:
+                    violations = result.violations
+                    log.warning("discarded LLM rephrase (%d violation(s)): %s",
+                                len(violations), "; ".join(violations))
 
         return Explanation(
             text=text,
             criterion_lines=criterion_lines,
             citations=citations,
             generated_by=generated_by,
+            rephrase_attempted=attempted,
+            guard_violations=violations,
         )
 
     def _decision_line(self, d: Decision) -> str:
         drivers = ", ".join(f"Criterion {n}" for n in d.driving_criteria) or "—"
         return (f"DECISION: {d.outcome.value} "
-                f"(confidence {d.confidence:.2f}, uncalibrated). "
+                f"(confidence {d.evidence_completeness:.2f}, uncalibrated). "
                 f"Rule: {d.precedence_rule}; driven by: {drivers}. {d.rationale}")
 
     def _criterion_lines(self, criteria: list[CriterionValidation]):
@@ -99,9 +129,15 @@ class ExplanationAgent:
         parts = "; ".join(f"[{f.severity}] {f.message}" for f in coding.flags)
         return f"Coding: {len(coding.flags)} flag(s) — {parts}"
 
-    def _rephrase(self, template_text: str) -> str | None:  # pragma: no cover - needs key
+    def _rephrase(self, template_text: str) -> str | None:
         """Ask the LLM to rewrite the grounded lines into prose, adding nothing.
-        Returns None on any failure so we fall back to the template."""
+        Returns None on any failure so we fall back to the template.
+
+        (The `pragma: no cover - needs key` that used to sit here is gone: this
+        path is exercised by tests/test_explanation_guard.py through a scripted
+        fake provider, so excluding it from coverage would now hide tested code —
+        and it was precisely the "untestable without a key" framing that let this
+        path go unverified for so long.)"""
         system = ("You rewrite a prior-authorization rationale into clear prose for a "
                   "clinician. STRICT RULES: use ONLY the facts, verdicts, evidence values, "
                   "and citations given. Do not add, infer, soften, or invent anything. "
@@ -110,10 +146,10 @@ class ExplanationAgent:
 
 
 if __name__ == "__main__":  # pragma: no cover - manual smoke run
-    from pa_system.agents.policy_retrieval import request_from_case, retrieve
     from pa_system.agents.clinical_validation import ClinicalValidationAgent
-    from pa_system.agents.medical_coding import MedicalCodingAgent
     from pa_system.agents.decision import DecisionAgent
+    from pa_system.agents.medical_coding import MedicalCodingAgent
+    from pa_system.agents.policy_retrieval import request_from_case, retrieve
     from pa_system.fhir.extractor import evidence_for_case
 
     case = "CASE-007"

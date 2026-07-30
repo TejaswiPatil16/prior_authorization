@@ -16,8 +16,8 @@ Usage from any module:
 """
 
 from pathlib import Path
-from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Project root = three levels up from this file
 # (.../src/pa_system/core/config.py -> project root)
@@ -36,7 +36,12 @@ class Settings(BaseSettings):
     # "gemini" (free tier, recommended) or "openai" or "none" (rules-only).
     llm_provider: str = "gemini"
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-2.5-flash"
+    # PIN AN EXPLICIT VERSION, never a "-latest" alias: results in the
+    # dissertation must be attributable to a specific model. `gemini-2.5-flash`
+    # was the original pin and is now withdrawn for new API keys (the endpoint
+    # 404s with "no longer available to new users"), which is exactly why the
+    # model in use is recorded alongside every baseline result.
+    gemini_model: str = "gemini-3.5-flash"
     openai_api_key: str = ""
     openai_model: str = "gpt-4o-mini"
 

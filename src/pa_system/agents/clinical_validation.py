@@ -29,12 +29,16 @@ from __future__ import annotations
 
 from datetime import date
 
+from pa_system.agents import criteria_rules
 from pa_system.core.contracts import (
-    CriterionValidation, FhirEvidence, PolicyChunk, RetrievalResult, Verdict,
+    CriterionValidation,
+    FhirEvidence,
+    PolicyChunk,
+    RetrievalResult,
+    Verdict,
 )
 from pa_system.core.llm import LLMProvider, get_llm_provider
 from pa_system.fhir.extractor import evidence_for_case
-from pa_system.agents import criteria_rules
 
 # Reference "now" for temporal criteria (recency windows). Pinned to the
 # synthetic corpus's present so results are REPRODUCIBLE regardless of when the

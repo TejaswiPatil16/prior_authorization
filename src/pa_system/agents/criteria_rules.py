@@ -36,13 +36,13 @@ Phase-2 retriever already FLAGS such policies.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from datetime import date, datetime
-from typing import Callable, Optional
+from typing import Optional
 
 from pydantic import BaseModel, Field
 
 from pa_system.core.contracts import EvidenceItem, FhirEvidence, Verdict
-
 
 # Certainty weights per evidence type. Deliberately coarse and UNCALIBRATED:
 # a numeric/coded match is a hard fact (1.0); a free-text keyword match is a
@@ -71,9 +71,20 @@ class RuleOutcome(BaseModel):
 # --- small constructors for the recurring verdict shapes -------------------
 
 def _indeterminate(missing: list[str], why: str, needs_llm: bool = False,
-                   question: str | None = None) -> RuleOutcome:
+                   question: str | None = None, method: str = "none") -> RuleOutcome:
+    """An INDETERMINATE outcome, tagged with the KIND of check that could not be
+    completed.
+
+    `method` was previously hardcoded to "numeric" here, which mislabelled EVERY
+    indeterminate verdict regardless of origin — a free-text criterion whose
+    narrative was silent got recorded as having been decided numerically. `method`
+    is an audit field and a reportable statistic ("what share of verdicts rested on
+    hard numeric evidence?"), so a wrong value corrupts both the explanation line
+    and any method breakdown in the results chapter. Default is now "none": no
+    check completed, which is the truthful fallback.
+    """
     return RuleOutcome(
-        verdict=Verdict.INDETERMINATE, method="numeric", certainty=0.0,
+        verdict=Verdict.INDETERMINATE, method=method, certainty=0.0,
         missing_evidence=missing, rationale=why,
         needs_llm=needs_llm, llm_question=question)
 
@@ -104,11 +115,23 @@ def _parse_date(s: str | None) -> Optional[date]:
 
 def _within_months(d: Optional[date], months: int, as_of: date) -> Optional[bool]:
     """True if `d` is within the trailing `months` of `as_of`; False if older;
-    None if the date is missing/unparseable (-> caller treats as INDETERMINATE)."""
+    None if the date is missing, unparseable, or IN THE FUTURE (-> the caller
+    treats None as INDETERMINATE).
+
+    A future-dated clinical event used to return True ("still counts as recent").
+    That was wrong in the unsafe direction: an imaging study dated after the
+    request date is a data-quality defect, and silently accepting it as recent
+    means a record could satisfy a recency requirement with an impossible date. The
+    correct response is to decline to judge and let the case PEND for human review.
+
+    No case in either corpus relies on the old behaviour — every generated and
+    hand-authored date is at or before CORPUS_AS_OF — so this tightens the rule
+    without changing any existing label.
+    """
     if d is None:
         return None
     if d > as_of:
-        return True  # future-dated in synthetic data still counts as recent
+        return None  # impossible date: refuse to judge rather than accept it
     elapsed = (as_of.year - d.year) * 12 + (as_of.month - d.month) - (1 if as_of.day < d.day else 0)
     return elapsed <= months
 
@@ -130,10 +153,12 @@ def _lcd001_c1(ev: FhirEvidence, as_of: date) -> RuleOutcome:
     if not img:
         missing.append("advanced imaging (MRI/CT) report")
     if missing:
-        return _indeterminate(missing, "diagnosis and/or confirming imaging not documented")
+        return _indeterminate(missing, "diagnosis and/or confirming imaging not documented",
+                              method="coded")
     recent = _within_months(_parse_date(img.date), 12, as_of)
     if recent is None:
-        return _indeterminate(["imaging date"], "imaging present but undated — recency unverifiable")
+        return _indeterminate(["imaging date"], "imaging present but undated — recency unverifiable",
+                              method="coded")
     used = [dx[0], img]
     if recent:
         return _met("coded", C_CODED, used,
@@ -147,7 +172,8 @@ def _lcd001_c2(ev: FhirEvidence, as_of: date) -> RuleOutcome:
     if obs is None or obs.numeric_value is None:
         return _indeterminate(
             ["conservative therapy duration (months)"],
-            "conservative therapy duration not documented — cannot determine")
+            "conservative therapy duration not documented — cannot determine",
+            method="numeric")
     if obs.numeric_value >= 6:
         return _met("numeric", C_NUMERIC, [obs],
                     f"conservative therapy {obs.numeric_value:g} months >= 6")
@@ -167,7 +193,8 @@ def _lcd001_c3(ev: FhirEvidence, as_of: date) -> RuleOutcome:
     if fa is None:
         missing.append("validated functional assessment")
     if missing:
-        return _indeterminate(missing, "pain duration and/or functional assessment not documented")
+        return _indeterminate(missing, "pain duration and/or functional assessment not documented",
+                              method="numeric")
     if pain.numeric_value >= 3:
         return _met("numeric", C_NUMERIC, [pain, fa],
                     f"disabling pain {pain.numeric_value:g} months >= 3, functional assessment present")
@@ -180,7 +207,8 @@ def _lcd001_c4(ev: FhirEvidence, as_of: date) -> RuleOutcome:
     img = ev.find_observation("mri") or ev.find_observation("ct") or ev.find_observation("imaging")
     if img is None or not img.value:
         return _indeterminate(["imaging findings narrative"],
-                              "no imaging narrative to assess symptom correlation")
+                              "no imaging narrative to assess symptom correlation",
+                              method="text")
     text = img.value.lower()
     if "incidental" in text or "no correlat" in text or "does not correlate" in text:
         return _not_met("text", C_TEXT, [img], "imaging findings incidental / not correlated with symptoms")
@@ -189,7 +217,7 @@ def _lcd001_c4(ev: FhirEvidence, as_of: date) -> RuleOutcome:
     # Inconclusive free text: this is exactly where an optional LLM can help.
     return _indeterminate(
         [], "imaging narrative does not state symptom correlation explicitly",
-        needs_llm=True,
+        method="text", needs_llm=True,
         question=(f"Do these imaging findings correlate with the patient's symptoms? "
                   f"Findings: '{img.value}'. Answer MET, NOT_MET, or INDETERMINATE."))
 
@@ -224,7 +252,8 @@ def _lcd002_c1(ev: FhirEvidence, as_of: date) -> RuleOutcome:
     dx = ev.conditions_matching(code_prefixes=["M54.1", "G55"], keywords=["radiculopathy"])
     if exam is None and not dx:
         return _indeterminate(["neurological examination findings"],
-                              "no neurological examination or qualifying diagnosis documented")
+                              "no neurological examination or qualifying diagnosis documented",
+                              method="text")
     positive, used = _neuro_positive(ev)
     if positive:
         return _met("coded" if dx else "text", C_CODED if dx else C_TEXT, used,
@@ -248,7 +277,8 @@ def _lcd002_c2(ev: FhirEvidence, as_of: date) -> RuleOutcome:
     ct = ev.find_observation("conservative therapy")
     if ct is None or ct.numeric_value is None:
         return _indeterminate(["conservative therapy duration (weeks)"],
-                              "non-red-flag presentation but conservative therapy not documented")
+                              "non-red-flag presentation but conservative therapy not documented",
+                              method="numeric")
     if ct.numeric_value >= 4:
         return _met("numeric", C_NUMERIC, [ct], f"conservative therapy {ct.numeric_value:g} weeks >= 4")
     return _not_met("numeric", C_NUMERIC, [ct], f"conservative therapy {ct.numeric_value:g} weeks < 4 required")
@@ -261,7 +291,8 @@ def _lcd002_c3(ev: FhirEvidence, as_of: date) -> RuleOutcome:
     exam = ev.find_observation("neuro")
     if exam is None or not exam.value:
         return _indeterminate(["neurological examination documentation"],
-                              "no documented neurological examination in the record")
+                              "no documented neurological examination in the record",
+                              method="text")
     return _met("text", C_TEXT, [exam], "neurological examination findings are documented")
 
 
@@ -274,7 +305,7 @@ def _ncd003_c1(ev: FhirEvidence, as_of: date) -> RuleOutcome:
     dx = ev.conditions_matching(code_prefixes=["E10", "E11"], keywords=["diabetes"])
     if not dx:
         return _indeterminate(["diabetes diagnosis (type 1 or 2)"],
-                              "no diabetes diagnosis documented")
+                              "no diabetes diagnosis documented", method="coded")
     return _met("coded", C_CODED, [dx[0]], f"diabetes diagnosis documented ({dx[0].code})")
 
 
@@ -286,7 +317,7 @@ def _ncd003_c2(ev: FhirEvidence, as_of: date) -> RuleOutcome:
     inj = ev.find_observation("insulin", "injection")
     if inj is None or inj.numeric_value is None:
         return _indeterminate(["insulin regimen (injections/day or pump)"],
-                              "insulin regimen not documented")
+                              "insulin regimen not documented", method="numeric")
     if inj.numeric_value >= 3:
         return _met("numeric", C_NUMERIC, [inj], f"{inj.numeric_value:g} insulin injections/day >= 3")
     return _not_met("numeric", C_NUMERIC, [inj],
@@ -304,7 +335,8 @@ def _ncd003_c3(ev: FhirEvidence, as_of: date) -> RuleOutcome:
     if fs is None or fs.numeric_value is None:
         return _indeterminate(
             ["glucose self-testing frequency (fingersticks/day) or hypoglycemia history"],
-            "glucose-testing frequency not documented and no hypoglycemia history")
+            "glucose-testing frequency not documented and no hypoglycemia history",
+            method="numeric")
     if fs.numeric_value >= 4:
         return _met("numeric", C_NUMERIC, [fs], f"{fs.numeric_value:g} fingerstick tests/day >= 4")
     return _not_met("numeric", C_NUMERIC, [fs],
@@ -317,13 +349,14 @@ def _ncd003_c4(ev: FhirEvidence, as_of: date) -> RuleOutcome:
     encounters = ev.encounters_matching(class_contains="person")
     if not encounters:
         return _indeterminate(["in-person evaluation within 6 months"],
-                              "no in-person evaluation documented")
+                              "no in-person evaluation documented", method="numeric")
     # Most recent dated in-person encounter.
     dated = [(e, _parse_date(e.date)) for e in encounters]
     dated = [(e, d) for e, d in dated if d is not None]
     if not dated:
         return _indeterminate(["in-person evaluation date"],
-                              "in-person evaluation present but undated — recency unverifiable")
+                              "in-person evaluation present but undated — recency unverifiable",
+                              method="numeric")
     enc, d = max(dated, key=lambda pair: pair[1])
     if _within_months(d, 6, as_of):
         return _met("numeric", C_NUMERIC, [enc], f"in-person evaluation on {d.isoformat()} within 6 months")
