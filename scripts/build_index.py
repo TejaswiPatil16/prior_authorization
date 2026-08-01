@@ -15,6 +15,7 @@ Run from the project root:
 import sys
 
 import _bootstrap  # noqa: F401  — puts src/ on sys.path when not pip-installed
+from _corpus import add_corpus_args, apply_corpus_args
 
 from pa_system.core.config import settings
 from pa_system.rag import vector_store
@@ -28,13 +29,9 @@ def main():
     # collection, so synthetic and real indexes coexist rather than overwrite.
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("--policies", default=None)
-    ap.add_argument("--collection", default=None)
+    add_corpus_args(ap)
     args, _ = ap.parse_known_args()
-    if args.policies:
-        settings.policies_dir = args.policies
-    if args.collection:
-        settings.collection_name = args.collection
+    apply_corpus_args(args)
 
     print("\n=== Building policy index ===\n")
     print(f"  strategy={settings.chunk_strategy}  model={settings.embedding_model}")

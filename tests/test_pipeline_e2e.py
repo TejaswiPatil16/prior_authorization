@@ -1,11 +1,24 @@
 """
-End-to-end pipeline tests: retrieval -> validation -> coding -> decision ->
-explanation, manually chained (LangGraph orchestration is Phase 4).
+End-to-end tests for the MANUALLY CHAINED pipeline (agents/pipeline.py).
 
 These assert the expected_outcome from cases_index.json is produced for all 7
 synthetic cases with the LLM OFF (deterministic, free), and — most importantly —
 that the two PEND cases pend for the RIGHT REASON: a specific criterion is
 INDETERMINATE because its evidence is missing, NOT a wrong APPROVE/DENY.
+
+WHY THIS MODULE STILL EXISTS NOW THAT THE GRAPH DOES
+LangGraph shipped, and the API runs the compiled graph — so agents/pipeline.py
+is no longer "the" execution path. It is kept deliberately, as a reference chain:
+it is the plainest possible statement of what the five agents do in what order,
+with no orchestration framework in the way, and it is the thing the graph is
+supposed to be equivalent to.
+
+That is only a defensible reason to keep two execution paths IF the equivalence
+is asserted rather than assumed. Two paths that are merely believed to agree are
+technical debt: one can be fixed, or broken, without the other noticing, and this
+suite would stay green either way. `test_graph_and_manual_chain_agree` at the
+bottom of this file is what converts the duplication into a checked invariant.
+Delete that test and the second execution path stops earning its keep.
 
 Depends on `built_index` (real retrieval); SKIPs if the embedding model/Chroma
 is unavailable, like the Phase-2 suite.
@@ -65,3 +78,46 @@ def test_explanation_is_reconstructable_and_grounded(built_index, none_llm):
     assert exp.generated_by == "template"
     assert exp.criterion_lines and all(exp.citations)
     assert result.decision.outcome.value in exp.text
+
+
+# =============================================================================
+# The two execution paths must agree
+# =============================================================================
+
+def test_graph_and_manual_chain_agree(built_index, none_llm):
+    """agents/pipeline.py and the compiled LangGraph must produce the SAME
+    decision for every case.
+
+    This is the test that justifies keeping both. The graph and the manual chain
+    construct the same four agents in the same order, so any divergence means one
+    of them has drifted — a node dropped, an argument bound differently, an agent
+    constructed with the wrong reference date. None of that shows up in the other
+    tests in this file or in test_graph.py, because each of those exercises only
+    one path and both would keep passing.
+
+    Outcome, precedence rule and driving criteria are all compared. Comparing the
+    outcome alone would miss a divergence that reaches the right answer by the
+    wrong route, which is precisely the class of bug an orchestration rewrite
+    introduces.
+    """
+    from pa_system.graph import build_graph, run_case_graph
+
+    graph = build_graph(llm=none_llm)
+    disagreements = []
+
+    for case in _cases():
+        cid = case["case_id"]
+        manual = run_case(cid, llm=none_llm, as_of=AS_OF).decision
+        viagraph = run_case_graph(cid, llm=none_llm, graph=graph).decision
+
+        if (manual.outcome, manual.precedence_rule, manual.driving_criteria) != (
+                viagraph.outcome, viagraph.precedence_rule, viagraph.driving_criteria):
+            disagreements.append(
+                f"{cid}: manual={manual.outcome.value}/{manual.precedence_rule}"
+                f"/{manual.driving_criteria} vs "
+                f"graph={viagraph.outcome.value}/{viagraph.precedence_rule}"
+                f"/{viagraph.driving_criteria}")
+
+    assert not disagreements, (
+        "the manual chain and the compiled graph have diverged:\n  "
+        + "\n  ".join(disagreements))

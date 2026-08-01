@@ -9,7 +9,8 @@ wherever the model is cached.
 import pytest
 
 from pa_system.core.contracts import PARequest
-from pa_system.rag.routing import _policy_index, route
+from pa_system.core.policy_index import load_policy_index
+from pa_system.rag.routing import route
 
 
 @pytest.fixture(scope="module")
@@ -35,7 +36,7 @@ def built_index():
 
 def test_cpt_routing_is_deterministic():
     """Pure function — no model needed. CPT 22612 -> LCD-PA-001 via exact tier."""
-    index = _policy_index()
+    index = load_policy_index()
     assert any("22612" in p.get("cpt_codes", []) for p in index)
 
 

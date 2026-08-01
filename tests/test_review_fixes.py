@@ -120,9 +120,21 @@ def test_policy_codes_is_empty_for_an_unknown_policy():
 
 def test_routing_and_coding_share_one_catalogue_function():
     """They must agree on what a policy covers, or the system could route a request
-    to a policy and then flag its own routing as a coding error."""
+    to a policy and then flag its own routing as a coding error.
+
+    Asserted against the real names in both modules. This previously compared
+    `routing._policy_index`, a backwards-compatible alias that no production code
+    used — so the test passed by checking that a deprecated name still pointed
+    somewhere, which is not the invariant anyone cares about. The alias is gone;
+    what matters is that the routing agent and the coding agent read the SAME
+    catalogue, and that is what is checked here.
+    """
+    from pa_system.agents import medical_coding
+    from pa_system.core import policy_index
     from pa_system.rag import routing
-    assert routing._policy_index is load_policy_index
+
+    assert routing.load_policy_index is load_policy_index
+    assert medical_coding.codes_for_policies is policy_index.codes_for_policies
 
 
 def test_missing_catalogue_degrades_to_empty_rather_than_raising(tmp_path):

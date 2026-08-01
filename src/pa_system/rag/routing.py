@@ -19,12 +19,6 @@ from pa_system.core.contracts import PARequest, PolicyCandidate
 from pa_system.core.policy_index import load_policy_index
 from pa_system.rag import vector_store
 
-# Backwards-compatible alias. The catalogue lookup now lives in
-# core/policy_index.py so agents no longer import a private helper out of a
-# retrieval module — see that file for why. Kept as a name here because routing is
-# where the concept was first introduced.
-_policy_index = load_policy_index
-
 
 def _semantic_candidates(collection, query_vec, limit: int = 3,
                          tier: str = "semantic") -> list[PolicyCandidate]:

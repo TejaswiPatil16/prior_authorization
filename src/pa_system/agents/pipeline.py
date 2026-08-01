@@ -1,11 +1,25 @@
 """
 pipeline.py  —  the manual retrieval -> ... -> explanation chain
 ----------------------------------------------------------------
-Phase 4 will wire the five agents together with LangGraph. Until then this
-module is an EXPLICIT, hand-written chain so the full system is runnable and
-testable end-to-end today. It is deliberately thin: each agent's typed output is
-the next agent's typed input, with NO glue logic — which is exactly the property
-that lets a graph replace this function later without touching the agents.
+STATUS: this is NOT the production execution path. LangGraph shipped, the API
+runs the compiled graph (graph/workflow.py), and that is what the evaluation
+harness scores. This module is kept on purpose as a REFERENCE CHAIN.
+
+It survives for two reasons. First, it is the plainest available statement of
+what the five agents do and in what order, with no orchestration framework in
+between — useful when the question is "what does this system actually do?"
+rather than "how is it wired?". Second, it is the thing the graph is supposed to
+be equivalent to, and that equivalence is asserted, not assumed:
+tests/test_pipeline_e2e.py::test_graph_and_manual_chain_agree compares outcome,
+precedence rule and driving criteria across both paths for every case.
+
+Without that test this file would be plain duplication — a second implementation
+that can silently drift from the first while the suite stays green. If the test
+is ever deleted, delete this module too.
+
+It is deliberately thin: each agent's typed output is the next agent's typed
+input, with NO glue logic — which is exactly the property that let the graph
+replace this function without touching the agents.
 
     PARequest
       -> Policy Retrieval  -> RetrievalResult

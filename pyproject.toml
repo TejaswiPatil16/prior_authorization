@@ -142,7 +142,9 @@ ignore = [
 # first-party, so `ruff check --fix` can never reorder the two and silently break
 # every script. (A `known-local-folder` classification would sort it below
 # pa_system, which is exactly the breakage we are preventing.)
-known-third-party = ["_bootstrap"]
+# `_corpus` rides along for the same reason: it imports pa_system.core.config, so
+# it can only be imported AFTER _bootstrap has run. Same section, same guarantee.
+known-third-party = ["_bootstrap", "_corpus"]
 known-first-party = ["pa_system"]
 
 [tool.ruff.lint.per-file-ignores]

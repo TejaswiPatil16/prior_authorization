@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 import _bootstrap  # noqa: F401  — puts src/ on sys.path when not pip-installed
+from _corpus import add_corpus_args, apply_corpus_args
 
 from pa_system.agents.policy_retrieval import request_from_case, retrieve
 from pa_system.core.config import settings
@@ -46,11 +47,21 @@ def show_case(case_id: str, expected: str, mode: str):
         print(f"   ⚠ note: {note}")
 
 
-def show_metrics(mode: str):
-    m = evaluation.evaluate(mode)
-    print(f"\n  mode={mode:9s} | routing={m['routing_accuracy']:.0%}  "
+def show_metrics(mode: str, labels_path: str | None = None):
+    m = evaluation.evaluate(mode, labels_path=labels_path)
+    # n is printed FIRST and on every line. These metrics are computed over the
+    # labelled retrieval set, which is much smaller than the decision corpus (7
+    # labelled cases against 255 generated ones). Reporting "recall@4 = 71%"
+    # without its n invites the reader to assume the larger number; 5/7 and
+    # 181/255 are not the same claim.
+    print(f"\n  mode={mode:9s} | n={m['n']:<4d} routing={m['routing_accuracy']:.0%}  "
           f"recall@{settings.top_k}={m['recall_at_k']:.0%}  "
           f"MRR={m['mrr']:.2f}  completeness={m['completeness_cover']:.0%}")
+    if m["n"] < 30:
+        print(f"    !! n={m['n']} — too small for a percentage to be meaningful. "
+              f"recall@{settings.top_k} is "
+              f"{round(m['recall_at_k'] * m['n'])}/{m['n']} cases. Quote the "
+              f"fraction, not the percentage.")
     return m
 
 
@@ -58,7 +69,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=["hybrid", "semantic", "both"], default="both")
     ap.add_argument("--quiet", action="store_true", help="metrics only, skip per-case detail")
+    ap.add_argument("--labels", default=None,
+                    help="retrieval ground-truth file (default "
+                         "<fhir_dir>/retrieval_labels.json). Every metric below is "
+                         "computed over THIS file, so n is the number of labelled "
+                         "cases — not the size of the decision corpus.")
+    add_corpus_args(ap)
     args = ap.parse_args()
+    apply_corpus_args(args)
 
     modes = ["hybrid", "semantic"] if args.mode == "both" else [args.mode]
 
@@ -81,7 +99,7 @@ def main():
     print("\n=== Retrieval metrics ===")
     print(f"  ⚠ {evaluation.SYNTHETIC_CAVEAT}")
     for mode in modes:
-        show_metrics(mode)
+        show_metrics(mode, args.labels)
     print()
     return 0
 

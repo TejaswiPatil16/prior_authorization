@@ -27,6 +27,7 @@ import json
 import sys
 
 import _bootstrap  # noqa: F401  — puts src/ on sys.path when not pip-installed
+from _corpus import add_corpus_args, apply_corpus_args
 
 from pa_system.core.config import settings
 from pa_system.core.llm import get_llm_provider
@@ -108,7 +109,9 @@ def main(argv=None) -> int:
     ap.add_argument("--arm", nargs="+", default=list(ARMS), choices=list(ARMS))
     ap.add_argument("--bins", type=int, default=10)
     ap.add_argument("--json", default=None)
+    add_corpus_args(ap)
     args = ap.parse_args(argv)
+    apply_corpus_args(args)
 
     rows = dataset.load_index(args.data)
     target = args.data or str(dataset.DEFAULT_DIR)

@@ -22,6 +22,7 @@ import sys
 from pathlib import Path
 
 import _bootstrap  # noqa: F401  — puts src/ on sys.path when not pip-installed
+from _corpus import add_corpus_args, apply_corpus_args
 
 from pa_system.core.config import settings
 from pa_system.core.llm import get_llm_provider
@@ -46,19 +47,10 @@ def main(argv=None) -> int:
     ap.add_argument("--ci", action="store_true", help="bootstrap 95%% CIs (slower)")
     ap.add_argument("--json", default=None, help="write metrics as JSON to this path")
     ap.add_argument("--limit", type=int, default=None, help="score only the first N cases")
-    ap.add_argument("--policies", default=None,
-                    help="policy corpus directory (default data/policies). Use "
-                         "data/policies_real to score the authentic-CMS arm — the "
-                         "swap the README promises should need no code change.")
-    ap.add_argument("--collection", default=None,
-                    help="Chroma collection name. Give the real corpus its OWN "
-                         "collection so the two indexes never mix.")
+    add_corpus_args(ap)
     args = ap.parse_args(argv)
 
-    if args.policies:
-        settings.policies_dir = args.policies
-    if args.collection:
-        settings.collection_name = args.collection
+    apply_corpus_args(args)
 
     rows, target = _load_rows(args.data, args.demo)
     if args.limit:
