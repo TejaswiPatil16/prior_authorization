@@ -28,6 +28,7 @@ import sys
 
 import _bootstrap  # noqa: F401  — puts src/ on sys.path when not pip-installed
 from _corpus import add_corpus_args, apply_corpus_args
+from _llm import add_llm_args, apply_llm_args
 
 from pa_system.core.config import settings
 from pa_system.core.llm import get_llm_provider
@@ -40,11 +41,12 @@ ARMS = {
 }
 
 
-def collect(mode: str, rows: list[dict], target: str) -> list[calibration.CalibrationPoint]:
+def collect(mode: str, rows: list[dict], target: str,
+            provider: str | None = None) -> list[calibration.CalibrationPoint]:
     """Run the pipeline in `mode` and pair each completeness score with correctness."""
     previous = settings.retrieval_mode
     settings.retrieval_mode = mode
-    llm = get_llm_provider("none")
+    llm = get_llm_provider(provider or "none")
     points: list[calibration.CalibrationPoint] = []
     try:
         graph = build_graph(llm=llm)
@@ -68,9 +70,10 @@ def collect(mode: str, rows: list[dict], target: str) -> list[calibration.Calibr
     return points
 
 
-def run_arm(mode: str, rows: list[dict], target: str, bins: int) -> dict:
+def run_arm(mode: str, rows: list[dict], target: str, bins: int,
+            provider: str | None = None) -> dict:
     print(f"\n  scoring {len(rows)} cases in '{mode}' mode ...")
-    points = collect(mode, rows, target)
+    points = collect(mode, rows, target, provider=provider)
     report = calibration.analyse(points, n_bins=bins)
     print(calibration.render_reliability(
         report, title=f"Calibration — {mode}: {ARMS[mode]}"))
@@ -110,8 +113,10 @@ def main(argv=None) -> int:
     ap.add_argument("--bins", type=int, default=10)
     ap.add_argument("--json", default=None)
     add_corpus_args(ap)
+    add_llm_args(ap)
     args = ap.parse_args(argv)
     apply_corpus_args(args)
+    selected = apply_llm_args(args)
 
     rows = dataset.load_index(args.data)
     target = args.data or str(dataset.DEFAULT_DIR)
@@ -123,7 +128,8 @@ def main(argv=None) -> int:
     print("  score:   Decision.evidence_completeness = mean per-criterion certainty")
     print("           [x0.9 when coding warnings are present]")
 
-    results = [run_arm(mode, rows, target, args.bins) for mode in args.arm]
+    results = [run_arm(mode, rows, target, args.bins, provider=selected)
+               for mode in args.arm]
 
     print("\n" + "=" * 78)
     print(" Summary")

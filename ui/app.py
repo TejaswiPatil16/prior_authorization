@@ -76,14 +76,19 @@ VERDICT_BADGE = {
 # =============================================================================
 
 @st.cache_resource(show_spinner="Compiling the pipeline graph…")
-def _graph(llm_name: str):
-    """One compiled graph per provider setting.
+def _graph(llm_name: str, model: str = ""):
+    """One compiled graph per (provider, model) pair.
 
     `cache_resource` matters: Streamlit re-executes this whole script on every
     interaction, and rebuilding the LangGraph (plus reloading the embedding model)
     per click would make the demo unusable.
+
+    `model` is part of the cache key, not decoration: two runs of the same
+    provider on different models are different experiments, and returning the
+    first one's compiled graph for the second would silently answer with the
+    wrong model.
     """
-    provider = get_llm_provider(llm_name)
+    provider = get_llm_provider(llm_name, model=model or None)
     return provider, build_graph(llm=provider)
 
 
@@ -292,17 +297,35 @@ with st.sidebar:
 
     st.divider()
     st.header("Configuration")
-    use_llm = st.toggle(
-        "Enable LLM assist", value=False,
-        help="OFF is the default and the production configuration: rules-only, "
-             "deterministic, and free. ON lets the LLM interpret genuinely "
-             "free-text criteria and rephrase the explanation — both still "
-             "constrained (a rule must defer before the LLM is consulted, and any "
-             "rephrase is mechanically verified).")
-    llm_name = settings.llm_provider if use_llm else "none"
-    provider, graph = _graph(llm_name)
-    st.caption(f"provider `{provider.name}` · enabled `{provider.enabled}`")
-    if use_llm and not provider.enabled:
+    # 'none' is FIRST so it is the default: rules-only is the production
+    # configuration and the one every reported number was produced with.
+    llm_name = st.selectbox(
+        "LLM provider", options=["none", "gemini", "openai"], index=0,
+        format_func=lambda n: {
+            "none": "none — rules-only (default)",
+            "gemini": "gemini",
+            "openai": "openai / compatible (Groq, OpenRouter)",
+        }[n],
+        help="'none' is deterministic, free, and needs no key — it is the "
+             "configuration behind every metric in the report. The other two let "
+             "the LLM interpret genuinely free-text criteria and rephrase the "
+             "explanation, both still constrained: a rule must defer before the "
+             "LLM is consulted, and any rephrase is mechanically verified.")
+
+    model = ""
+    if llm_name != "none":
+        model = st.text_input(
+            "Model", value=settings.model_for(llm_name),
+            help="Overrides the configured model for this session only. .env is "
+                 "not modified.")
+
+    provider, graph = _graph(llm_name, model)
+    if llm_name == "none":
+        st.caption(f"provider `{provider.name}` · deterministic")
+    else:
+        st.caption(f"provider `{provider.name}` · model `{provider.model}` · "
+                   f"enabled `{provider.enabled}`")
+    if llm_name != "none" and not provider.enabled:
         st.warning(f"LLM unavailable — falling back to rules. {provider.last_error}")
 
     st.divider()

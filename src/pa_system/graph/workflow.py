@@ -34,7 +34,7 @@ from pa_system.core.contracts import (
     PARequest,
     PipelineError,
 )
-from pa_system.core.llm import LLMProvider, get_llm_provider
+from pa_system.core.llm import LLMProvider, get_agent_provider, get_llm_provider
 from pa_system.fhir.extractor import evidence_for_case
 from pa_system.graph import nodes as node_mod
 from pa_system.graph.state import GraphState
@@ -54,10 +54,23 @@ class PipelineFailure(RuntimeError):
 
 def build_graph(llm: LLMProvider | None = None, as_of: date | None = None):
     """Construct and compile the pipeline graph. `llm`/`as_of` are bound into the
-    nodes; pass a 'none' provider for deterministic, free execution."""
-    llm = llm or get_llm_provider()
+    nodes; pass a 'none' provider for deterministic, free execution.
+
+    PER-AGENT PROVIDERS. When `llm` is None, the two LLM-using agents resolve
+    independently from settings (VALIDATION_LLM_PROVIDER / EXPLANATION_LLM_MODEL
+    and friends), each falling back to the global provider when unset. An
+    explicitly passed `llm` overrides both — which is what keeps
+    `build_graph(llm=get_llm_provider("none"))` genuinely offline no matter what
+    per-agent overrides happen to sit in a developer's .env.
+    """
     as_of = as_of or CORPUS_AS_OF
-    n = node_mod.make_nodes(llm, as_of)
+    validation_llm = get_agent_provider("validation", override=llm)
+    explanation_llm = get_agent_provider("explanation", override=llm)
+    # Kept for the error path and for callers that introspect a single provider.
+    llm = llm or validation_llm
+    n = node_mod.make_nodes(llm, as_of,
+                            validation_llm=validation_llm,
+                            explanation_llm=explanation_llm)
 
     g = StateGraph(GraphState)
     for name, fn in n.items():

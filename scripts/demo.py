@@ -5,10 +5,13 @@ Narrated, presenter-friendly walkthrough of the WHOLE 5-agent prior-authorizatio
 pipeline. One clean command for a live demo: it walks the story in beats with
 section banners, plain-English narration, and Enter-to-advance pauses.
 
-Three acts, eleven beats:
+Four acts, fifteen beats. ACTS I-III show WHAT THE SYSTEM DOES on seven cases;
+ACT IV shows WHETHER IT WORKS, at scale and against alternatives. Both halves are
+needed: the first without the second is an architecture tour, and the second
+without the first is a table of numbers nobody can interpret.
 
   ACT I — Agent 1: Policy Retrieval (grounding)
-    1. build the index          4. robust to MESSY real CMS structure
+    1. build the index          4. the SAME chunker on AUTHENTIC CMS documents
     2. retrieve one request     5. honest metrics + hybrid-vs-semantic ablation
     3. grounding, not deciding
 
@@ -20,30 +23,50 @@ Three acts, eleven beats:
     10. the conditional PEND edge (InformationRequest)
     11. the compiled LangGraph on ALL cases (7/7 vs ground truth)
 
+  ACT IV — the evidence
+    12. 255 generated cases: full metrics + asymmetric error rates
+    13. the 98-case AUTHENTIC-CMS arm (generalisation, measured)
+    14. what CPT routing is worth + why confidence is NOT calibrated
+    15. three-way baseline comparison — the result that carries the thesis
+
 Everything runs rules-only (LLM_PROVIDER forced to 'none'): deterministic, free,
-and reproducible on any machine — no API key needed.
+and reproducible on any machine — no API key needed. The single exception is the
+beat-15 baseline table, READ from data/baselines_all3.json because it cost 108
+live LLM calls; the file records model and provider so it stays attributable.
 
 Run from the project root (inside the venv):
-    python scripts/demo.py                 # paused, presenter mode
+    python scripts/demo.py                 # paused, presenter mode (~15 min)
     python scripts/demo.py --no-pause      # runs straight through (rehearsal/CI)
     python scripts/demo.py --case CASE-002 # spotlight a different case (beats 2 & 6-9)
+    python scripts/demo.py --no-act4       # ACTS I-III only, for a short slot
 """
 
 import argparse
 import json
+import logging
 import os
 import sys
 from pathlib import Path
 
 import _bootstrap  # noqa: F401  — puts src/ on sys.path when not pip-installed
+from _llm import add_llm_args, apply_llm_args, describe
+
+# Chroma emits a housekeeping warning ("...could benefit from vacuuming...") from
+# SqliteDB.start(), which fires LAZILY on first collection access — i.e. in the
+# middle of beat 1's output, not at import. It says nothing about this system and
+# it lands mid-sentence on a projector. Scoped to the demo script only: the
+# library's logging is left alone everywhere else, so a real Chroma problem still
+# surfaces in the API, the tests and every other script.
+logging.getLogger("chromadb").setLevel(logging.ERROR)
 
 from pa_system.agents.policy_retrieval import request_from_case, retrieve
 from pa_system.core.config import settings
-from pa_system.core.contracts import RawPolicy, Verdict
+from pa_system.core.contracts import Verdict
 from pa_system.core.llm import get_llm_provider
+from pa_system.eval import calibration, dataset, metrics
 from pa_system.graph import build_graph, run_case_graph
 from pa_system.rag import evaluation, vector_store
-from pa_system.rag.chunker import MarkerChunkStrategy, chunk_policy
+from pa_system.rag.chunker import chunk_policy
 from pa_system.rag.embedder import embed_texts
 from pa_system.rag.loaders import SyntheticTxtLoader
 
@@ -57,12 +80,12 @@ def _enable():
             import ctypes
             ctypes.windll.kernel32.SetConsoleMode(ctypes.windll.kernel32.GetStdHandle(-11), 7)
         except Exception:
-            return "", "", "", ""
+            return "", "", "", "", ""
     if not sys.stdout.isatty():
-        return "", "", "", ""
-    return "\033[1;36m", "\033[2m", "\033[1;32m", "\033[0m"
+        return "", "", "", "", ""
+    return "\033[1;36m", "\033[2m", "\033[1;32m", "\033[1;33m", "\033[0m"
 
-BOLD, DIM, GREEN, RESET = _enable()
+BOLD, DIM, GREEN, RED, RESET = _enable()
 
 
 def banner(title: str):
@@ -84,28 +107,15 @@ def pause():
             pass
 
 
-# A deliberately MESSY, real-CMS-style policy: numbered items, lettered
-# sub-criteria, bullets, "and/or" logic and an "unless" conditional — none of it
-# in the clean synthetic "Criterion N:" format.
-MESSY_POLICY = """COVERAGE INDICATIONS, LIMITATIONS, AND/OR MEDICAL NECESSITY
-
-The service is considered reasonable and necessary when the following are met:
-
-1. The beneficiary has a documented diagnosis confirmed by imaging, and
-   a. the imaging was performed within the prior 12 months, and
-   b. the findings correlate with the clinical presentation.
-2. Conservative management has been attempted for a sufficient duration, unless
-   contraindicated, including:
-   - physical therapy
-   - pharmacologic management
-3. The beneficiary must have a functional deficit documented by a validated tool.
-
-EXCLUSIONS
-The service is not covered when performed solely for screening purposes.
-"""
+# The authentic-CMS corpus. Beat 4 runs against THESE files — three real CMS
+# coverage documents extracted from the published PDFs in data/policies_real/raw
+# by rag/cms_loader.py — not against a hand-written imitation of messy structure.
+# Demonstrating robustness to real documents on a synthetic stand-in would prove
+# nothing, and the real ones are already in the repo.
+REAL_POLICIES_DIR = "data/policies_real"
 
 
-def beat_intro():
+def beat_intro(llm=None):
     banner("Prior Authorization — full 5-agent pipeline (RAG → decision)")
     say("A prior-auth request arrives. Five agents turn it into a decision:")
     say("  1 Policy Retrieval    → find the EXACT coverage criteria (grounding)")
@@ -113,8 +123,16 @@ def beat_intro():
     say("  3 Medical Coding      → independent CPT / ICD coverage check")
     say("  4 Decision            → APPROVE / DENY / PEND by an auditable rule ladder")
     say("  5 Explanation         → a grounded, cited justification")
-    say("Everything below runs rules-only: deterministic, free, no API key.")
-    say("ACT I covers Agent 1; ACT II covers 2-5; ACT III wires them as a graph.")
+    say("ACT I covers Agent 1; ACT II covers 2-5; ACT III wires them as a graph;")
+    say("ACT IV is the evidence that it works.")
+    if llm is not None:
+        # Stated up front, not buried: whether an LLM is in the loop changes how
+        # every subsequent number should be read.
+        state = ("rules-only: deterministic, free, no API key"
+                 if not llm.enabled else
+                 f"LIVE LLM in agents 2 and 5 — {describe(llm)}")
+        say("")
+        say(f"   {BOLD}This run: {state}{RESET}")
     pause()
 
 
@@ -173,17 +191,49 @@ def beat_grounding_not_deciding():
 
 
 def beat_real_cms():
-    banner("ACT I · Beat 4 — Robust to MESSY real CMS structure")
-    say("Real LCD/NCD docs use numbered lists, lettered sub-items, bullets,")
-    say("'and/or' logic — not my tidy format. Chunking a realistic messy policy:")
-    raw = RawPolicy(policy_id="LCD-REAL-X", title="Realistic Messy Policy",
-                    policy_type="LCD", source_file="messy.txt", text=MESSY_POLICY)
-    for c in MarkerChunkStrategy().chunk(raw):
+    banner("ACT I · Beat 4 — The SAME chunker on AUTHENTIC CMS documents")
+    say("These are three real CMS coverage documents — not a mock-up of one.")
+    say("Published as PDFs, extracted by rag/cms_loader.py into data/policies_real:")
+
+    policies = SyntheticTxtLoader(REAL_POLICIES_DIR).load()
+    total_chunks = total_crit = 0
+    for raw in policies:
+        chunks = chunk_policy(raw)
+        crit = [c for c in chunks if c.section == "criterion"]
+        cond = sum(c.has_conditional_logic for c in chunks)
+        total_chunks += len(chunks)
+        total_crit += len(crit)
+        codes = f"{len(raw.cpt_codes)} CPT" if raw.cpt_codes else f"{RED}no CPT codes{RESET}"
+        print(f"   {BOLD}{raw.policy_id:12s}{RESET} {raw.title[:28]:30s} "
+              f"{len(raw.text):>6,} chars → {len(chunks)} chunks, "
+              f"{len(crit)} criteria, {cond} conditional  [{codes}]")
+
+    say(f"→ {total_chunks} chunks, {total_crit} criteria, from documents the chunker")
+    say("  has never been tuned on. No agent changed; only the loader is new.")
+
+    # Show that the criteria really are real policy language, not a template.
+    # Numbered by position, NOT by c.label(): a real LCD restarts its numbering
+    # in each covered-indication block, so two distinct chunks both legitimately
+    # label themselves "Criterion 1". Printing the labels raw looks like a bug.
+    sample = next((p for p in policies if p.policy_id == "LCD-L33822"), policies[0])
+    print(f"\n   {DIM}Actual criteria extracted from {sample.policy_id}:{RESET}")
+    for i, c in enumerate([c for c in chunk_policy(sample)
+                           if c.section == "criterion"][:3], start=1):
         flag = f" {DIM}[conditional]{RESET}" if c.has_conditional_logic else ""
-        print(f"   {c.label():12s} ({c.marker_style}): {c.text[:64]}...{flag}")
-    say("→ Each numbered criterion stays whole (sub-items a/b kept together),")
-    say("  the 'unless' conditional is flagged, exclusions split out. Swapping in")
-    say("  real CMS docs is a RE-INDEX, not a rewrite — only the loader changes.")
+        print(f"     chunk {i} ({c.marker_style}): "
+              f"{' '.join(c.text.split())[:64]}...{flag}")
+
+    say("")
+    say("WHAT REAL DOCUMENTS BROKE (measured, in cms_loader.py):")
+    say("  • NCD-220-2 carries NO code list — CMS puts codes in a SEPARATE")
+    say("    Billing & Coding Article. CPT routing cannot fire, so the request")
+    say("    falls through to semantic_fallback. Beat 14 prices that at 16 points.")
+    say("  • Indentation arrives as non-breaking spaces (89 in L37848 alone), so")
+    say("    the sub-item regex silently missed every lettered sub-criterion.")
+    say("  • Ligatures: 'Deﬁnitions' is one codepoint; NFKC fixes it.")
+    say("  • Hard line-wraps mid-sentence, because the source is a paginated PDF.")
+    say("→ These are reported, not papered over. The claim is 'generalises, with")
+    say("  known degradation', and beat 13 measures it on 98 real-corpus cases.")
     pause()
 
 
@@ -328,19 +378,212 @@ def _expected() -> dict:
     return {c["case_id"]: c["expected_outcome"] for c in cases}
 
 
+# ===========================================================================
+# ACT IV — evidence: does it WORK, at scale, against alternatives?
+#
+# Acts I-III show the architecture on 7 hand-authored cases. That demonstrates
+# what the system does, not that it works. These beats carry the quantitative
+# claims: 255 generated cases, the 98-case authentic-CMS arm, the routing
+# ablation with its calibration finding, and the three-way baseline comparison.
+#
+# All of it is rules-only and offline. The one exception is the baseline table,
+# which is READ from data/baselines_all3.json rather than recomputed — it cost
+# 108 live Groq calls and cannot be re-run in a demo. The file records the model
+# and provider so the number stays attributable.
+# ===========================================================================
+
+def _score_dataset(llm, data_dir: str, policies: str | None = None,
+                   collection: str | None = None):
+    """Run the graph over a labelled dataset and return computed metrics."""
+    prev_pol, prev_coll = settings.policies_dir, settings.collection_name
+    if policies:
+        settings.policies_dir = policies
+    if collection:
+        settings.collection_name = collection
+    try:
+        rows = dataset.load_index(data_dir)
+        graph = build_graph(llm=llm)
+        predicted, confidence = {}, {}
+        print(f"   scoring {len(rows)} cases ", end="", flush=True)
+        with dataset.using_dataset(data_dir):
+            for i, row in enumerate(rows, start=1):
+                cid = row["case_id"]
+                try:
+                    r = run_case_graph(cid, llm=llm, graph=graph)
+                    predicted[cid] = r.decision.outcome.value
+                    confidence[cid] = r.decision.evidence_completeness
+                except Exception:  # noqa: BLE001
+                    predicted[cid] = "ERROR"
+                if i % 25 == 0:
+                    print(".", end="", flush=True)
+        print(" done")
+        preds = metrics.predictions_from_rows(rows, predicted, confidence)
+        return metrics.compute(preds), preds
+    finally:
+        settings.policies_dir, settings.collection_name = prev_pol, prev_coll
+
+
+def _metrics_line(label: str, m) -> str:
+    return (f"   {label:22s} n={m.n:<5d} acc={m.accuracy:.3f}  "
+            f"macroF1={m.macro_f1:.3f}  kappa={m.cohen_kappa:.3f}")
+
+
+def beat_eval_scale(llm):
+    banner("ACT IV · Beat 12 — Does it hold at scale? (255 generated cases)")
+    say("Seven cases prove the wiring. They do not prove the rules. This is the")
+    say("full generated corpus, stratified across every criterion and edge case:")
+    m, _ = _score_dataset(llm, str(dataset.DEFAULT_DIR))
+    print()
+    print(_metrics_line("agentic (synthetic)", m))
+    print(f"   {DIM}majority-class baseline acc={m.majority_baseline_accuracy:.3f}   "
+          f"always-PEND acc={m.always_pend_accuracy:.3f} (safe but useless){RESET}")
+    print(f"\n   {BOLD}Asymmetric error rates{RESET} — not all mistakes cost the same:")
+    print(f"     false-approve   {m.false_approve_rate:.3f}   authorised an excluded service")
+    print(f"     false-deny      {m.false_deny_rate:.3f}   refused covered care")
+    print(f"     forced-decision {m.forced_decision_rate:.3f}   truth PEND -> decided "
+          f"(the failure mode this design targets)")
+    print(f"     over-pend       {m.over_pend_rate:.3f}   truth decidable -> PEND "
+          f"(rebuilding the manual queue)")
+    say("")
+    say(f"{RED}READ THIS HONESTLY.{RESET} A perfect score is NOT evidence the system is")
+    say("perfect. These labels derive from the same criterion semantics the")
+    say("decision layer implements, and retrieval is held constant — so this")
+    say("measures the decision layer IN ISOLATION. It shows the rules are")
+    say("internally consistent, not that they are clinically right. The result")
+    say("that carries weight is beat 15, where alternatives see identical inputs.")
+    pause()
+
+
+def beat_eval_real(llm):
+    banner("ACT IV · Beat 13 — The same pipeline on the AUTHENTIC-CMS arm (98 cases)")
+    say("Beat 4 showed real documents chunk. This shows the whole pipeline decide")
+    say("on them: 98 cases built against the real LCD/NCD criteria, own index.")
+    m, _ = _score_dataset(llm, "data/fhir_eval_real",
+                          policies=REAL_POLICIES_DIR, collection="cms_policies_real")
+    print()
+    print(_metrics_line("agentic (real CMS)", m))
+    print(f"   {DIM}majority-class baseline acc={m.majority_baseline_accuracy:.3f}"
+          f"  — a harder floor than the synthetic arm's, the class mix is skewed{RESET}")
+    say("→ The swap needed no agent change: a different loader, a different Chroma")
+    say("  collection, two CLI flags. That the architecture survives the swap is")
+    say("  the generalisation claim — measured, not asserted.")
+    pause()
+
+
+def beat_ablation(llm):
+    banner("ACT IV · Beat 14 — What CPT routing is worth, and why confidence is NOT calibrated")
+    say("Ablation: disable CPT routing, keep everything else, re-score all 255.")
+
+    prev = settings.retrieval_mode
+    arms = {}
+    try:
+        for mode in ("hybrid", "semantic"):
+            settings.retrieval_mode = mode
+            print(f"   [{mode}]", end=" ")
+            m, preds = _score_dataset(llm, str(dataset.DEFAULT_DIR))
+            arms[mode] = (m, preds)
+    finally:
+        settings.retrieval_mode = prev
+
+    print()
+    for mode, (m, _) in arms.items():
+        tag = "hybrid (production)" if mode == "hybrid" else "semantic (ablation)"
+        print(_metrics_line(tag, m))
+    drop = arms["hybrid"][0].accuracy - arms["semantic"][0].accuracy
+    print(f"\n   {GREEN}→ CPT routing is worth {drop:.3f} accuracy "
+          f"({drop * 100:.0f} points). It earns its place.{RESET}")
+
+    # Calibration on the ablation arm — the only arm with enough errors to ask.
+    say("")
+    say("Now the uncomfortable measurement. `evidence_completeness` LOOKS like a")
+    say("confidence. Does it actually predict correctness? AUROC answers that:")
+    points = [calibration.CalibrationPoint(case_id=p.case_id, confidence=p.confidence or 0.0,
+                                           correct=p.predicted == p.expected)
+              for p in arms["semantic"][1]]
+    report = calibration.analyse(points, n_bins=10)
+    head = (f"\n   semantic arm: n={report.n}  acc={report.accuracy:.3f}  "
+            f"mean confidence={report.mean_confidence:.3f}  ECE={report.ece:.3f}  ")
+    if report.auroc is None:
+        print(head + "AUROC undefined (a single outcome class — no errors to rank)")
+    else:
+        print(head + f"{BOLD}AUROC={report.auroc:.3f}{RESET}")
+    say("")
+    say(f"{RED}AUROC 0.5 is chance.{RESET} This score does not discriminate correct from")
+    say("incorrect decisions. So it is labelled an EVIDENCE measure everywhere it")
+    say("appears — never a confidence, never a probability — and the UI says so on")
+    say("screen. Isotonic recalibration cannot repair AUROC ~ 0.5: it reorders")
+    say("nothing, because there is no ordering to exploit. Reporting it as a")
+    say("confidence would mislead exactly the audience most likely to trust it.")
+    say("(The hybrid arm makes no errors at all, so AUROC there is undefined —")
+    say(" which is why the honest place to ask this question is the ablation.)")
+    pause()
+
+
+def beat_baselines():
+    banner("ACT IV · Beat 15 — Against the alternatives (the result that counts)")
+    path = Path("data/baselines_all3.json")
+    if not path.exists():
+        say(f"{RED}data/baselines_all3.json not found — skipping.{RESET}")
+        pause()
+        return None
+    b = json.loads(path.read_text(encoding="utf-8"))
+    say("Three systems, ONE identical stratified subsample, same model, same")
+    say("inputs. The only variable is the architecture:")
+    print(f"\n   model    : {b['model']}")
+    print(f"   provider : {b['provider']}      n = {b['n']} cases\n")
+    print(f"   {'system':22s} {'accuracy':>9s} {'macro-F1':>9s} {'kappa':>7s}   what it is")
+    blurb = {
+        "B1_llm_only": "all policies + record -> one LLM call, no retrieval",
+        "B2_rag_single": "retrieval, then ONE call decides everything",
+        "B3_agentic": "this system: five agents, rules-led",
+    }
+    for key, label in (("B1_llm_only", "B1 llm_only"),
+                       ("B2_rag_single", "B2 rag_single"),
+                       ("B3_agentic", "B3 agentic")):
+        s = b["systems"].get(key)
+        if not s:
+            continue
+        color = GREEN if key == "B3_agentic" else ""
+        print(f"   {color}{label:22s} {s['accuracy']:>9.3f} {s['macro_f1']:>9.3f} "
+              f"{s['cohen_kappa']:>7.3f}{RESET}   {blurb[key]}")
+    say("")
+    say("→ Retrieval alone buys nothing (B2 = B1 on accuracy, and B2 is WORSE on")
+    say("  macro-F1). What closes the gap is decomposing the decision into")
+    say("  per-criterion verdicts a rule ladder resolves. That is the thesis.")
+    say("")
+    say("These 108 calls are NOT re-run live — they are read from the saved run,")
+    say("which records model and provider so the number stays attributable.")
+    say(f"{DIM}   Four earlier baseline files in data/baselines_superseded/ contain")
+    say("   truncated arms: Groq returns 429 with a retry hint in the body, and a")
+    say("   2/4/8s backoff ladder ignored it, so every attempt expired inside the")
+    say("   same blocked minute and the case scored as 'no prediction'. The harness")
+    say(f"   looked like an unreliable MODEL. See data/BASELINES.md.{RESET}")
+    pause()
+
+
 def main():
     global NO_PAUSE
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-pause", action="store_true", help="run straight through")
     ap.add_argument("--case", default="CASE-001",
                     help="case to spotlight in beats 2 & 6-9")
+    # ACT IV scores 255 + 98 + 510 cases, which takes ~40s of compute. That is
+    # fine in a viva and wrong in a 5-minute slot, so it can be dropped without
+    # touching anything else.
+    ap.add_argument("--no-act4", action="store_true",
+                    help="stop after ACT III (skip the evaluation evidence)")
+    add_llm_args(ap)
     args = ap.parse_args()
     NO_PAUSE = args.no_pause
 
-    # Rules-only, deterministic, free — no API key needed regardless of .env.
-    llm = get_llm_provider("none")
+    # Rules-only by DEFAULT, deterministic and free — no API key needed whatever
+    # .env says. `--llm gemini|openai` opts in for a live demo of the two agents
+    # that use one; every number ACT IV prints is then no longer the reproducible
+    # rules-only figure, which is why the provider is echoed in the banner.
+    selected = apply_llm_args(args)
+    llm = get_llm_provider(selected or "none")
 
-    beat_intro()
+    beat_intro(llm)
 
     # ACT I — Agent 1: Policy Retrieval (grounding)
     beat_build()
@@ -362,7 +605,17 @@ def main():
     beat_pend_branch(llm, graph)
     beat_graph_all(llm, graph)
 
-    banner("Demo complete — full 5-agent pipeline, grounded and auditable end to end")
+    if args.no_act4:
+        banner("Demo complete (ACTS I-III) — architecture shown, evidence skipped")
+        return 0
+
+    # ACT IV — the evidence: scale, real corpus, ablation, baselines.
+    beat_eval_scale(llm)
+    beat_eval_real(llm)
+    beat_ablation(llm)
+    beat_baselines()
+
+    banner("Demo complete — architecture (I-III) and the evidence for it (IV)")
     return 0
 
 

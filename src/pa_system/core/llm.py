@@ -133,10 +133,15 @@ class LLMProvider:
     enabled: bool = False
     name: str = "base"
 
-    def __init__(self) -> None:
+    def __init__(self, model: str | None = None) -> None:
         self.last_error: str | None = None
         self.call_count: int = 0
         self.error_count: int = 0
+        # The model this instance actually calls. Held per-INSTANCE rather than
+        # read from settings at call time, because two agents may now run on two
+        # different models simultaneously; a settings lookup inside complete()
+        # would give both of them whichever one was configured globally.
+        self.model: str = model or ""
         # Set once a per-DAY quota rejection is seen. Callers doing bulk work
         # should check it and stop rather than issue hundreds of doomed calls: a
         # daily quota does not recover within a run.
@@ -174,6 +179,9 @@ class NoneProvider(LLMProvider):
     enabled = False
     name = "none"
 
+    def __init__(self, model: str | None = None) -> None:
+        super().__init__(model="none")
+
     def complete(self, prompt: str, *, system: str | None = None,
                  temperature: float = 0.0) -> str | None:
         return None
@@ -187,8 +195,8 @@ class GeminiProvider(LLMProvider):
 
     name = "gemini"
 
-    def __init__(self) -> None:
-        super().__init__()
+    def __init__(self, model: str | None = None) -> None:
+        super().__init__(model=model or settings.gemini_model)
         self._model = None
         self.enabled = False
         key = settings.gemini_api_key
@@ -199,7 +207,7 @@ class GeminiProvider(LLMProvider):
             import google.generativeai as genai
 
             genai.configure(api_key=key)
-            self._model = genai.GenerativeModel(settings.gemini_model)
+            self._model = genai.GenerativeModel(self.model)
             self.enabled = True
         except Exception as exc:
             self._model = None
@@ -251,8 +259,8 @@ class OpenAIProvider(LLMProvider):
 
     name = "openai"
 
-    def __init__(self) -> None:
-        super().__init__()
+    def __init__(self, model: str | None = None) -> None:
+        super().__init__(model=model or settings.openai_model)
         self._client = None
         self.enabled = False
         if not settings.openai_api_key:
@@ -287,7 +295,7 @@ class OpenAIProvider(LLMProvider):
             try:
                 self.call_count += 1
                 resp = self._client.chat.completions.create(
-                    model=settings.openai_model, messages=messages,
+                    model=self.model, messages=messages,
                     temperature=temperature)
                 self.last_error = None
                 return (resp.choices[0].message.content or "").strip() or None
@@ -299,13 +307,30 @@ class OpenAIProvider(LLMProvider):
         return None
 
 
-def get_llm_provider(provider: str | None = None) -> LLMProvider:
-    """Factory. `provider` overrides config (useful in tests to force 'none').
+def get_llm_provider(provider: str | None = None,
+                     model: str | None = None) -> LLMProvider:
+    """Factory. `provider` overrides config (useful in tests to force 'none');
+    `model` overrides that provider's configured model for this instance only.
     Unknown / 'none' -> NoneProvider (rules-only). Never raises: an unreachable
     real provider still returns an object whose `.enabled` is False."""
     name = (provider or settings.llm_provider or "none").lower()
     if name == "gemini":
-        return GeminiProvider()
+        return GeminiProvider(model=model)
     if name == "openai":
-        return OpenAIProvider()
+        return OpenAIProvider(model=model)
     return NoneProvider()
+
+
+def get_agent_provider(agent: str, override: LLMProvider | None = None) -> LLMProvider:
+    """The provider for one agent ("validation" | "explanation").
+
+    `override` wins outright and is returned unchanged. That precedence is the
+    load-bearing part: every script and test that forces `get_llm_provider("none")`
+    passes the result down as an override, and a per-agent setting in a developer's
+    .env must NOT be able to turn the LLM back on inside a run that asked for
+    deterministic, offline behaviour.
+    """
+    if override is not None:
+        return override
+    name, model = settings.agent_llm(agent)
+    return get_llm_provider(name, model=model)

@@ -63,9 +63,18 @@ def safe_node(name: str, fn: NodeFn) -> NodeFn:
     return wrapped
 
 
-def make_nodes(llm: LLMProvider, as_of: date) -> dict[str, NodeFn]:
+def make_nodes(llm: LLMProvider, as_of: date,
+               validation_llm: LLMProvider | None = None,
+               explanation_llm: LLMProvider | None = None) -> dict[str, NodeFn]:
     """Build the six nodes with `llm`/`as_of` bound in. Returns a name->node map
-    the workflow builder wires together."""
+    the workflow builder wires together.
+
+    `validation_llm` / `explanation_llm` let the only two LLM-using agents run on
+    different providers or models. Both default to `llm`, so the single-provider
+    call `make_nodes(llm, as_of)` behaves exactly as before.
+    """
+    validation_llm = validation_llm or llm
+    explanation_llm = explanation_llm or llm
 
     # -- (1) Policy Retrieval ------------------------------------------------
     def retrieve_node(state: GraphState) -> dict:
@@ -81,7 +90,8 @@ def make_nodes(llm: LLMProvider, as_of: date) -> dict[str, NodeFn]:
         # because a real deployment evaluates recency against the REQUEST date, not
         # a constant fixed when the graph was compiled.
         reference_date = state.get("as_of") or as_of
-        criteria = ClinicalValidationAgent(llm=llm, as_of=reference_date).validate(
+        criteria = ClinicalValidationAgent(
+            llm=validation_llm, as_of=reference_date).validate(
             state["retrieval"], state["evidence"])
         return {"criteria": criteria, "trace": ["validate"]}
 
@@ -120,7 +130,7 @@ def make_nodes(llm: LLMProvider, as_of: date) -> dict[str, NodeFn]:
 
     # -- (5) Explanation -----------------------------------------------------
     def explain_node(state: GraphState) -> dict:
-        explanation = ExplanationAgent(llm=llm).explain(
+        explanation = ExplanationAgent(llm=explanation_llm).explain(
             state["decision"], state["criteria"], state["coding"])
         return {"explanation": explanation, "trace": ["explain"]}
 

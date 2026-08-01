@@ -23,6 +23,7 @@ from pathlib import Path
 
 import _bootstrap  # noqa: F401  — puts src/ on sys.path when not pip-installed
 from _corpus import add_corpus_args, apply_corpus_args
+from _llm import add_llm_args, apply_llm_args, describe
 
 from pa_system.core.config import settings
 from pa_system.core.llm import get_llm_provider
@@ -48,22 +49,27 @@ def main(argv=None) -> int:
     ap.add_argument("--json", default=None, help="write metrics as JSON to this path")
     ap.add_argument("--limit", type=int, default=None, help="score only the first N cases")
     add_corpus_args(ap)
+    add_llm_args(ap)
     args = ap.parse_args(argv)
 
     apply_corpus_args(args)
+    selected = apply_llm_args(args)
 
     rows, target = _load_rows(args.data, args.demo)
     if args.limit:
         rows = rows[: args.limit]
 
-    llm = get_llm_provider("none")
+    # Default stays 'none': the headline metrics in the report were produced
+    # rules-only, and a run that silently used an LLM would not be comparable
+    # to them. --llm opts in explicitly and is echoed in the run header below.
+    llm = get_llm_provider(selected or "none")
     graph = build_graph(llm=llm)
 
     predicted: dict[str, str] = {}
     confidence: dict[str, float] = {}
     failures: list[str] = []
 
-    print(f"\nScoring {len(rows)} cases from {target} (LLM off) ...")
+    print(f"\nScoring {len(rows)} cases from {target}  [{describe(llm)}] ...")
     # `using_dataset` scopes settings.fhir_dir so request_from_case/evidence_for_case
     # resolve against the dataset under test, then restores it.
     with dataset.using_dataset(target):

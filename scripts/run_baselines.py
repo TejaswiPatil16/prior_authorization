@@ -30,6 +30,7 @@ from collections import defaultdict
 from pathlib import Path
 
 import _bootstrap  # noqa: F401  — puts src/ on sys.path when not pip-installed
+from _llm import add_llm_args, apply_llm_args
 
 from pa_system.core.config import settings
 from pa_system.core.llm import get_llm_provider
@@ -86,22 +87,16 @@ def main(argv=None) -> int:
     ap.add_argument("--budget", type=int, default=None,
                     help="max LIVE API calls this run (set to your daily quota, e.g. 20). "
                          "Cache hits are free and do not count. Re-run tomorrow to resume.")
-    ap.add_argument("--model", default=None,
-                    help="override the provider's model for this run. Lets the same "
-                         "study be repeated on a second model without editing .env; "
-                         "the response cache is keyed by model name, so the two sets "
-                         "of results never mix.")
+    # --llm/--model come from the shared helper. This script's --model predates it
+    # and was the pattern the helper generalised; using the shared one keeps the
+    # provider-then-model ordering identical everywhere.
+    add_llm_args(ap)
     ap.add_argument("--json", default=None)
     args = ap.parse_args(argv)
 
     # Applied BEFORE the provider is constructed so settings.active_model — which
     # keys the cache and is recorded in the results — reflects the override.
-    if args.model:
-        provider_name = (settings.llm_provider or "none").lower()
-        if provider_name == "openai":
-            settings.openai_model = args.model
-        elif provider_name == "gemini":
-            settings.gemini_model = args.model
+    apply_llm_args(args)
 
     rows = dataset.load_index(args.data)
     target = args.data or str(dataset.DEFAULT_DIR)

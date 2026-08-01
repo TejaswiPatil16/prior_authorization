@@ -13,23 +13,32 @@ Run from the project root:
     python scripts/run_pipeline.py --explain # also print each explanation
 """
 
+import argparse
 import json
 import sys
 from pathlib import Path
 
 import _bootstrap  # noqa: F401  — puts src/ on sys.path when not pip-installed
+from _llm import add_llm_args, apply_llm_args, describe
 
 from pa_system.agents.pipeline import run_case  # noqa: E402
 from pa_system.core.config import settings  # noqa: E402
 from pa_system.core.llm import get_llm_provider  # noqa: E402
 
 
-def main(show_explain: bool = False) -> int:
+def main(show_explain: bool = False, argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--explain", action="store_true", help="print each explanation")
+    add_llm_args(ap)
+    args = ap.parse_args(argv)
+    selected = apply_llm_args(args)
+    show_explain = show_explain or args.explain
+
     cases = json.loads((Path(settings.fhir_dir) / "cases_index.json").read_text(encoding="utf-8"))
-    llm = get_llm_provider("none")  # deterministic, free
+    llm = get_llm_provider(selected or "none")
 
     print("\n=== Prior Authorization — full pipeline on synthetic cases ===")
-    print("    LLM provider: none (rules-only, deterministic)\n")
+    print(f"    {describe(llm)}\n")
     header = f"  {'CASE':10} {'EXPECTED':9} {'ACTUAL':9} {'CONF':6} {'RULE':28} MATCH"
     print(header)
     print("  " + "-" * (len(header) - 2))
@@ -56,4 +65,4 @@ def main(show_explain: bool = False) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main(show_explain="--explain" in sys.argv))
+    sys.exit(main())

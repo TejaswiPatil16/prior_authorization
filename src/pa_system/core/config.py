@@ -85,6 +85,26 @@ class Settings(BaseSettings):
     # "semantic" = pure semantic across all policies (no CPT routing)
     retrieval_mode: str = "hybrid"
 
+    # -------- Per-agent provider overrides (optional) --------
+    # Only TWO of the five agents ever call an LLM: Clinical Validation (free-text
+    # criterion interpretation, and only when a rule defers) and Explanation
+    # (rephrasing an already-built rationale). Those are different jobs with
+    # different stakes — one influences a clinical verdict, the other only prose —
+    # so they need not share a model.
+    #
+    # EMPTY MEANS INHERIT. Leaving these blank keeps the single-provider setup
+    # exactly as it was; that default matters because a split configuration is
+    # harder to report in a results table, and every baseline number in this
+    # project was produced with one model answering everything.
+    #
+    # Setting only the *model* (with an empty provider) switches model within the
+    # globally selected provider — the common case, e.g. a stronger model for the
+    # clinical judgement and a cheap one for prose.
+    validation_llm_provider: str = ""
+    validation_llm_model: str = ""
+    explanation_llm_provider: str = ""
+    explanation_llm_model: str = ""
+
     # -------- Data paths --------
     policies_dir: str = str(PROJECT_ROOT / "data" / "policies")
     fhir_dir: str = str(PROJECT_ROOT / "data" / "fhir")
@@ -92,6 +112,15 @@ class Settings(BaseSettings):
     @property
     def project_root(self) -> Path:
         return PROJECT_ROOT
+
+    def model_for(self, provider: str | None = None) -> str:
+        """The configured model name for `provider` (default: the selected one)."""
+        name = (provider or self.llm_provider or "none").lower()
+        if name == "gemini":
+            return self.gemini_model
+        if name == "openai":
+            return self.openai_model
+        return "none"
 
     @property
     def active_model(self) -> str:
@@ -103,12 +132,17 @@ class Settings(BaseSettings):
         endpoint would file Groq's replies under a Gemini key — silently mixing two
         models' answers in one cache, and mislabelling the model in results.
         """
-        provider = (self.llm_provider or "none").lower()
-        if provider == "gemini":
-            return self.gemini_model
-        if provider == "openai":
-            return self.openai_model
-        return "none"
+        return self.model_for(self.llm_provider)
+
+    def agent_llm(self, agent: str) -> tuple[str, str]:
+        """Resolve (provider, model) for one agent, applying the inherit rules.
+
+        `agent` is "validation" or "explanation". Returns the GLOBAL setting when
+        no override is configured, so the common single-provider case is unchanged.
+        """
+        provider = getattr(self, f"{agent}_llm_provider", "") or self.llm_provider
+        model = getattr(self, f"{agent}_llm_model", "") or self.model_for(provider)
+        return (provider or "none").lower(), model
 
 
 # A single shared instance the rest of the code imports.

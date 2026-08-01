@@ -144,7 +144,7 @@ ignore = [
 # pa_system, which is exactly the breakage we are preventing.)
 # `_corpus` rides along for the same reason: it imports pa_system.core.config, so
 # it can only be imported AFTER _bootstrap has run. Same section, same guarantee.
-known-third-party = ["_bootstrap", "_corpus"]
+known-third-party = ["_bootstrap", "_corpus", "_llm"]
 known-first-party = ["pa_system"]
 
 [tool.ruff.lint.per-file-ignores]

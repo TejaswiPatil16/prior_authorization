@@ -8,24 +8,31 @@ fired. Deterministic and free (forces LLM_PROVIDER=none).
     python scripts/run_graph.py
 """
 
+import argparse
 import json
 import sys
 from pathlib import Path
 
 import _bootstrap  # noqa: F401  — puts src/ on sys.path when not pip-installed
+from _llm import add_llm_args, apply_llm_args, describe
 
 from pa_system.core.config import settings  # noqa: E402
 from pa_system.core.llm import get_llm_provider  # noqa: E402
 from pa_system.graph import build_graph, run_case_graph  # noqa: E402
 
 
-def main() -> int:
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    add_llm_args(ap)
+    args = ap.parse_args(argv)
+    selected = apply_llm_args(args)
+
     cases = json.loads((Path(settings.fhir_dir) / "cases_index.json").read_text(encoding="utf-8"))
-    llm = get_llm_provider("none")
+    llm = get_llm_provider(selected or "none")
     graph = build_graph(llm=llm)
 
     print("\n=== Prior Authorization — COMPILED LANGGRAPH on synthetic cases ===")
-    print("    LLM provider: none (rules-only, deterministic)\n")
+    print(f"    {describe(llm)}\n")
     header = f"  {'CASE':10} {'EXPECTED':9} {'ACTUAL':9} {'CONF':6} {'PEND-EDGE':10} PATH"
     print(header)
     print("  " + "-" * (len(header) - 2))
