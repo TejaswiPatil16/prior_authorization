@@ -39,10 +39,13 @@ can surface a safe 500 rather than a half-built result.
   `INDETERMINATE`. PEND is a first-class outcome produced by genuine
   indeterminacy — not a confidence threshold. `core/criteria_logic.py` also
   supports `any_of` / `all_of` criterion groups.
-- **The LLM is optional and never authoritative.** With `LLM_PROVIDER=none` the
-  entire graph is rules-only, deterministic, and free. The LLM rephrases
-  explanations; `agents/explanation_guard.py` verifies the rephrase preserves
-  the decision and rejects it if not. Rejected rephrases are surfaced, not hidden.
+- **The LLM is optional and never authoritative.** Rules-only is the default and
+  the whole graph is then deterministic and free. Only two of the five agents can
+  call an LLM at all: Clinical Validation, and only where a rule has explicitly
+  deferred a free-text judgement, and Explanation, which may only rephrase —
+  `agents/explanation_guard.py` verifies the rephrase preserved the decision and
+  rejects it otherwise. Rejected rephrases are surfaced, not hidden. See
+  [Choosing the LLM](#choosing-the-llm).
 - **`pipeline.py` is a reference chain, not the production path.** The API runs
   the compiled graph. The manual chain survives only because
   `test_pipeline_e2e.py::test_graph_and_manual_chain_agree` asserts the two agree
@@ -62,8 +65,10 @@ src/pa_system/
 ├── eval/       metrics, baselines, calibration, dataset, LLM cache
 └── api/        FastAPI app + schemas
 scripts/        generators, index build, eval/baseline/calibration runners, demo
+                _corpus.py / _llm.py hold the shared --policies/--collection
+                and --llm/--model flags, defined once for every script
 ui/app.py       Streamlit demo (rendering layer only — no clinical logic)
-tests/          21 modules, 350 tests
+tests/          22 modules, 361 tests
 data/
 ├── policies/           3 synthetic LCD/NCD-style policies
 ├── policies_real/      3 authentic CMS documents (LCD-L33822, LCD-L37848, NCD-220-2)
@@ -102,12 +107,63 @@ uvicorn pa_system.api.main:app --reload      # GET /health /cases /cases/{id}, P
 pip install -e ".[ui]" && streamlit run ui/app.py
 ```
 
-`LLM_PROVIDER=none` makes every one of those deterministic and free. Set
-`gemini`, or `openai` with `OPENAI_BASE_URL` pointed at any OpenAI-compatible
-endpoint (Groq, OpenRouter) — the baseline study used Groq because the Gemini
-free tier's 20 requests/day cannot complete a 510-call comparison.
+Tests: `pytest` (361 pass, ~10s, no network, no API key).
 
-Tests: `pytest` (350 pass, ~11s, no network, no API key).
+---
+
+## Choosing the LLM
+
+**Every script above is rules-only by default** — deterministic, free, no API key.
+That is not a fallback, it is the configuration every number in this README was
+produced with. Opt in per run:
+
+```bash
+python scripts/run_eval.py                      # provider=none (rules-only)
+python scripts/run_eval.py --llm openai         # → whatever OPENAI_BASE_URL points at
+python scripts/demo.py --llm gemini --model gemini-2.0-flash
+```
+
+| flag | effect |
+|---|---|
+| `--llm {none,gemini,openai}` | provider for this run. Omit and the script keeps its own default (`none` for every evaluation script) |
+| `--model NAME` | overrides that provider's model for this run only; `.env` is untouched |
+
+`--llm` is applied *before* `--model`, so `--model` lands on the newly selected
+provider. Both live in `scripts/_llm.py` and are registered by `demo.py`,
+`run_eval.py`, `run_graph.py`, `run_pipeline.py`, `run_calibration.py` and
+`run_baselines.py`. Each script echoes the resolved provider **and model** in its
+header, so a results screenshot always records what actually answered.
+
+`openai` is not OpenAI-specific: point `OPENAI_BASE_URL` at Groq, OpenRouter,
+Together or a local vLLM server and the same adapter works. The baseline study
+used Groq because the Gemini free tier's 20 requests/day cannot complete a
+510-call comparison.
+
+### Per-agent providers
+
+Only two of the five agents ever call an LLM, and they do different jobs —
+Clinical Validation influences a clinical verdict, Explanation only rephrases
+prose — so they need not share a model. Four optional `.env` keys, blank meaning
+*inherit*:
+
+```bash
+VALIDATION_LLM_PROVIDER=      VALIDATION_LLM_MODEL=llama-3.3-70b-versatile
+EXPLANATION_LLM_PROVIDER=     EXPLANATION_LLM_MODEL=
+```
+
+Set the model alone to switch model within the selected provider; set the
+provider to move one agent to a different endpoint entirely.
+
+**A provider passed explicitly in code beats these outright.** That precedence is
+deliberate: without it, a per-agent key in a developer's `.env` would turn the
+LLM back on inside `pytest` and inside every `--llm none` run — live API calls
+during a test suite, and metrics that quietly stop being reproducible.
+`tests/test_llm_config.py` pins that guarantee at both the factory and
+`build_graph` level.
+
+Leave all four blank unless you have a reason. Every baseline number here was
+produced with one model answering everything, and a split configuration is
+harder to report honestly in a results table.
 
 ---
 
@@ -118,8 +174,8 @@ Every number below is reproducible from this repo with the command shown.
 ### Decision layer, rules-only
 
 ```bash
-LLM_PROVIDER=none python scripts/run_eval.py
-LLM_PROVIDER=none python scripts/run_eval.py --data data/fhir_eval_real \
+python scripts/run_eval.py
+python scripts/run_eval.py --data data/fhir_eval_real \
     --policies data/policies_real --collection cms_policies_real
 ```
 
